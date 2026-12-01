@@ -1,12 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { timeline, type Job, type Role } from '../inspection/model'
-import { useSession, current } from '../inspection/store'
+import { useSession, current, type RecordEntry } from '../inspection/store'
 
 export type Selection = Role | 'car'
-export default function Garage({ onSelect }: { onSelect: (actor: Selection) => void }) {
+export default function Garage({
+  onSelect,
+  record,
+}: {
+  onSelect: (actor: Selection) => void
+  record?: RecordEntry
+}) {
   const host = useRef<HTMLDivElement>(null)
   const select = useRef(onSelect)
   select.current = onSelect
+  const liveRecord = useRef(record)
+  liveRecord.current = record
   useEffect(() => {
     let disposed = false
     let game: import('phaser').Game | undefined
@@ -18,6 +26,14 @@ export default function Garage({ onSelect }: { onSelect: (actor: Selection) => v
           host.current,
           (actor) => select.current(actor),
           () => {
+            const live = liveRecord.current
+            if (live?.live)
+              return {
+                ...live,
+                events: live.live.events,
+                playing: live.live.status === 'running',
+                speed: 1,
+              }
             const state = useSession.getState()
             const record = current(state)
             if (previousJob !== record.job) {

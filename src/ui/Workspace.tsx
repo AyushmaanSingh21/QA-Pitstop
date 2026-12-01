@@ -67,26 +67,30 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
               {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
           </header>
-          <Garage onSelect={pick} />
+          <Garage onSelect={pick} record={r.live ? r : undefined} />
           <div className="transport">
             <div className="play-group">
-              <button className="player-button" onClick={v.terminal ? rerun : toggle}>
-                {v.terminal ? (
-                  <RotateCcw size={14} />
-                ) : playing ? (
-                  <Pause size={14} />
-                ) : (
-                  <Play size={14} fill="currentColor" />
-                )}
-                {v.terminal ? 'Rerun' : playing ? 'Pause' : 'Resume'}
-              </button>
-              <button
-                className="speed"
-                onClick={tempo}
-                aria-label={'Playback speed ' + speed + ' times'}
-              >
-                {speed}×
-              </button>
+              {(!r.live || v.terminal) && (
+                <button className="player-button" onClick={v.terminal ? rerun : toggle}>
+                  {v.terminal ? (
+                    <RotateCcw size={14} />
+                  ) : playing ? (
+                    <Pause size={14} />
+                  ) : (
+                    <Play size={14} fill="currentColor" />
+                  )}
+                  {v.terminal ? 'Rerun' : playing ? 'Pause' : 'Resume'}
+                </button>
+              )}
+              {!r.live && (
+                <button
+                  className="speed"
+                  onClick={tempo}
+                  aria-label={'Playback speed ' + speed + ' times'}
+                >
+                  {speed}×
+                </button>
+              )}
               <span className="transport-time">
                 <Clock3 size={14} />
                 {clock(r.elapsed)}
@@ -190,7 +194,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             </ol>
             <div className="phase">
               <span className={'dot ' + (r.cancelled ? 'red' : 'green')} />
-              {v.terminal ? v.status : playing ? 'Running inspections' : 'Replay paused'}
+              {v.terminal ? v.status : r.live || playing ? 'Running inspections' : 'Replay paused'}
               <button onClick={v.terminal ? report : cancel}>
                 {v.terminal ? (
                   <>
@@ -243,7 +247,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
       </section>
       <footer className="workspace-foot">
         <span>
-          <AudioLines size={14} /> Simulated event stream
+          <AudioLines size={14} /> {r.live ? 'Recorded browser events' : 'Simulated event stream'}
         </span>
         <span>
           <Focus size={14} /> Local workspace

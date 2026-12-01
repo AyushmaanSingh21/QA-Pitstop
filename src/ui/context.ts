@@ -11,28 +11,38 @@ import {
 import type { RecordEntry } from '../inspection/store'
 
 export function inspect(r: RecordEntry) {
-  const events = timeline(r.job)
+  const events = r.live?.events ?? timeline(r.job)
   const view = snapshot(events, r.elapsed)
-  const total = checks.filter((c) => r.job.roles.includes(c.owner)).length
-  const terminal = view.completed || r.cancelled
+  const total = r.live?.planned ?? checks.filter((c) => r.job.roles.includes(c.owner)).length
+  const terminal = r.live ? r.live.status !== 'running' : view.completed || r.cancelled
   return {
     ...view,
     total,
     terminal,
     events,
     percent: Math.round((view.results.length / total) * 100),
-    verdict: verdict(r.job, r.elapsed, r.cancelled),
-    status: r.cancelled ? 'Cancelled' : view.completed ? 'Completed' : 'In service',
+    verdict: r.live?.verdict ?? verdict(r.job, r.elapsed, r.cancelled),
+    status: r.cancelled
+      ? 'Cancelled'
+      : r.live?.status === 'failed'
+        ? 'Interrupted'
+        : view.completed
+          ? 'Completed'
+          : 'In service',
   }
 }
 export type View = ReturnType<typeof inspect>
 export function workerTask(role: Role, view: View, job: Job) {
   if (view.status === 'Cancelled') return 'Inspection cancelled'
+  if (view.status === 'Interrupted') return 'Inspection interrupted'
   if (role === 'foreman') return view.completed ? 'Service report filed' : crew.foreman.task
   if (!job.roles.includes(role)) return 'Off duty'
-  const phase = [...view.observed].reverse().find((e) => 'role' in e && e.role === role)
+  const phase = [...view.observed]
+    .reverse()
+    .find((e) => e.type.startsWith('agent.') && 'role' in e && e.role === role)
   if (phase?.type === 'agent.completed') return 'Back at station'
-  if (phase?.type === 'agent.working') return crew[role].task
+  if (phase?.type === 'agent.working')
+    return job.fixture === 'local' ? phase.message : crew[role].task
   return phase ? 'Walking to the bay' : 'Awaiting assignment'
 }
 export function reportMarkdown(r: RecordEntry, v: View) {

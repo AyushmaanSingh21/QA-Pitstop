@@ -39,6 +39,17 @@ export type Check = {
   severity?: 'High' | 'Medium' | 'Low'
   issue?: string
   mandatory: boolean
+  result?: 'passed' | 'failed' | 'blocked' | 'inconclusive' | 'untested'
+  verification?: 'confirmed' | 'unverified' | 'observed'
+  attempts?: {
+    status: string
+    actual: string
+    screenshot?: string
+    duration_ms: number
+    requests: number
+    console_errors: number
+    network_errors: number
+  }[]
 }
 
 export const checks: Check[] = [
@@ -145,10 +156,11 @@ export type Job = {
   goals: string
   created: number
   roles: Specialist[]
-  fixture: 'broken' | 'corrected'
+  fixture: 'broken' | 'corrected' | 'local'
 }
 type Body =
-  | { type: 'job.started' | 'job.completed' }
+  | { type: 'job.started' | 'job.completed' | 'job.failed' | 'job.cancelled' | 'plan.created' }
+  | { type: 'browser.action'; role?: Specialist }
   | { type: 'agent.assigned' | 'agent.working' | 'agent.completed'; role: Specialist }
   | { type: 'check.completed'; check: Check; passed: boolean }
   | { type: 'finding.created'; check: Check }

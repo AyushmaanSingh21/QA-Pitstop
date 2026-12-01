@@ -1,8 +1,18 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { sample, timeline, type Job } from './model'
+import { sample, timeline, type InspectionEvent, type Job } from './model'
 
-export type RecordEntry = { job: Job; elapsed: number; cancelled: boolean }
+export type RecordEntry = {
+  job: Job
+  elapsed: number
+  cancelled: boolean
+  live?: {
+    events: InspectionEvent[]
+    planned: number
+    status: 'running' | 'completed' | 'failed' | 'cancelled'
+    verdict: string
+  }
+}
 type Store = {
   records: RecordEntry[]
   active: string

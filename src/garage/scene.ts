@@ -146,7 +146,9 @@ export function createGarage(
           ? +(n >= 0.5)
           : Phaser.Math.Easing.Sine.InOut(Phaser.Math.Clamp(n, 0, 1))
       const carY = 309 - 430 * (1 - ease(t / 2)) - 430 * ease((t - end) / 3)
-      this.car.setY(carY).setVisible(t < end + 3)
+      this.car
+        .setY(carY)
+        .setVisible(t < end + 3 && (!run.live || run.events.some((e) => e.type === 'job.started')))
       const open =
         t < 2
           ? 1 - ease((t - 1.65) / 0.35)
@@ -167,7 +169,7 @@ export function createGarage(
             ? 0
             : returning
               ? 1 - ease((t - done) / 3)
-              : ease((t - assigned) / (working - assigned))
+              : ease((t - assigned) / Math.max(0.001, working - assigned))
         const path = returning ? [...routesOut].reverse() : routesOut
         const position = trace(path, returning ? 1 - f : f)
         const step = this.motion.matches ? 0 : Math.floor(t * 5) % 2
