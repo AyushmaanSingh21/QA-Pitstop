@@ -180,7 +180,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
                 Job intake complete
               </li>
               <li>
-                {v.terminal && !r.cancelled ? (
+                {v.completed && !r.cancelled ? (
                   <CircleCheck size={15} className="good" />
                 ) : (
                   <Activity size={15} className="accent" />

@@ -249,11 +249,7 @@ export default function LocalGarage() {
                 </p>
               )}
               <label className="checkrow">
-                <input
-                  type="checkbox"
-                  name="screenshots"
-                  defaultChecked={template.screenshots}
-                />
+                <input type="checkbox" name="screenshots" defaultChecked={template.screenshots} />
                 Save local failure and replay screenshots
               </label>
               <label className="checkrow">
@@ -289,7 +285,10 @@ export default function LocalGarage() {
               pick={(who) => setDetail(who === 'car' ? 'report' : who)}
               finding={setDetail}
               report={() => setDetail('report')}
-              rerun={() => { setRerunSuite(snap.suite); setForm(true) }}
+              rerun={() => {
+                setRerunSuite(snap.suite)
+                setForm(true)
+              }}
               cancel={() => setDetail('cancel')}
             />
             {detail && (
