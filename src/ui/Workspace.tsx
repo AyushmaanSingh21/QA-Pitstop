@@ -35,7 +35,12 @@ export function Workspace({ r,v,pick,finding,report,rerun,cancel }:Props) {
         <section className="panel progress-panel"><div className="progress-title"><div><Gauge size={16}/><h2>Service progress</h2></div><strong>{v.percent}%</strong></div>
           <progress value={v.percent} max="100" aria-label="Service progress"/>
           <div className="progress-caption"><ListChecks size={14}/>{v.results.length} of {v.total} checks complete</div>
-          <div className="phase"><span className={'dot '+(r.cancelled?'red':'green')}/>{v.terminal?v.status:'Running inspections'}<button onClick={v.terminal?report:cancel}>{v.terminal?<><Flag size={12}/>View report</>:<><Square size={10}/>Cancel</>}</button></div>
+          <ol className="stages" aria-label="Inspection stages">
+            <li><CircleCheck size={15} className="good"/>Job intake complete</li>
+            <li>{v.terminal && !r.cancelled ? <CircleCheck size={15} className="good"/> : <Activity size={15} className="accent"/>}Crew inspection</li>
+            <li><Flag size={15} className={v.terminal?'good':''}/>{v.terminal?'Report available':'Prepare service report'}</li>
+          </ol>
+          <div className="phase"><span className={'dot '+(r.cancelled?'red':'green')}/>{v.terminal?v.status:playing?'Running inspections':'Replay paused'}<button onClick={v.terminal?report:cancel}>{v.terminal?<><Flag size={12}/>View report</>:<><Square size={10}/>Cancel</>}</button></div>
         </section>
       </aside>
     </div>
