@@ -2,7 +2,7 @@
 
 ## Backend sequence
 
-The existing React/Phaser workspace replays a complete synthetic timeline from `src/inspection/model.ts`. Zustand stores simulated jobs in local storage. The renderer, progress calculation and report currently assume that every check has a boolean result. A real runner needs an ordered event source, evidence references and explicit blocked, inconclusive and untested outcomes.
+The original React/Phaser workspace replays a synthetic timeline from `src/inspection/model.ts`. Zustand stores demo jobs in browser local storage. The local backend supplies a second event source to the same scene, crew roster and finding inspector. Its report distinguishes confirmed failures, blocked prerequisites, inconclusive observations and untested checks. The [backend supplement](docs/PitStop-QA-Backend.md) defines the local and cloud architecture.
 
 | Increment | Implementation and acceptance |
 | --- | --- |
@@ -14,6 +14,10 @@ The existing React/Phaser workspace replays a complete synthetic timeline from `
 | Cloud increment | Move the same contracts to PostgreSQL/Alembic, Redis/RQ and private Supabase artifacts. Verify owner isolation, cancellation, network-level egress enforcement and recovery before exposing public URL execution. |
 
 Run the local sequence before adding worker concurrency. Use a single async Python supervisor and the Agents SDK for optional model reasoning. Desktop packaging, MCP and CI product integrations follow the engine benchmarks.
+
+**Implementation status.** The local engine, repeat verification, three specialist workflows, optional Foreman adapter, authenticated API and live garage are implemented. Local tests cover both fixture variants, cancellation, restart recovery, private artifacts, origin restrictions and event replay. The quality measurements and remaining verification are in [PROGRESS.md](PROGRESS.md).
+
+**Next increment.** Qualify a broader suite of authorized applications and run the optional hosted planner against the same deterministic baseline. Then validate cloud isolation, queue retries and tenant ownership in the proposed deployment environment. Public cloud execution, Supabase persistence, authenticated customer flows and general-purpose goal discovery remain open.
 
 ## Completed frontend foundation
 
