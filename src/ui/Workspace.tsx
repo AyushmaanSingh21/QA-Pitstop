@@ -44,7 +44,7 @@ export function Workspace({ r,v,pick,finding,report,rerun,cancel }:Props) {
         </section>
       </aside>
     </div>
-    <section className="crew-section"><div className="section-title"><div><Users size={20}/><h2>Inspection crew</h2></div><span className="small-label">{r.job.roles.length} SPECIALISTS</span></div>
+    <section className="crew-section"><div className="section-title"><div><Users size={20}/><h2>Inspection crew</h2></div><button className="foreman-link" onClick={()=>pick('foreman')}><img src="/art/foreman-portrait.png" alt=""/>Inspect Foreman<ChevronRight size={13}/></button></div>
       <div className="roster">{specialists.map(role=><button key={role} className={'crew-card '+role} onClick={()=>pick(role)}>
         <span className="portrait"><img src={'/art/'+role+'-portrait.png'} alt=""/></span><div className="crew-copy"><div><h3>{crew[role].name}</h3><span className="crew-role">{crew[role].role}</span></div><p><span className={'dot '+(r.job.roles.includes(role)?'green':'')}/>{workerTask(role,v,r.job)}</p></div><ChevronRight size={16}/></button>)}</div>
     </section>
