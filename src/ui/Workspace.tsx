@@ -1,0 +1,49 @@
+import { useState } from 'react'
+import { Activity, AudioLines, ChevronRight, CircleAlert, CircleCheck, Clock3, Flag, Focus, Gauge, ListChecks, Maximize2, Minimize2, MousePointer2, Pause, Play, RotateCcw, Square, Users, Warehouse } from 'lucide-react'
+import Garage, { type Selection } from '../garage/Garage'
+import { clock, crew, specialists, type Check } from '../inspection/model'
+import { useSession, type RecordEntry } from '../inspection/store'
+import { workerTask, type View } from './context'
+type Props = { r:RecordEntry; v:View; pick:(actor:Selection)=>void; finding:(check:Check)=>void; report:()=>void; rerun:()=>void; cancel:()=>void }
+
+export function Workspace({ r,v,pick,finding,report,rerun,cancel }:Props) {
+  const [tab,setTab] = useState<'findings'|'activity'>('findings')
+  const [expanded,setExpanded] = useState(false)
+  const { playing,speed,toggle,tempo } = useSession()
+  const findings = [...v.findings].sort((a,b)=>['High','Medium','Low'].indexOf(a.severity!)-['High','Medium','Low'].indexOf(b.severity!))
+  return <>
+    <div className="workspace-grid">
+      <section className={'panel garage-panel'+(expanded?' expanded':'')} onKeyDown={e=>{if(e.key==='Escape')setExpanded(false)}}>
+        <header className="panel-head bay-head"><div><Warehouse size={18}/><h2>Garage floor</h2><span className="bay-tag">BAY 01</span></div>
+          <button className="icon-btn" aria-label={expanded?'Restore garage size':'Expand garage'} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button></header>
+        <Garage onSelect={pick}/>
+        <div className="transport"><div className="play-group">
+          <button className="player-button" onClick={v.terminal?rerun:toggle}>{v.terminal?<RotateCcw size={14}/>:playing?<Pause size={14}/>:<Play size={14} fill="currentColor"/>}{v.terminal?'Rerun':playing?'Pause':'Resume'}</button>
+          <button className="speed" onClick={tempo} aria-label={'Playback speed '+speed+' times'}>{speed}×</button>
+          <span className="transport-time"><Clock3 size={14}/>{clock(r.elapsed)}</span></div>
+          <span className="scene-hint"><MousePointer2 size={13}/>Select a crew member or car</span>
+        </div>
+      </section>
+      <aside className="inspector">
+        <section className="panel feed-panel"><header className="panel-head"><div><Activity className="accent" size={18}/><h2>Live findings</h2></div><span className="counter">{String(findings.length).padStart(2,'0')}</span></header>
+          <div className="feed-tabs" role="group" aria-label="Inspection feed"><button aria-pressed={tab==='findings'} onClick={()=>setTab('findings')}>Findings</button><button aria-pressed={tab==='activity'} onClick={()=>setTab('activity')}>Activity log</button></div>
+          <div className="feed-content">{tab==='findings' ? findings.length ? findings.map(c=><button className="finding" key={c.id} onClick={()=>finding(c)}>
+            <span className={'issue-icon '+c.severity?.toLowerCase()}><CircleAlert size={16}/></span>
+            <div><div className="finding-meta"><span className={'severity '+c.severity?.toLowerCase()}>{c.severity}</span><span>{crew[c.owner].name}</span></div><h3>{c.issue}</h3><span className="route">{c.path}</span></div><ChevronRight className="chevron" size={15}/>
+          </button>) : <div className="empty-feed"><CircleCheck size={22}/>No findings recorded.</div> : <ul className="logs feed-log">{v.observed.slice().reverse().map(e=><li key={e.seq}><time>{clock(e.at)}</time>{e.message}</li>)}</ul>}</div>
+        </section>
+        <section className="panel progress-panel"><div className="progress-title"><div><Gauge size={16}/><h2>Service progress</h2></div><strong>{v.percent}%</strong></div>
+          <progress value={v.percent} max="100" aria-label="Service progress"/>
+          <div className="progress-caption"><ListChecks size={14}/>{v.results.length} of {v.total} checks complete</div>
+          <div className="phase"><span className={'dot '+(r.cancelled?'red':'green')}/>{v.terminal?v.status:'Running inspections'}<button onClick={v.terminal?report:cancel}>{v.terminal?<><Flag size={12}/>View report</>:<><Square size={10}/>Cancel</>}</button></div>
+        </section>
+      </aside>
+    </div>
+    <section className="crew-section"><div className="section-title"><div><Users size={20}/><h2>Inspection crew</h2></div><span className="small-label">{r.job.roles.length} SPECIALISTS</span></div>
+      <div className="roster">{specialists.map(role=><button key={role} className={'crew-card '+role} onClick={()=>pick(role)}>
+        <span className="portrait"><img src={'/art/'+role+'-portrait.png'} alt=""/></span><div className="crew-copy"><div><h3>{crew[role].name}</h3><span className="crew-role">{crew[role].role}</span></div><p><span className={'dot '+(r.job.roles.includes(role)?'green':'')}/>{workerTask(role,v,r.job)}</p></div><ChevronRight size={16}/></button>)}</div>
+    </section>
+    <footer className="workspace-foot"><span><AudioLines size={14}/> Simulated event stream</span><span><Focus size={14}/> Local workspace</span></footer>
+  </>
+}
+
