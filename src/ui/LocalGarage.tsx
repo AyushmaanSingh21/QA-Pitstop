@@ -31,6 +31,8 @@ export default function LocalGarage() {
   const [elapsed, setElapsed] = useState(0)
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState(true)
+  const [rerunSuite, setRerunSuite] = useState<Suite>()
+  const template = rerunSuite ?? config?.suite
   const client = useMemo(() => localClient(token), [token])
   const loadEvidence = useCallback(
     (name: string) => client.evidence(active, name),
@@ -138,10 +140,10 @@ export default function LocalGarage() {
   }
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!config || busy) return
+    if (!template || busy) return
     const data = new FormData(event.currentTarget)
     const suite: Suite = {
-      ...config.suite,
+      ...template,
       url: String(data.get('url')),
       name: String(data.get('name')),
       goal: String(data.get('goal')),
@@ -185,6 +187,7 @@ export default function LocalGarage() {
             <button
               className="primary new-job"
               onClick={() => {
+                setRerunSuite(undefined)
                 setForm(true)
                 setError('')
                 void history().catch((e) => setError(message(e)))
@@ -218,26 +221,26 @@ export default function LocalGarage() {
             </label>
             <button className="primary">Connect runner</button>
           </form>
-        ) : form ? (
+        ) : form && template ? (
           <>
-            <form className="panel job-form" onSubmit={start}>
+            <form key={JSON.stringify(template)} className="panel job-form" onSubmit={start}>
               <h2>New local inspection</h2>
               <label>
                 Job name
-                <input name="name" required maxLength={160} defaultValue={config.suite.name} />
+                <input name="name" required maxLength={160} defaultValue={template.name} />
               </label>
               <label>
                 Target URL
-                <input name="url" type="url" required defaultValue={config.suite.url} />
+                <input name="url" type="url" required defaultValue={template.url} />
               </label>
               <label>
                 Test objective
-                <input name="goal" required maxLength={160} defaultValue={config.suite.goal} />
+                <input name="goal" required maxLength={160} defaultValue={template.goal} />
               </label>
               <p>
                 The loaded suite defines the assertions
-                {config.suite.action ? ' for “' + config.suite.action.button + '”' : ''} and{' '}
-                {config.suite.journeys.length} shopper journeys.
+                {template.action ? ' for “' + template.action.button + '”' : ''} and{' '}
+                {template.journeys.length} shopper journeys.
               </p>
               {config.hosted_ai && (
                 <p className="notice">
@@ -249,7 +252,7 @@ export default function LocalGarage() {
                 <input
                   type="checkbox"
                   name="screenshots"
-                  defaultChecked={config.suite.screenshots}
+                  defaultChecked={template.screenshots}
                 />
                 Save local failure and replay screenshots
               </label>
@@ -286,7 +289,7 @@ export default function LocalGarage() {
               pick={(who) => setDetail(who === 'car' ? 'report' : who)}
               finding={setDetail}
               report={() => setDetail('report')}
-              rerun={() => setForm(true)}
+              rerun={() => { setRerunSuite(snap.suite); setForm(true) }}
               cancel={() => setDetail('cancel')}
             />
             {detail && (
