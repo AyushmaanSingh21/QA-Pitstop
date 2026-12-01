@@ -1,10 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Copy, Download, RotateCcw, Image as ImageIcon } from 'lucide-react'
 import { clock, crew, type Check, type Role } from '../inspection/model'
 import type { RecordEntry } from '../inspection/store'
 import { reportMarkdown, workerTask, type View } from './context'
 
-export function Evidence({ check }: { check: Check }) {
+function Artifact({ name, load }: { name: string; load: (name: string) => Promise<Blob> }) {
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    let active = true,
+      objectUrl = ''
+    load(name)
+      .then((blob) => {
+        if (active) {
+          objectUrl = URL.createObjectURL(blob)
+          setUrl(objectUrl)
+        }
+      })
+      .catch(() => {
+        if (active) setError(true)
+      })
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [load, name])
+  return url ? (
+    <img src={url} alt={'Captured inspection evidence ' + name} />
+  ) : (
+    <p>{error ? 'Artifact unavailable.' : 'Loading screenshot…'}</p>
+  )
+}
+export function Evidence({
+  check,
+  loadEvidence,
+}: {
+  check: Check
+  loadEvidence?: (name: string) => Promise<Blob>
+}) {
   return (
     <div className="details">
       <div className="detail-tags">
@@ -23,19 +56,40 @@ export function Evidence({ check }: { check: Check }) {
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <figure>
-        <figcaption>
-          <ImageIcon size={15} /> Sample fixture screenshot
-        </figcaption>
-        <img
-          src={'/evidence/' + check.id + '.png'}
-          alt={'Illustrative local storefront for ' + check.title}
-        />
-      </figure>
-      <p className="notice">
-        Simulated finding from the example storefront. Verification and confidence require a live
-        inspection.
-      </p>
+      {check.attempts ? (
+        <>
+          <h3>Verification · {check.verification}</h3>
+          {check.attempts.map((o, index) => (
+            <figure key={index}>
+              <figcaption>
+                {index === 0 ? 'Initial observation' : 'Fresh-context replay'} · {o.status}
+              </figcaption>
+              <p>{o.actual}</p>
+              <p>
+                {o.duration_ms} ms · {o.requests} requests · {o.console_errors} console errors ·{' '}
+                {o.network_errors} network errors
+              </p>
+              {o.screenshot && loadEvidence && <Artifact load={loadEvidence} name={o.screenshot} />}
+            </figure>
+          ))}
+        </>
+      ) : (
+        <>
+          <figure>
+            <figcaption>
+              <ImageIcon size={15} /> Sample fixture screenshot
+            </figcaption>
+            <img
+              src={'/evidence/' + check.id + '.png'}
+              alt={'Illustrative local storefront for ' + check.title}
+            />
+          </figure>
+          <p className="notice">
+            Simulated finding from the example storefront. Verification and confidence require a
+            live inspection.
+          </p>
+        </>
+      )}
     </div>
   )
 }

@@ -1,0 +1,133 @@
+import type { Check, InspectionEvent, Specialist } from './model'
+import type { RecordEntry } from './store'
+
+export type Suite = {
+  name: string
+  url: string
+  goal: string
+  screenshots: boolean
+  action: { button: string; heading: string } | null
+  journeys: { persona: string; link: string; heading: string; path: string }[]
+}
+export type Config = { suite: Suite; origin: string; hosted_ai: boolean }
+export type LiveReport = {
+  job_id: string
+  scope: string
+  goal: string
+  verdict: string
+  counts: Record<string, number>
+  checks: Check[]
+  duration_seconds: number
+}
+export type Row = {
+  id: string
+  suite: Suite
+  plan: { id: string; owner: Specialist }[]
+  started: number
+  seq: number
+  status: NonNullable<RecordEntry['live']>['status']
+}
+export type LiveEvent = InspectionEvent & { job_id: string; timestamp: string }
+export type JobSnapshot = Row & { events: LiveEvent[]; report: LiveReport }
+
+export function localClient(token: string) {
+  async function request(path: string, body?: unknown) {
+    const response = await fetch('/api/' + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      cache: 'no-store',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      throw Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Local runner request failed (' + response.status + ').',
+      )
+    }
+    return response
+  }
+  return {
+    async json<T>(path: string, body?: unknown): Promise<T> {
+      return (await request(path, body)).json()
+    },
+    async evidence(id: string, name: string) {
+      return (await request('jobs/' + id + '/evidence/' + encodeURIComponent(name))).blob()
+    },
+    subscribe(id: string, after: number, onEvent: (event: LiveEvent) => void, onClose: () => void) {
+      const socket = new WebSocket('ws://' + location.host + '/ws/jobs/' + id)
+      socket.onopen = () => socket.send(JSON.stringify({ token, after_seq: after }))
+      socket.onmessage = (e) => onEvent(JSON.parse(e.data))
+      socket.onclose = onClose
+      return () => {
+        socket.onclose = null
+        socket.onmessage = null
+        if (socket.readyState === WebSocket.CONNECTING) socket.onopen = () => socket.close()
+        else socket.close()
+      }
+    },
+  }
+}
+
+export function liveRecord(s: JobSnapshot, elapsed: number): RecordEntry {
+  return {
+    job: {
+      id: s.id,
+      name: s.suite.name,
+      url: s.suite.url,
+      created: s.started * 1000,
+      description: 'Local Chromium inspection',
+      goals: s.suite.goal,
+      fixture: 'local',
+      roles: [...new Set(s.plan.map((c) => c.owner))],
+    },
+    elapsed,
+    cancelled: s.status === 'cancelled',
+    live: { status: s.status, verdict: s.report.verdict, planned: s.plan.length, events: s.events },
+  }
+}
+
+export function exportReport(report: LiveReport) {
+  const lines = [
+    '# Local service report',
+    report.job_id,
+    report.scope,
+    report.goal,
+    '',
+    'Verdict: ' + report.verdict,
+    Object.entries(report.counts)
+      .map(([k, v]) => v + ' ' + k)
+      .join(' · '),
+    '',
+  ]
+  for (const check of report.checks) {
+    lines.push(
+      '## ' + check.title,
+      check.result + ' · ' + check.verification,
+      'Expected: ' + check.expected,
+      'Observed: ' + check.actual,
+      ...check.steps.map((s, i) => i + 1 + '. ' + s),
+    )
+    for (const [i, o] of (check.attempts ?? []).entries())
+      lines.push(
+        'Attempt ' +
+          (i + 1) +
+          ': ' +
+          o.status +
+          ' — ' +
+          o.actual +
+          (o.screenshot ? ' (artifact ' + o.screenshot + ')' : ''),
+      )
+    lines.push('')
+  }
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = report.job_id + '-report.md'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

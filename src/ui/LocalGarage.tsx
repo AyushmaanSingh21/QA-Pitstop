@@ -1,0 +1,356 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Download, History, Play, Warehouse } from 'lucide-react'
+import { crew, type Check, type Role } from '../inspection/model'
+import {
+  exportReport,
+  liveRecord,
+  localClient,
+  type Config,
+  type JobSnapshot,
+  type Row,
+  type Suite,
+} from '../inspection/local'
+import { Workspace } from './Workspace'
+import { Evidence, WorkerDetails } from './Details'
+import { Dialog } from './Dialog'
+import { inspect } from './context'
+
+type Detail = Role | 'report' | 'cancel' | Check | null
+function message(e: unknown) {
+  return e instanceof Error ? e.message : 'The local runner could not complete the request.'
+}
+
+export default function LocalGarage() {
+  const [token, setToken] = useState('')
+  const [config, setConfig] = useState<Config>()
+  const [rows, setRows] = useState<Row[]>([])
+  const [active, setActive] = useState('')
+  const [snap, setSnap] = useState<JobSnapshot>()
+  const [detail, setDetail] = useState<Detail>(null)
+  const [error, setError] = useState('')
+  const [elapsed, setElapsed] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [form, setForm] = useState(true)
+  const client = useMemo(() => localClient(token), [token])
+  const loadEvidence = useCallback(
+    (name: string) => client.evidence(active, name),
+    [client, active],
+  )
+  const history = useCallback(async () => setRows(await client.json<Row[]>('jobs')), [client])
+
+  async function pair(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const secret = String(new FormData(event.currentTarget).get('token') ?? '').trim()
+    try {
+      const c = await localClient(secret).json<Config>('config')
+      setToken(secret)
+      setConfig(c)
+      setError('')
+    } catch (e) {
+      setError(message(e))
+    }
+  }
+  useEffect(() => {
+    if (config) void history().catch((e) => setError(message(e)))
+  }, [config, history])
+  useEffect(() => {
+    if (!active) return
+    let disposed = false,
+      stop: (() => void) | undefined,
+      retry: number | undefined
+    let lastSeq = 0
+    function reconnect() {
+      if (!disposed) {
+        window.clearTimeout(retry)
+        retry = window.setTimeout(connect, 500)
+      }
+    }
+    async function connect() {
+      stop?.()
+      try {
+        const snapshot = await client.json<JobSnapshot>('jobs/' + active)
+        if (disposed) return
+        lastSeq = snapshot.seq
+        setSnap(snapshot)
+        setError('')
+        if (snapshot.status !== 'running') {
+          void history().catch((e) => setError(message(e)))
+          return
+        }
+        stop = client.subscribe(
+          active,
+          lastSeq,
+          (event) => {
+            if (disposed || event.job_id !== active || event.seq <= lastSeq) return
+            if (event.seq !== lastSeq + 1) {
+              stop?.()
+              reconnect()
+              return
+            }
+            lastSeq = event.seq
+            setSnap((prev) =>
+              prev?.id === active
+                ? { ...prev, seq: event.seq, events: [...prev.events, event] }
+                : prev,
+            )
+          },
+          reconnect,
+        )
+      } catch (e) {
+        if (!disposed) {
+          setError(message(e))
+          reconnect()
+        }
+      }
+    }
+    void connect()
+    return () => {
+      disposed = true
+      stop?.()
+      window.clearTimeout(retry)
+    }
+  }, [active, client, history])
+
+  useEffect(() => {
+    if (!snap) return
+    const last = snap.events.at(-1)?.at ?? 0
+    function tick() {
+      setElapsed(
+        Math.max(
+          last,
+          Math.min(
+            Date.now() / 1000 - snap!.started,
+            snap!.status === 'running' ? Infinity : last + 3,
+          ),
+        ),
+      )
+    }
+    tick()
+    const timer = window.setInterval(tick, 200)
+    return () => window.clearInterval(timer)
+  }, [snap])
+
+  function open(id: string) {
+    setActive(id)
+    setForm(false)
+    setDetail(null)
+    setError('')
+  }
+  async function start(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!config || busy) return
+    const data = new FormData(event.currentTarget)
+    const suite: Suite = {
+      ...config.suite,
+      url: String(data.get('url')),
+      name: String(data.get('name')),
+      goal: String(data.get('goal')),
+      screenshots: data.has('screenshots'),
+    }
+    setBusy(true)
+    try {
+      const row = await client.json<Row>('jobs', { suite, authorized: data.has('authorized') })
+      open(row.id)
+      await history()
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function cancel() {
+    try {
+      await client.json('jobs/' + active + '/cancel', {})
+      setSnap(await client.json('jobs/' + active))
+      setDetail(null)
+    } catch (e) {
+      setError(message(e))
+    }
+  }
+  const record =
+    snap?.id === active
+      ? liveRecord(snap, Math.max(snap.events.at(-1)?.at ?? 0, elapsed))
+      : undefined
+  const view = record ? inspect(record) : undefined
+  return (
+    <>
+      <header className="topbar">
+        <div className="top-inner">
+          <span className="brand">
+            <Warehouse />
+            PITSTOP QA
+          </span>
+          <span>Local runner</span>
+          {config && (
+            <button
+              className="primary new-job"
+              onClick={() => {
+                setForm(true)
+                setError('')
+                void history().catch((e) => setError(message(e)))
+              }}
+            >
+              New inspection / history
+            </button>
+          )}
+        </div>
+      </header>
+      <main>
+        <div className="page-title">
+          <div>
+            <h1>
+              Service garage<span className="title-dot">.</span>
+            </h1>
+            <p>{config?.origin ?? 'Connect to the runner on this device.'}</p>
+          </div>
+          <span className="state-tag">Local Chromium</span>
+        </div>
+        {error && (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        )}
+        {!config ? (
+          <form className="panel job-form" onSubmit={pair}>
+            <label>
+              Runner token
+              <input type="password" name="token" required autoComplete="off" />
+            </label>
+            <button className="primary">Connect runner</button>
+          </form>
+        ) : form ? (
+          <>
+            <form className="panel job-form" onSubmit={start}>
+              <h2>New local inspection</h2>
+              <label>
+                Job name
+                <input name="name" required maxLength={160} defaultValue={config.suite.name} />
+              </label>
+              <label>
+                Target URL
+                <input name="url" type="url" required defaultValue={config.suite.url} />
+              </label>
+              <label>
+                Test objective
+                <input name="goal" required maxLength={160} defaultValue={config.suite.goal} />
+              </label>
+              <p>
+                The loaded suite defines the assertions
+                {config.suite.action ? ' for “' + config.suite.action.button + '”' : ''} and{' '}
+                {config.suite.journeys.length} shopper journeys.
+              </p>
+              {config.hosted_ai && (
+                <p className="notice">
+                  Hosted Foreman sends check IDs and aggregate control counts to the configured
+                  model.
+                </p>
+              )}
+              <label className="checkrow">
+                <input
+                  type="checkbox"
+                  name="screenshots"
+                  defaultChecked={config.suite.screenshots}
+                />
+                Save local failure and replay screenshots
+              </label>
+              <label className="checkrow">
+                <input required type="checkbox" name="authorized" />I authorize this local
+                inspection.
+              </label>
+              <button className="primary" disabled={busy}>
+                <Play size={15} />
+                Start local inspection
+              </button>
+            </form>
+            <section className="panel history">
+              <header className="panel-head">
+                <div>
+                  <History />
+                  <h2>Local job history</h2>
+                </div>
+              </header>
+              {rows.map((row) => (
+                <button className="history-row" key={row.id} onClick={() => open(row.id)}>
+                  <strong>{row.suite.name}</strong>
+                  <span>{row.status}</span>
+                  <span>{new Date(row.started * 1000).toLocaleString()}</span>
+                </button>
+              ))}
+            </section>
+          </>
+        ) : record && view && snap ? (
+          <>
+            <Workspace
+              r={record}
+              v={view}
+              pick={(who) => setDetail(who === 'car' ? 'report' : who)}
+              finding={setDetail}
+              report={() => setDetail('report')}
+              rerun={() => setForm(true)}
+              cancel={() => setDetail('cancel')}
+            />
+            {detail && (
+              <Dialog
+                title={
+                  typeof detail === 'object'
+                    ? (detail.issue ?? detail.title)
+                    : detail === 'report'
+                      ? 'Local service report'
+                      : detail === 'cancel'
+                        ? 'Cancel local inspection?'
+                        : crew[detail].name
+                }
+                close={() => setDetail(null)}
+              >
+                {typeof detail === 'object' ? (
+                  <Evidence check={detail} loadEvidence={loadEvidence} />
+                ) : detail === 'report' ? (
+                  <div className="details">
+                    <h3>{snap.suite.name}</h3>
+                    <p>{snap.suite.goal}</p>
+                    <h3>{view.terminal ? snap.report.verdict : 'Inspection in progress'}</h3>
+                    {view.terminal ? (
+                      <>
+                        <p>
+                          {Object.entries(snap.report.counts)
+                            .map(([k, v]) => v + ' ' + k)
+                            .join(' · ')}
+                        </p>
+                        <ul className="logs">
+                          {snap.report.checks.map((c) => (
+                            <li key={c.id}>
+                              {c.title} · {c.result}
+                            </li>
+                          ))}
+                        </ul>
+                        <button className="secondary" onClick={() => exportReport(snap.report)}>
+                          <Download size={15} />
+                          Export Markdown
+                        </button>
+                      </>
+                    ) : (
+                      <p>
+                        {view.results.length} of {view.total} checks recorded.
+                      </p>
+                    )}
+                  </div>
+                ) : detail === 'cancel' ? (
+                  <div className="details">
+                    <p>Completed observations will be retained.</p>
+                    <button className="primary" onClick={cancel}>
+                      Cancel inspection
+                    </button>
+                  </div>
+                ) : (
+                  <WorkerDetails role={detail} record={record} view={view} open={setDetail} />
+                )}
+              </Dialog>
+            )}
+          </>
+        ) : (
+          <p role="status">Connecting to the inspection…</p>
+        )}
+      </main>
+    </>
+  )
+}
