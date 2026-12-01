@@ -1,0 +1,24 @@
+{
+  "name": "Field Goods staging",
+  "url": "http://127.0.0.1:8766/broken/",
+  "goal": "Verify the delivery control, responsive catalog, image descriptions and shopper navigation.",
+  "action": {
+    "button": "Show delivery options",
+    "heading": "Delivery options"
+  },
+  "journeys": [
+    {
+      "persona": "First-time shopper",
+      "link": "Shipping guide",
+      "path": "/shipping",
+      "heading": "Shipping guide"
+    },
+    {
+      "persona": "Returning shopper",
+      "link": "Recent orders",
+      "path": "/orders",
+      "heading": "Recent orders"
+    }
+  ],
+  "screenshots": true
+}

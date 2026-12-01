@@ -1,0 +1,92 @@
+"""Operator-defined scope and typed results shared by the runner and local API."""
+from __future__ import annotations
+
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+
+Role = Literal["wrench", "polish", "scout"]
+Outcome = Literal["passed", "failed", "blocked", "inconclusive", "untested"]
+Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def local_origin(url: str) -> str:
+    if any(ch.isspace() or ord(ch) < 32 for ch in url) or "\\" in url:
+        raise ValueError("Invalid local URL")
+    parts = urlsplit(url)
+    if (parts.scheme != "http" or parts.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or parts.username is not None or parts.password is not None):
+        raise ValueError("Use an HTTP loopback URL without credentials")
+    host = "[::1]" if parts.hostname == "::1" else parts.hostname
+    return f"http://{host}:{parts.port or 80}"
+
+
+class Interaction(Contract):
+    button: Label
+    heading: Label
+
+
+class Journey(Contract):
+    persona: Label
+    link: Label
+    heading: Label
+    path: str = Field(pattern=r"^/[^?#\\]*$", max_length=250)
+
+    @field_validator("path")
+    @classmethod
+    def relative(cls, value: str) -> str:
+        if value.startswith("//"):
+            raise ValueError("Journey destination must be a local path")
+        return value
+
+
+class Suite(Contract):
+    name: Label
+    url: str = Field(max_length=500)
+    goal: Label
+    action: Interaction | None = None
+    journeys: list[Journey] = Field(default_factory=list, max_length=2)
+    screenshots: bool = False
+
+    @field_validator("url")
+    @classmethod
+    def target(cls, url: str) -> str:
+        local_origin(url)
+        if "?" in url or "#" in url:
+            raise ValueError("The entry URL must be free of query strings and fragments")
+        return url
+
+
+class Check(Contract):
+    id: str
+    owner: Role
+    title: str
+    path: str
+    expected: str
+    steps: list[str]
+    mandatory: bool = True
+    severity: Literal["High", "Medium", "Low"] = "Medium"
+
+
+class Observation(Contract):
+    status: Literal["passed", "failed", "blocked", "inconclusive"]
+    actual: str
+    # Only the deterministic mismatch identity participates in replay matching.
+    signature: str | None = None
+    requests: int = 0
+    console_errors: int = 0
+    network_errors: int = 0
+    duration_ms: int = 0
+    screenshot: str | None = None
+
+    @model_validator(mode="after")
+    def require_signature(self):
+        if self.status == "failed" and not self.signature:
+            raise ValueError("A failed assertion needs a reproducible mismatch")
+        return self
+
