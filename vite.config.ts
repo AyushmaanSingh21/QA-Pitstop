@@ -4,6 +4,5 @@ import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwind()],
-  build: { rollupOptions: { output: { manualChunks: { engine: ['phaser'] } } } }
+  build: { rollupOptions: { output: { manualChunks: { engine: ['phaser'] } } } },
 })
-
