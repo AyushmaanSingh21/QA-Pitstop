@@ -1,4 +1,4 @@
-name: Frontend checks
+name: Garage and inspection checks
 
 on:
   push:
@@ -22,4 +22,11 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:ui
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --extra ai
+      - run: uv run --locked --extra ai python -m playwright install --with-deps chromium --only-shell
+      - run: uv run --locked --extra ai python -m pytest -q
 
