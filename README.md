@@ -4,6 +4,8 @@ A frontend demo of a website QA service station. Watch three specialist mechanic
 
 ## Run locally
 
+![PitStop QA garage with the crew inspecting a teal car and two simulated findings](docs/garage-preview.webp)
+
 Use Node.js 22.12+ or Node.js 24 and npm.
 
 ```sh
