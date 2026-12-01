@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { Role } from '../inspection/model'
+import { timeline, type Job, type Role } from '../inspection/model'
 import { useSession, current } from '../inspection/store'
 
 export type Selection = Role | 'car'
@@ -10,10 +10,17 @@ export default function Garage({ onSelect }: { onSelect:(actor:Selection)=>void 
   useEffect(() => {
     let disposed = false
     let game:import('phaser').Game | undefined
+    let previousJob:Job | undefined
+    let events:ReturnType<typeof timeline> = []
     void import('./scene').then(({ createGarage }) => {
       if (!disposed && host.current) game = createGarage(host.current, actor => select.current(actor), () => {
         const state = useSession.getState()
-        return { ...current(state), playing:state.playing, speed:state.speed }
+        const record = current(state)
+        if (previousJob !== record.job) {
+          previousJob = record.job
+          events = timeline(record.job)
+        }
+        return { ...record, events, playing:state.playing, speed:state.speed }
       })
     })
     return () => { disposed = true; game?.destroy(true) }

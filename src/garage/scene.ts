@@ -1,10 +1,10 @@
 import Phaser from 'phaser'
 import map from './workshop.tmj.json'
-import { crew, timeline, type Job, type Role } from '../inspection/model'
+import { crew, type InspectionEvent, type Role } from '../inspection/model'
 import type { RecordEntry } from '../inspection/store'
 import type { Selection } from './Garage'
 
-type Run = RecordEntry & { playing:boolean; speed:number }
+type Run = RecordEntry & { playing:boolean; speed:number; events:InspectionEvent[] }
 type Point = {x:number; y:number}
 const roles:Role[] = ['wrench','polish','scout','foreman']
 const routes = Object.fromEntries(map.layers[0].objects.map(obj => [
@@ -30,8 +30,8 @@ export function createGarage(host:HTMLElement, select:(actor:Selection)=>void, g
   class Workshop extends Phaser.Scene {
     private car!:Phaser.GameObjects.Image
     private actors = new Map<Role, {sprite:Phaser.GameObjects.Sprite; tag:Phaser.GameObjects.Text; warn:Phaser.GameObjects.Text}>()
-    private runJob?:Job
-    private inspectionEvents:ReturnType<typeof timeline> = []
+    private shutter!:Phaser.GameObjects.Image
+    private previousId = ''
     private motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     private lastSample = -1
     private sampleAt = 0
@@ -41,10 +41,25 @@ export function createGarage(host:HTMLElement, select:(actor:Selection)=>void, g
     }
     create() {
       this.add.image(0,0,'garage').setOrigin(0).setDisplaySize(960,540)
+      const architecture = this.textures.get('garage')
+      architecture.add('shutter',0,399,27,220,80)
+      architecture.add('floor',0,253,151,36,38)
+      this.add.rectangle(399,27,220,80,0x171819).setOrigin(0)
+      this.shutter = this.add.image(399,27,'garage','shutter').setOrigin(0)
+      for (const y of [161,337,501]) {
+        this.add.image(219,y,'garage','floor').setDisplaySize(39,39)
+      }
+      for (const [i,role] of (['wrench','polish','scout'] as const).entries()) {
+        this.add.text(31,[22,208,379][i],crew[role].role.toUpperCase(),{
+          fontFamily:'monospace',fontSize:'12px',fontStyle:'bold',color:crew[role].color,backgroundColor:'#221e1b',padding:{x:6,y:3}
+        })
+      }
       this.add.image(660,404,'toolbox').setDisplaySize(53,41)
       this.add.image(350,321,'diagnostics').setDisplaySize(34,45)
       this.car = this.add.image(514,309,'car').setDisplaySize(158,237).setDepth(2)
         .setInteractive({ useHandCursor:true }).on('pointerdown',() => select('car'))
+      const doorway = this.make.graphics().fillStyle(0xffffff).fillRect(0,45,960,495)
+      this.car.setMask(doorway.createGeometryMask())
       for (const role of roles) {
         const sprite = this.add.sprite(0,0,role,0).setOrigin(.5,.8).setScale(1.6).setDepth(4)
           .setInteractive({ useHandCursor:true }).on('pointerdown',() => select(role))
@@ -59,19 +74,21 @@ export function createGarage(host:HTMLElement, select:(actor:Selection)=>void, g
     update(now:number) {
       if (!this.car) return
       const run = getRun()
-      if (this.runJob !== run.job) { this.runJob=run.job; this.inspectionEvents=timeline(run.job); this.lastSample=-1 }
+      if (this.previousId !== run.job.id) { this.previousId=run.job.id; this.lastSample=-1 }
       if (this.lastSample !== run.elapsed || !run.playing) { this.lastSample=run.elapsed; this.sampleAt=now }
       const t = run.elapsed + (run.playing ? Math.min((now-this.sampleAt)/1000,.25)*run.speed : 0)
-      const end = this.inspectionEvents.at(-1)!.at
+      const end = run.events.find(e=>e.type==='job.completed')?.at ?? Infinity
       const ease = (n:number) => this.motion.matches ? +(n>=.5) : Phaser.Math.Easing.Sine.InOut(Phaser.Math.Clamp(n,0,1))
       const carY = 309 - 430*(1-ease(t/2)) - 430*ease((t-end)/3)
       this.car.setY(carY).setVisible(t < end+3)
+      const open = t<2 ? 1-ease((t-1.65)/.35) : ease((t-end)/.5)*(1-ease((t-end-2.5)/.5))
+      this.shutter.setDisplaySize(220,Math.max(1,80*(1-open)))
       for (const role of roles) {
         const {sprite,tag,warn} = this.actors.get(role)!
         const routesOut = routes[role]
-        const assigned = this.inspectionEvents.find(e=>e.type==='agent.assigned' && e.role===role)?.at ?? Infinity
-        const working = this.inspectionEvents.find(e=>e.type==='agent.working' && e.role===role)?.at ?? Infinity
-        const done = this.inspectionEvents.find(e=>e.type==='agent.completed' && e.role===role)?.at ?? Infinity
+        const assigned = run.events.find(e=>e.type==='agent.assigned' && e.role===role)?.at ?? Infinity
+        const working = run.events.find(e=>e.type==='agent.working' && e.role===role)?.at ?? Infinity
+        const done = run.events.find(e=>e.type==='agent.completed' && e.role===role)?.at ?? Infinity
         const returning = t >= done
         const f = run.cancelled || t < assigned ? 0 : returning ? 1-ease((t-done)/3) : ease((t-assigned)/(working-assigned))
         const path = returning ? [...routesOut].reverse() : routesOut
@@ -80,7 +97,7 @@ export function createGarage(host:HTMLElement, select:(actor:Selection)=>void, g
         const frame = f>0 && f<1 ? position.direction+step : f===1 ? 9+step : (returning ? 11 : 0)
         sprite.setPosition(position.x,position.y).setFrame(frame)
         tag.setPosition(position.x,position.y-49)
-        const hasWarning = this.inspectionEvents.some(e=>e.type==='finding.created' && e.check.owner===role && t>=e.at && t<e.at+3)
+        const hasWarning = run.events.some(e=>e.type==='finding.created' && e.check.owner===role && t>=e.at && t<e.at+3)
         warn.setPosition(position.x+16,position.y-38).setVisible(hasWarning && !run.cancelled)
       }
     }
