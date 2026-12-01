@@ -1,4 +1,5 @@
-﻿"""Bounded browser observations for an explicitly approved local development origin."""
+"""Bounded browser observations for an explicitly approved local development origin."""
+
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -6,7 +7,16 @@ from pathlib import Path
 from time import monotonic
 from urllib.parse import urljoin, urlsplit
 
-from playwright.async_api import Browser, Error, Page, Route, TimeoutError as BrowserTimeout, expect
+from playwright.async_api import (
+    Browser,
+    Error,
+    Page,
+    Route,
+    expect,
+)
+from playwright.async_api import (
+    TimeoutError as BrowserTimeout,
+)
 
 from .contracts import Check, Observation, Suite, local_origin
 
@@ -21,7 +31,10 @@ class Unavailable(Exception):
 class Scope:
     def __init__(self, suite: Suite):
         self.origin = local_origin(suite.url)
-        self.documents = {urlsplit(suite.url).path or "/", *(j.path for j in suite.journeys)}
+        self.documents = {
+            urlsplit(suite.url).path or "/",
+            *(j.path for j in suite.journeys),
+        }
         self.requests = self.console_errors = self.network_errors = 0
         self.blocked = False
 
@@ -30,27 +43,53 @@ class Scope:
         self.requests += 1
         try:
             parts = urlsplit(request.url)
-            permitted = (local_origin(request.url) == self.origin and request.method == "GET"
-                         and self.requests <= 40 and request.resource_type in
-                         {"document", "script", "stylesheet", "image", "font"}
-                         and (request.resource_type != "document" or
-                              (parts.path in self.documents and not parts.query)))
+            permitted = (
+                local_origin(request.url) == self.origin
+                and request.method == "GET"
+                and self.requests <= 40
+                and request.resource_type
+                in {"document", "script", "stylesheet", "image", "font"}
+                and (
+                    request.resource_type != "document"
+                    or (parts.path in self.documents and not parts.query)
+                )
+            )
             if not permitted:
                 raise Unavailable()
             # Direct browser traffic has a closed proxy. Fetch approved resources
             # without a redirect chain, browser cookies, or inherited auth headers.
             # Resolve the localhost alias to loopback here, independently of DNS.
-            address = parts._replace(netloc=f"127.0.0.1:{parts.port or 80}").geturl() if parts.hostname == "localhost" else request.url
-            response = await route.fetch(url=address, max_redirects=0, timeout=3500,
-                                         headers={"accept": "*/*", "host": parts.netloc})
+            address = (
+                parts._replace(netloc=f"127.0.0.1:{parts.port or 80}").geturl()
+                if parts.hostname == "localhost"
+                else request.url
+            )
+            response = await route.fetch(
+                url=address,
+                max_redirects=0,
+                timeout=3500,
+                headers={"accept": "*/*", "host": parts.netloc},
+            )
             if 300 <= response.status < 400 or response.status in (401, 403, 407, 429):
                 raise Unavailable()
             if request.resource_type != "document" and response.status >= 400:
                 self.network_errors += 1
-            headers = {k: v for k, v in response.headers.items()
-                       if k in {"content-type", "content-language", "content-security-policy",
-                                "x-content-type-options", "referrer-policy", "permissions-policy"}}
-            await route.fulfill(status=response.status, headers=headers, body=await response.body())
+            headers = {
+                k: v
+                for k, v in response.headers.items()
+                if k
+                in {
+                    "content-type",
+                    "content-language",
+                    "content-security-policy",
+                    "x-content-type-options",
+                    "referrer-policy",
+                    "permissions-policy",
+                }
+            }
+            await route.fulfill(
+                status=response.status, headers=headers, body=await response.body()
+            )
         except (Error, ValueError, Unavailable):
             self.blocked = True
             await route.abort("blockedbyclient")
@@ -61,21 +100,34 @@ class Scope:
 
 @asynccontextmanager
 async def session(browser: Browser, suite: Suite, width: int = 1440):
-    context = await browser.new_context(viewport={"width": width, "height": 812},
-                                        locale="en-US", timezone_id="UTC",
-                                        service_workers="block", accept_downloads=False,
-                                        reduced_motion="reduce")
+    context = await browser.new_context(
+        viewport={"width": width, "height": 812},
+        locale="en-US",
+        timezone_id="UTC",
+        service_workers="block",
+        accept_downloads=False,
+        reduced_motion="reduce",
+    )
     try:
         scope = Scope(suite)
         await context.route("**/*", scope.route)
+
         async def close_socket(socket):
             scope.blocked = True
             await socket.close()
+
         await context.route_web_socket("**/*", close_socket)
         page = await context.new_page()
         page.set_default_timeout(ACTION_TIMEOUT)
         page.on("console", scope.console)
-        page.on("pageerror", lambda _: setattr(scope, "console_errors", scope.console_errors + 1))
+        page.on(
+            "requestfailed",
+            lambda _: setattr(scope, "network_errors", scope.network_errors + 1),
+        )
+        page.on(
+            "pageerror",
+            lambda _: setattr(scope, "console_errors", scope.console_errors + 1),
+        )
         yield page, scope
     finally:
         await context.close()
@@ -93,24 +145,45 @@ async def open_entry(page: Page, suite: Suite) -> int:
 async def discovery(browser: Browser, suite: Suite) -> dict:
     async with session(browser, suite) as (page, scope):
         status = await open_entry(page, suite)
-        return {"status": status, "buttons": await page.get_by_role("button").count(),
-                "links": await page.get_by_role("link").count(),
-                "forms": await page.locator("form").count(), "restricted": scope.blocked}
+        return {
+            "status": status,
+            "load_ms": await page.evaluate(
+                "() => Math.round(performance.getEntriesByType('navigation')[0]?.loadEventEnd || 0)"
+            ),
+            "buttons": await page.get_by_role("button").count(),
+            "links": await page.get_by_role("link").count(),
+            "forms": await page.locator("form").count(),
+            "restricted": scope.blocked,
+        }
 
 
-async def evaluate_check(page: Page, suite: Suite, check: Check, status: int) -> Observation:
+async def evaluate_check(
+    page: Page, suite: Suite, check: Check, status: int
+) -> Observation:
     def compare(ok: bool, actual: str, signature: str) -> Observation:
-        return Observation(status="passed" if ok else "failed", actual=actual,
-                           signature=None if ok else signature)
+        return Observation(
+            status="passed" if ok else "failed",
+            actual=actual,
+            signature=None if ok else signature,
+        )
 
     if check.id == "document":
-        return compare(200 <= status < 300, f"Entry document returned HTTP {status}.", f"http-{status}")
+        return compare(
+            200 <= status < 300,
+            f"Entry document returned HTTP {status}.",
+            f"http-{status}",
+        )
     if not 200 <= status < 300:
         raise Unavailable()
     if check.id.startswith("layout-"):
-        width, content = await page.evaluate("() => [innerWidth, document.documentElement.scrollWidth]")
-        return compare(content <= width + 1, f"Viewport {width}px; document {content}px.",
-                       f"overflow-{width}-{content}")
+        width, content = await page.evaluate(
+            "() => [innerWidth, document.documentElement.scrollWidth]"
+        )
+        return compare(
+            content <= width + 1,
+            f"Viewport {width}px; document {content}px.",
+            f"overflow-{width}-{content}",
+        )
     if check.id == "image-alt":
         if not AXE.is_file():
             raise Unavailable()
@@ -124,18 +197,32 @@ async def evaluate_check(page: Page, suite: Suite, check: Check, status: int) ->
         }""")
         if result["targets"]:
             import hashlib
-            fingerprint = hashlib.sha256("\n".join(result["targets"]).encode()).hexdigest()[:16]
-            return compare(False, f"{len(result['targets'])} image(s) failed axe image-alt.",
-                           f"image-alt-{fingerprint}")
+
+            fingerprint = hashlib.sha256(
+                "\n".join(result["targets"]).encode()
+            ).hexdigest()[:16]
+            return compare(
+                False,
+                f"{len(result['targets'])} image(s) failed axe image-alt.",
+                f"image-alt-{fingerprint}",
+            )
         if result["incomplete"] or not result["applicable"]:
-            return Observation(status="inconclusive", actual="No conclusive applicable axe result.")
+            return Observation(
+                status="inconclusive", actual="No conclusive applicable axe result."
+            )
         return compare(True, "Applicable images passed axe image-alt.", "")
     if check.id == "action":
         assert suite.action is not None
         control = page.get_by_role("button", name=suite.action.button, exact=True)
-        if await control.count() != 1 or not await control.is_visible() or not await control.is_enabled():
+        if (
+            await control.count() != 1
+            or not await control.is_visible()
+            or not await control.is_enabled()
+        ):
             raise Unavailable()
-        if not await control.evaluate("e => e.tagName === 'BUTTON' && e.type === 'button' && !e.form"):
+        if not await control.evaluate(
+            "e => e.tagName === 'BUTTON' && e.type === 'button' && !e.form"
+        ):
             raise Unavailable()
         heading = page.get_by_role("heading", name=suite.action.heading, exact=True)
         if await heading.count():
@@ -147,24 +234,42 @@ async def evaluate_check(page: Page, suite: Suite, check: Check, status: int) ->
         if await link.count() != 1 or not await link.is_visible():
             raise Unavailable()
         href = urlsplit(urljoin(page.url, await link.get_attribute("href") or ""))
-        if (local_origin(href.geturl()) != local_origin(suite.url) or href.path != journey.path
-                or href.query or await link.get_attribute("target") not in (None, "", "_self")
-                or await link.get_attribute("download") is not None):
+        if (
+            local_origin(href.geturl()) != local_origin(suite.url)
+            or href.path != journey.path
+            or href.query
+            or await link.get_attribute("target") not in (None, "", "_self")
+            or await link.get_attribute("download") is not None
+        ):
             raise Unavailable()
         await link.click()
         heading = page.get_by_role("heading", name=journey.heading, exact=True)
     try:
         await expect(heading).to_be_visible(timeout=ACTION_TIMEOUT)
     except AssertionError:
-        return compare(False, "The declared heading did not become visible within 2 seconds.",
-                       "missing-expected-heading")
+        return compare(
+            False,
+            "The declared heading did not become visible within 2 seconds.",
+            "missing-expected-heading",
+        )
     if check.id.startswith("journey-") and urlsplit(page.url).path != journey.path:
-        return compare(False, "The final path differed from the declared destination.", "wrong-path")
-    return compare(True, "The declared destination and heading matched." if check.owner == "scout"
-                   else "The declared heading appeared after the click.", "")
+        return compare(
+            False,
+            "The final path differed from the declared destination.",
+            "wrong-path",
+        )
+    return compare(
+        True,
+        "The declared destination and heading matched."
+        if check.owner == "scout"
+        else "The declared heading appeared after the click.",
+        "",
+    )
 
 
-async def observe(browser: Browser, suite: Suite, check: Check, directory: Path, attempt: int):
+async def observe(
+    browser: Browser, suite: Suite, check: Check, directory: Path, attempt: int
+):
     start = monotonic()
     width = 375 if check.id == "layout-375" else 1440
     async with session(browser, suite, width) as (page, scope):
@@ -172,23 +277,38 @@ async def observe(browser: Browser, suite: Suite, check: Check, directory: Path,
             status = await open_entry(page, suite)
             result = await evaluate_check(page, suite, check, status)
         except (Unavailable, BrowserTimeout, ValueError):
-            result = Observation(status="blocked", actual="Entry, control or scope prerequisites were unavailable.")
+            result = Observation(
+                status="blocked",
+                actual="Entry, control or scope prerequisites were unavailable.",
+            )
         except Error:
-            result = Observation(status="inconclusive", actual="The browser could not finish this observation.")
+            result = Observation(
+                status="inconclusive",
+                actual="The browser could not finish this observation.",
+            )
         if scope.blocked or (scope.network_errors and check.id != "document"):
-            result = Observation(status="blocked", actual="A required resource was restricted or unavailable.")
+            result = Observation(
+                status="blocked",
+                actual="A required resource was restricted or unavailable.",
+            )
         if suite.screenshots and (result.status == "failed" or attempt == 2):
             name = f"{check.id}-{attempt}.png"
             try:
-                await page.screenshot(path=directory/name, timeout=2500, animations="disabled",
-                                      mask=[page.locator("input,textarea,[contenteditable],[data-private],iframe")])
+                await page.screenshot(
+                    path=directory / name,
+                    timeout=2500,
+                    animations="disabled",
+                    mask=[
+                        page.locator(
+                            "input,textarea,[contenteditable],[data-private],iframe"
+                        )
+                    ],
+                )
                 result.screenshot = name
             except Error:
                 pass  # The measured assertion remains available as evidence.
         result.requests = scope.requests
         result.console_errors = scope.console_errors
         result.network_errors = scope.network_errors
-        result.duration_ms = round((monotonic()-start)*1000)
+        result.duration_ms = round((monotonic() - start) * 1000)
         return result
-
-

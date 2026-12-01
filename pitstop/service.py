@@ -1,13 +1,21 @@
 from __future__ import annotations
 
 import asyncio
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-import secrets
 from typing import Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -46,7 +54,7 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
         if origin and origin != "http://" + request.headers.get("host", ""):
             raise HTTPException(403, "Origin mismatch")
         supplied = request.headers.get("authorization", "")
-        if not secrets.compare_digest(supplied.encode(), ("Bearer "+token).encode()):
+        if not secrets.compare_digest(supplied.encode(), ("Bearer " + token).encode()):
             raise HTTPException(401, "Runner token required")
 
     private = [Depends(authenticated)]
@@ -68,7 +76,9 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
         if any(not task.done() for task in tasks.values()):
             raise HTTPException(409, "The local worker is busy")
         key = ledger.create(body.suite, make_plan(body.suite))
-        task = asyncio.create_task(run(ledger, key, body.suite, prioritize if hosted_ai else None))
+        task = asyncio.create_task(
+            run(ledger, key, body.suite, prioritize if hosted_ai else None)
+        )
         tasks[key] = task
         task.add_done_callback(lambda _: tasks.pop(key, None))
         return ledger.job(key)
@@ -80,7 +90,11 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
     @app.get("/api/jobs/{key}", dependencies=private)
     async def snapshot(key: UUID):
         row = job(key)
-        return {**row, "events": ledger.since(key.hex), "report": ledger.report(key.hex)}
+        return {
+            **row,
+            "events": ledger.since(key.hex),
+            "report": ledger.report(key.hex),
+        }
 
     @app.post("/api/jobs/{key}/cancel", dependencies=private)
     async def cancel(key: UUID):
@@ -89,7 +103,9 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
         if task and not task.done():
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
-            ledger.emit(key.hex, "job.cancelled", "Cancelled before starting browser work.")
+            ledger.emit(
+                key.hex, "job.cancelled", "Cancelled before starting browser work."
+            )
         return job(key)
 
     @app.get("/api/jobs/{key}/events", dependencies=private)
@@ -110,14 +126,19 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
     @app.get("/api/jobs/{key}/evidence/{name}", dependencies=private)
     async def evidence(key: UUID, name: str):
         job(key)
-        recorded = {attempt.get("screenshot") for row in ledger.report(key.hex)["checks"]
-                    for attempt in row["attempts"]}
+        recorded = {
+            attempt.get("screenshot")
+            for row in ledger.report(key.hex)["checks"]
+            for attempt in row["attempts"]
+        }
         if name not in recorded or Path(name).name != name:
             raise HTTPException(404, "Unknown artifact")
         path = ledger.root / key.hex / name
         if not path.is_file():
             raise HTTPException(404, "Missing artifact")
-        return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-store"})
+        return FileResponse(
+            path, media_type="image/png", headers={"Cache-Control": "no-store"}
+        )
 
     @app.websocket("/ws/jobs/{key}")
     async def stream(socket: WebSocket, key: UUID):
@@ -128,7 +149,8 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
         try:
             hello = await asyncio.wait_for(socket.receive_json(), 4)
             if not isinstance(hello, dict) or not secrets.compare_digest(
-                    str(hello.get("token", "")).encode(), token.encode()):
+                str(hello.get("token", "")).encode(), token.encode()
+            ):
                 await socket.close(code=1008)
                 return
             seq = hello.get("after_seq", 0)
@@ -143,17 +165,18 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
                 if latest["status"] != "running" and seq == latest["seq"]:
                     await socket.close(code=1000)
                     return
-                await asyncio.sleep(.15)
+                await asyncio.sleep(0.15)
         except WebSocketDisconnect:
             return
         except (TimeoutError, ValueError, KeyError):
             await socket.close(code=1008)
 
     dist = Path(__file__).resolve().parents[1] / "dist"
-    if (dist/"index.html").is_file():
+    if (dist / "index.html").is_file():
+
         @app.get("/local")
         async def garage():
-            return FileResponse(dist/"index.html")
+            return FileResponse(dist / "index.html")
+
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app
-

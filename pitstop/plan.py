@@ -6,26 +6,68 @@ from .contracts import Check, Role, Suite
 def make_plan(suite: Suite) -> list[Check]:
     path = urlsplit(suite.url).path or "/"
     common = [f"Open {path} in a new browser context."]
-    def check(key: str, role: Role, title: str, expected: str, step: str, **kwargs) -> Check:
-        return Check(id=key, owner=role, title=title, expected=expected,
-                     path=path, steps=[*common, step], **kwargs)
 
-    plan = [check("document", "wrench", "Document response", "A successful HTML document loads.",
-                  "Observe the entry document response.")]
+    def check(
+        key: str, role: Role, title: str, expected: str, step: str, **kwargs
+    ) -> Check:
+        return Check(
+            id=key,
+            owner=role,
+            title=title,
+            expected=expected,
+            path=path,
+            steps=[*common, step],
+            **kwargs,
+        )
+
+    plan = [
+        check(
+            "document",
+            "wrench",
+            "Document response",
+            "A successful HTML document loads.",
+            "Observe the entry document response.",
+        )
+    ]
     if suite.action:
         a = suite.action
-        plan.append(check("action", "wrench", f"Activate {a.button}", f"The heading “{a.heading}” appears within 2 seconds.",
-                          f"Click the declared in-page button “{a.button}”.", severity="High"))
+        plan.append(
+            check(
+                "action",
+                "wrench",
+                f"Activate {a.button}",
+                f"The heading “{a.heading}” appears within 2 seconds.",
+                f"Click the declared in-page button “{a.button}”.",
+                severity="High",
+            )
+        )
     for width in (1440, 375):
-        plan.append(check(f"layout-{width}", "polish", f"Layout at {width}px",
-                          "Document width fits the viewport within 1 CSS pixel.",
-                          f"Load at {width}px and measure the root scroll width."))
-    plan.append(check("image-alt", "polish", "Image text alternatives",
-                      "Images pass the axe-core image-alt rule.",
-                      "Run the pinned axe-core image-alt audit."))
+        plan.append(
+            check(
+                f"layout-{width}",
+                "polish",
+                f"Layout at {width}px",
+                "Document width fits the viewport within 1 CSS pixel.",
+                f"Load at {width}px and measure the root scroll width.",
+            )
+        )
+    plan.append(
+        check(
+            "image-alt",
+            "polish",
+            "Image text alternatives",
+            "Images pass the axe-core image-alt rule.",
+            "Run the pinned axe-core image-alt audit.",
+        )
+    )
     for index, journey in enumerate(suite.journeys):
-        plan.append(check(f"journey-{index}", "scout", f"{journey.persona} journey",
-                          f"Reach {journey.path} and see the heading “{journey.heading}” within 2 seconds.",
-                          f"Follow the declared link “{journey.link}”."))
+        plan.append(
+            check(
+                f"journey-{index}",
+                "scout",
+                f"{journey.persona} journey",
+                f"Reach {journey.path} and see the heading “{journey.heading}” within 2 seconds.",
+                f"Follow the declared link “{journey.link}”.",
+            )
+        )
     return plan
-

@@ -1,10 +1,11 @@
 import argparse
 import asyncio
-from contextlib import contextmanager
 import json
 import os
-from pathlib import Path
 import secrets
+from contextlib import contextmanager
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import uvicorn
 
@@ -25,13 +26,17 @@ def runner_directory(root: Path):
         try:
             if os.name == "nt":
                 import msvcrt
+
                 lock.seek(0)
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            raise SystemExit("This data directory already has an active runner.") from None
+            raise SystemExit(
+                "This data directory already has an active runner."
+            ) from None
         yield
 
 
@@ -42,21 +47,51 @@ def main():
     fixture.add_argument("--port", type=int, default=8766)
     for command in ("inspect", "serve"):
         sub = cmds.add_parser(command)
-        sub.add_argument("--suite", type=Path, required=True)
-        sub.add_argument("--authorize-origin", required=True, help="Exact HTTP loopback origin approved for inspection")
+        source = sub.add_mutually_exclusive_group(required=True)
+        source.add_argument(
+            "--suite",
+            type=Path,
+            help="JSON file with explicit interaction and journey expectations",
+        )
+        source.add_argument(
+            "--url",
+            help="Local entry URL for document, viewport and accessibility checks",
+        )
+        sub.add_argument("--goal", help="Optional inspection objective")
+        sub.add_argument(
+            "--authorize-origin",
+            required=True,
+            help="Exact HTTP loopback origin approved for inspection",
+        )
         sub.add_argument("--data", type=Path, default=Path(".pitstop"))
-        sub.add_argument("--ai", action="store_true", help="Send aggregate control counts and check IDs to the configured hosted model")
+        sub.add_argument(
+            "--ai",
+            action="store_true",
+            help="Send aggregate control counts and check IDs to the configured hosted model",
+        )
         if command == "serve":
             sub.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     if args.command == "fixture":
         uvicorn.run(fixture_app(), host="127.0.0.1", port=args.port, access_log=False)
         return
-    suite = Suite.model_validate_json(args.suite.read_bytes())
+    if args.suite:
+        data = json.loads(args.suite.read_bytes())
+    else:
+        data = {
+            "name": "Local website inspection",
+            "url": args.url,
+            "goal": "Check document loading, responsive layout and image descriptions.",
+        }
+    if args.goal:
+        data["goal"] = args.goal
+    suite = Suite.model_validate(data)
     if local_origin(suite.url) != local_origin(args.authorize_origin):
         parser.error("The suite URL must match the approved origin")
     if args.ai and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "PITSTOP_MODEL")):
         parser.error("--ai requires OPENAI_API_KEY and PITSTOP_MODEL")
+    if args.command == "serve" and (urlsplit(suite.url).port or 80) == args.port:
+        parser.error("Choose a control port different from the target port")
     with runner_directory(args.data):
         ledger = Ledger(args.data)
         if args.command == "inspect":
@@ -73,10 +108,13 @@ def main():
             print(f"Garage: http://127.0.0.1:{args.port}/local", flush=True)
             if not os.environ.get("PITSTOP_TOKEN"):
                 print(f"Local pairing token: {token}", flush=True)
-            uvicorn.run(local_service(ledger, suite, token, hosted_ai=args.ai),
-                        host="127.0.0.1", port=args.port, access_log=False)
+            uvicorn.run(
+                local_service(ledger, suite, token, hosted_ai=args.ai),
+                host="127.0.0.1",
+                port=args.port,
+                access_log=False,
+            )
 
 
 if __name__ == "__main__":
     main()
-

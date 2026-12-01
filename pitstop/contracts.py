@@ -1,14 +1,36 @@
 """Operator-defined scope and typed results shared by the runner and local API."""
+
 from __future__ import annotations
 
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Role = Literal["wrench", "polish", "scout"]
-Outcome = Literal["passed", "failed", "blocked", "inconclusive", "untested"]
-Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+EventKind = Literal[
+    "job.started",
+    "job.completed",
+    "job.failed",
+    "job.cancelled",
+    "agent.assigned",
+    "agent.working",
+    "agent.completed",
+    "plan.created",
+    "browser.action",
+    "check.completed",
+    "finding.created",
+]
+Label = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)
+]
 
 
 class Contract(BaseModel):
@@ -19,8 +41,13 @@ def local_origin(url: str) -> str:
     if any(ch.isspace() or ord(ch) < 32 for ch in url) or "\\" in url:
         raise ValueError("Invalid local URL")
     parts = urlsplit(url)
-    if (parts.scheme != "http" or parts.hostname not in {"localhost", "127.0.0.1", "::1"}
-            or parts.username is not None or parts.password is not None):
+    if (
+        parts.scheme != "http"
+        or parts.hostname not in {"localhost", "127.0.0.1", "::1"}
+        or parts.username is not None
+        or parts.password is not None
+        or parts.port == 0
+    ):
         raise ValueError("Use an HTTP loopback URL without credentials")
     host = "[::1]" if parts.hostname == "::1" else parts.hostname
     return f"http://{host}:{parts.port or 80}"
@@ -58,7 +85,9 @@ class Suite(Contract):
     def target(cls, url: str) -> str:
         local_origin(url)
         if "?" in url or "#" in url:
-            raise ValueError("The entry URL must be free of query strings and fragments")
+            raise ValueError(
+                "The entry URL must be free of query strings and fragments"
+            )
         return url
 
 
@@ -89,4 +118,3 @@ class Observation(Contract):
         if self.status == "failed" and not self.signature:
             raise ValueError("A failed assertion needs a reproducible mismatch")
         return self
-

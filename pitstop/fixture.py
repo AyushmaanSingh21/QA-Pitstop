@@ -1,4 +1,5 @@
 """Small disposable storefront. Both variants exercise the same inspection plan."""
+
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
@@ -33,4 +34,3 @@ def fixture_app() -> FastAPI:
         return "<html lang='en'><title>Orders</title><main><h1>Recent orders</h1></main></html>"
 
     return app
-

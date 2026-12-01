@@ -1,4 +1,5 @@
 """Optional hosted prioritization. Only aggregate counts and fixed check IDs leave the runner."""
+
 import json
 import os
 
@@ -24,15 +25,34 @@ async def prioritize(plan: list[Check], discovery: dict):
 
     model_name = os.environ["PITSTOP_MODEL"]
     async with AsyncOpenAI(timeout=20, max_retries=0) as client:
-        agent = Agent(name="Foreman", model=OpenAIResponsesModel(model_name, client),
-                      instructions="Order every supplied check ID exactly once. Prioritize functional and then visual regressions based on the discovery counts. You cannot change scope or outcomes.",
-                      output_type=Priority, model_settings=ModelSettings(max_tokens=512, store=False))
-        safe_counts = {k: int(discovery[k]) for k in ("buttons", "links", "forms") if k in discovery}
-        prompt = json.dumps({"discovery_counts": safe_counts, "checks": [c.id for c in plan]})
-        result = await Runner.run(agent, prompt, max_turns=1,
-                                  run_config=RunConfig(tracing_disabled=True, trace_include_sensitive_data=False))
+        agent = Agent(
+            name="Foreman",
+            model=OpenAIResponsesModel(model_name, client),
+            instructions="Order every supplied check ID exactly once. Prioritize functional and then visual regressions based on the discovery counts. You cannot change scope or outcomes.",
+            output_type=Priority,
+            model_settings=ModelSettings(max_tokens=512, store=False),
+        )
+        safe_counts = {
+            k: int(discovery[k])
+            for k in ("buttons", "links", "forms")
+            if k in discovery
+        }
+        prompt = json.dumps(
+            {"discovery_counts": safe_counts, "checks": [c.id for c in plan]}
+        )
+        result = await Runner.run(
+            agent,
+            prompt,
+            max_turns=1,
+            run_config=RunConfig(
+                tracing_disabled=True, trace_include_sensitive_data=False
+            ),
+        )
         usage = result.context_wrapper.usage
         return order_checks(plan, result.final_output.check_ids), {
-            "model": model_name, "requests": usage.requests, "input_tokens": usage.input_tokens,
-            "output_tokens": usage.output_tokens, "cost_usd": None}
-
+            "model": model_name,
+            "requests": usage.requests,
+            "input_tokens": usage.input_tokens,
+            "output_tokens": usage.output_tokens,
+            "cost_usd": None,
+        }
