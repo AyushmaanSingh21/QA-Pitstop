@@ -2,6 +2,7 @@ import json
 import socket
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -11,12 +12,12 @@ from pitstop.contracts import Suite
 from pitstop.fixture import fixture_app
 
 
-@pytest.fixture(scope="session")
-def fixture_origin():
+@contextmanager
+def serve(app):
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
-    server = uvicorn.Server(uvicorn.Config(fixture_app(), log_level="error", ws="none"))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", ws="websockets-sansio"))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     try:
@@ -30,6 +31,12 @@ def fixture_origin():
         server.should_exit = True
         thread.join(5)
         sock.close()
+
+
+@pytest.fixture(scope="session")
+def fixture_origin():
+    with serve(fixture_app()) as origin:
+        yield origin
 
 
 @pytest.fixture
