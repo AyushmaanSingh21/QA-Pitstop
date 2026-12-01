@@ -1,0 +1,82 @@
+import argparse
+import asyncio
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import secrets
+
+import uvicorn
+
+from .contracts import Suite, local_origin
+from .fixture import fixture_app
+from .foreman import prioritize
+from .ledger import Ledger
+from .plan import make_plan
+from .service import local_service
+from .supervisor import run
+
+
+@contextmanager
+def runner_directory(root: Path):
+    """Prevent a second runner from recovering another live supervisor's jobs."""
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (root / "runner.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise SystemExit("This data directory already has an active runner.") from None
+        yield
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m pitstop")
+    cmds = parser.add_subparsers(dest="command", required=True)
+    fixture = cmds.add_parser("fixture")
+    fixture.add_argument("--port", type=int, default=8766)
+    for command in ("inspect", "serve"):
+        sub = cmds.add_parser(command)
+        sub.add_argument("--suite", type=Path, required=True)
+        sub.add_argument("--authorize-origin", required=True, help="Exact HTTP loopback origin approved for inspection")
+        sub.add_argument("--data", type=Path, default=Path(".pitstop"))
+        sub.add_argument("--ai", action="store_true", help="Send aggregate control counts and check IDs to the configured hosted model")
+        if command == "serve":
+            sub.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    if args.command == "fixture":
+        uvicorn.run(fixture_app(), host="127.0.0.1", port=args.port, access_log=False)
+        return
+    suite = Suite.model_validate_json(args.suite.read_bytes())
+    if local_origin(suite.url) != local_origin(args.authorize_origin):
+        parser.error("The suite URL must match the approved origin")
+    if args.ai and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "PITSTOP_MODEL")):
+        parser.error("--ai requires OPENAI_API_KEY and PITSTOP_MODEL")
+    with runner_directory(args.data):
+        ledger = Ledger(args.data)
+        if args.command == "inspect":
+            ledger.recover()
+            key = ledger.create(suite, make_plan(suite))
+            try:
+                asyncio.run(run(ledger, key, suite, prioritize if args.ai else None))
+            finally:
+                print(json.dumps(ledger.report(key), indent=2, ensure_ascii=True))
+        else:
+            token = os.environ.get("PITSTOP_TOKEN") or secrets.token_urlsafe(32)
+            if len(token) < 24:
+                parser.error("Use a runner token of at least 24 characters")
+            print(f"Garage: http://127.0.0.1:{args.port}/local", flush=True)
+            if not os.environ.get("PITSTOP_TOKEN"):
+                print(f"Local pairing token: {token}", flush=True)
+            uvicorn.run(local_service(ledger, suite, token, hosted_ai=args.ai),
+                        host="127.0.0.1", port=args.port, access_log=False)
+
+
+if __name__ == "__main__":
+    main()
+

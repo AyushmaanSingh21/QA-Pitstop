@@ -1,4 +1,4 @@
-"""Bounded browser observations for an explicitly approved local development origin."""
+﻿"""Bounded browser observations for an explicitly approved local development origin."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -37,15 +37,19 @@ class Scope:
                               (parts.path in self.documents and not parts.query)))
             if not permitted:
                 raise Unavailable()
-            # The browser is offline. Fetch each approved resource independently,
+            # Direct browser traffic has a closed proxy. Fetch approved resources
             # without a redirect chain, browser cookies, or inherited auth headers.
-            response = await route.fetch(max_redirects=0, timeout=3500, headers={"accept": "*/*"})
+            # Resolve the localhost alias to loopback here, independently of DNS.
+            address = parts._replace(netloc=f"127.0.0.1:{parts.port or 80}").geturl() if parts.hostname == "localhost" else request.url
+            response = await route.fetch(url=address, max_redirects=0, timeout=3500,
+                                         headers={"accept": "*/*", "host": parts.netloc})
             if 300 <= response.status < 400 or response.status in (401, 403, 407, 429):
                 raise Unavailable()
             if request.resource_type != "document" and response.status >= 400:
                 self.network_errors += 1
             headers = {k: v for k, v in response.headers.items()
-                       if k in {"content-type", "content-language"}}
+                       if k in {"content-type", "content-language", "content-security-policy",
+                                "x-content-type-options", "referrer-policy", "permissions-policy"}}
             await route.fulfill(status=response.status, headers=headers, body=await response.body())
         except (Error, ValueError, Unavailable):
             self.blocked = True
@@ -58,7 +62,7 @@ class Scope:
 @asynccontextmanager
 async def session(browser: Browser, suite: Suite, width: int = 1440):
     context = await browser.new_context(viewport={"width": width, "height": 812},
-                                        locale="en-US", timezone_id="UTC", offline=True,
+                                        locale="en-US", timezone_id="UTC",
                                         service_workers="block", accept_downloads=False,
                                         reduced_motion="reduce")
     try:
@@ -186,4 +190,5 @@ async def observe(browser: Browser, suite: Suite, check: Check, directory: Path,
         result.network_errors = scope.network_errors
         result.duration_ms = round((monotonic()-start)*1000)
         return result
+
 
