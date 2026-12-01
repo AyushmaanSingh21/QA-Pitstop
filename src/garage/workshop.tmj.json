@@ -1,0 +1,117 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "width": 60,
+  "height": 34,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "Worker routes",
+      "type": "objectgroup",
+      "objects": [
+        {
+          "id": 1,
+          "name": "wrench",
+          "type": "route",
+          "x": 182,
+          "y": 161,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 81,
+              "y": 0
+            },
+            {
+              "x": 183,
+              "y": -19
+            },
+            {
+              "x": 326,
+              "y": -19
+            },
+            {
+              "x": 326,
+              "y": 16
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "polish",
+          "type": "route",
+          "x": 182,
+          "y": 337,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 95,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 117
+            },
+            {
+              "x": 443,
+              "y": 117
+            },
+            {
+              "x": 444,
+              "y": -12
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "scout",
+          "type": "route",
+          "x": 182,
+          "y": 501,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 85,
+              "y": 0
+            },
+            {
+              "x": 147,
+              "y": -66
+            },
+            {
+              "x": 213,
+              "y": -130
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "foreman",
+          "type": "route",
+          "x": 882,
+          "y": 151,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": []
+}
