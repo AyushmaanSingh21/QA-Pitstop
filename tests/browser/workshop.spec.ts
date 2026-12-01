@@ -2,19 +2,15 @@ import { test, expect } from '@playwright/test'
 
 test('the car and specialist sprites open their corresponding inspectors', async ({ page }) => {
   await page.goto('/')
-  const canvas = page.locator('canvas')
+  const canvas = page.locator('.garage-canvas[aria-busy="false"] canvas')
   await expect(canvas).toBeVisible()
   async function selectSprite(x: number, y: number, title: string) {
-    await expect(async () => {
-      const bounds = await canvas.boundingBox()
-      if (!bounds) throw Error('Waiting for garage geometry')
-      await canvas.click({
-        position: { x: (bounds.width * x) / 960, y: (bounds.height * y) / 540 },
-      })
-      await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible({
-        timeout: 400,
-      })
-    }).toPass({ timeout: 6000 })
+    const bounds = await canvas.boundingBox()
+    if (!bounds) throw Error('Garage has no display bounds')
+    await canvas.click({
+      position: { x: (bounds.width * x) / 960, y: (bounds.height * y) / 540 },
+    })
+    await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
   }
   await selectSprite(514, 309, 'Job summary')

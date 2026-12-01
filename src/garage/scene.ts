@@ -128,6 +128,7 @@ export function createGarage(
     }
     update(now: number) {
       if (!this.car) return
+      if (host.getAttribute('aria-busy') === 'true') host.setAttribute('aria-busy', 'false')
       const run = getRun()
       if (this.previousId !== run.job.id) {
         this.previousId = run.job.id

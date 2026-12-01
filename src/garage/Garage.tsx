@@ -38,6 +38,7 @@ export default function Garage({ onSelect }: { onSelect: (actor: Selection) => v
       className="garage-canvas"
       ref={host}
       role="img"
+      aria-busy="true"
       aria-label="Interactive pixel-art workshop with a teal car in the central bay. Garage controls are also available in the crew roster and job summary."
     />
   )
