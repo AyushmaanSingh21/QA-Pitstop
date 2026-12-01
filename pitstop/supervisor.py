@@ -1,13 +1,32 @@
 from __future__ import annotations
 
 import asyncio
+from importlib.metadata import version
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from playwright.async_api import Browser, Error, async_playwright
 
 from .browser import Unavailable, discovery, observe
 from .contracts import Check, Observation, Suite
 from .ledger import Ledger
+
+
+@asynccontextmanager
+async def driver_session():
+    # Cancellation during driver startup can leave an unowned subprocess.
+    # Finish acquiring it before propagating cancellation, then always stop it.
+    startup = asyncio.create_task(async_playwright().start())
+    try:
+        driver = await asyncio.shield(startup)
+    except asyncio.CancelledError:
+        driver = await startup
+        await driver.stop()
+        raise
+    try:
+        yield driver
+    finally:
+        await driver.stop()
 
 
 def reconcile(check: Check, first: Observation, replay: Observation | None) -> dict:
@@ -32,6 +51,9 @@ async def execute(ledger: Ledger, job_id: str, suite: Suite, browser: Browser,
                   planner: Callable[..., Awaitable] | None = None):
     emit = lambda kind, msg, **fields: ledger.emit(job_id, kind, msg, **fields)
     plan = [Check.model_validate(c) for c in ledger.job(job_id)["plan"]]
+    emit("browser.action", "Recorded browser environment.", environment={
+        "browser": "chromium", "browser_version": browser.version, "playwright": version("playwright"),
+        "locale": "en-US", "timezone": "UTC", "height": 812, "widths": [1440, 375]})
     try:
         info = await discovery(browser, suite)
         emit("browser.action", "Observed entry document and available controls.", discovery=info)
@@ -39,8 +61,13 @@ async def execute(ledger: Ledger, job_id: str, suite: Suite, browser: Browser,
         info = {}
         emit("browser.action", "Discovery unavailable; each planned check will verify its prerequisites.")
     if planner:
-        plan, usage = await planner(plan, info)
-        emit("plan.created", "Foreman prioritized the declared inspection plan.", usage=usage)
+        try:
+            async with asyncio.timeout(25):
+                plan, usage = await planner(plan, info)
+            emit("plan.created", "Foreman prioritized the declared inspection plan.", usage=usage)
+        except Exception as error:
+            emit("plan.created", f"Hosted prioritization unavailable ({type(error).__name__}); using the declared plan.",
+                 usage={"requests": None, "cost_usd": None})
     else:
         emit("plan.created", "Foreman selected the declared deterministic plan.", usage={"requests": 0, "cost_usd": 0})
     for role in dict.fromkeys(c.owner for c in plan):
@@ -53,10 +80,7 @@ async def execute(ledger: Ledger, job_id: str, suite: Suite, browser: Browser,
                 emit("browser.action", "Repeating the assertion in a fresh context.", role=role)
                 replay = await observe(browser, suite, check, ledger.root / job_id, 2)
             result = reconcile(check, first, replay)
-            emit("check.completed", f"{check.title}: {result['result']}.", role=role,
-                 passed=result["result"] == "passed", check=result)
-            if "issue" in result:
-                emit("finding.created", result["issue"], role=role, check=result)
+            ledger.record_check(job_id, result)
         emit("agent.completed", f"{role.capitalize()} finished the assigned checks.", role=role)
 
 
@@ -64,7 +88,7 @@ async def run(ledger: Ledger, job_id: str, suite: Suite, planner=None, timeout=1
     ledger.emit(job_id, "job.started", "Local browser inspection started.")
     try:
         async with asyncio.timeout(timeout):
-            async with async_playwright() as driver:
+            async with driver_session() as driver:
                 browser = await driver.chromium.launch(args=[
                     "--disable-background-networking",
                     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",

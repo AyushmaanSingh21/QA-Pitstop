@@ -38,18 +38,31 @@ class Ledger:
         return job_id
 
     def emit(self, job_id: str, kind: str, message: str, *, role=None, **payload):
+        self._append(job_id, [(kind, message, role, payload)])
+
+    def record_check(self, job_id: str, check: dict):
+        role = check["owner"]
+        records = [("check.completed", f"{check['title']}: {check['result']}.", role,
+                    {"passed": check["result"] == "passed", "check": check})]
+        if "issue" in check:
+            records.append(("finding.created", check["issue"], role, {"check": check}))
+        self._append(job_id, records)
+
+    def _append(self, job_id: str, records):
         now = datetime.now(timezone.utc)
         with self.db.begin() as conn:
             row = conn.execute(select(jobs).where(jobs.c.id == job_id)).mappings().one()
             if row["status"] != "running":
                 return
-            seq = row["seq"] + 1
-            event = dict(job_id=job_id, seq=seq, type=kind, agent_id=role or "foreman",
-                         timestamp=now.isoformat(), at=max(0, now.timestamp()-row["started"]),
-                         message=message, **payload)
-            if role:
-                event["role"] = role
-            conn.execute(insert(events).values(job_id=job_id, seq=seq, body=event))
+            seq = row["seq"]
+            for kind, message, role, payload in records:
+                seq += 1
+                event = dict(job_id=job_id, seq=seq, type=kind, agent_id=role or "foreman",
+                             timestamp=now.isoformat(), at=max(0, now.timestamp()-row["started"]),
+                             message=message, **payload)
+                if role:
+                    event["role"] = role
+                conn.execute(insert(events).values(job_id=job_id, seq=seq, body=event))
             conn.execute(update(jobs).where(jobs.c.id == job_id).values(
                 seq=seq, status=TERMINALS.get(kind, "running")))
 
@@ -84,11 +97,14 @@ class Ledger:
                   ("passed", "failed", "blocked", "inconclusive", "untested")}
         mandatory = [c["result"] for c in rows if c["mandatory"]]
         verdict = "Roadworthy"
-        if "failed" in mandatory:
+        if job["status"] != "completed":
+            verdict = "Incomplete"
+        elif "failed" in mandatory:
             verdict = "Needs repair"
-        elif job["status"] != "completed" or any(s != "passed" for s in mandatory):
+        elif any(s != "passed" for s in mandatory):
             verdict = "Incomplete"
         return dict(job_id=job_id, scope=job["suite"]["url"], goal=job["suite"]["goal"],
+                    suite=job["suite"], environment=next((e["environment"] for e in stream if "environment" in e), {}),
                     status=job["status"], verdict=verdict, counts=counts, checks=rows,
                     findings=[e["check"] for e in stream if e["type"] == "finding.created"],
                     duration_seconds=round(stream[-1]["at"], 3) if stream else 0,
