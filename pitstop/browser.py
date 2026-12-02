@@ -175,6 +175,10 @@ async def evaluate_check(
         )
     if not 200 <= status < 300:
         raise Unavailable()
+    if check.id == "subtotal-v1":
+        from .oracle import observe_product
+        assert suite.product_oracle is not None
+        return await observe_product(page, suite.product_oracle)
     if check.id.startswith("layout-"):
         width, content = await page.evaluate(
             "() => [innerWidth, document.documentElement.scrollWidth]"

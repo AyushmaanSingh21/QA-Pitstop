@@ -41,6 +41,10 @@ def make_plan(suite: Suite) -> list[Check]:
                 severity="High",
             )
         )
+    if rule := suite.product_oracle:
+        plan.append(check("subtotal-v1", "wrench", "Subtotal consistency",
+                          f"{rule.requirement} (subtotal = unit price × quantity)",
+                          f"Read visible values from {rule.unit_price}, {rule.quantity} and {rule.subtotal}."))
     for width in (1440, 375):
         plan.append(
             check(

@@ -72,6 +72,21 @@ class Journey(Contract):
         return value
 
 
+class ProductOracle(Contract):
+    """Read-only product invariant. Operands are visible decimal text at stable test IDs."""
+    version: Literal[1]
+    requirement: Label
+    unit_price: Label
+    quantity: Label
+    subtotal: Label
+
+    @model_validator(mode="after")
+    def distinct_operands(self):
+        if len({self.unit_price, self.quantity, self.subtotal}) != 3:
+            raise ValueError("Oracle operands require distinct identities")
+        return self
+
+
 class Suite(Contract):
     name: Label
     url: str = Field(max_length=500)
@@ -79,6 +94,7 @@ class Suite(Contract):
     action: Interaction | None = None
     journeys: list[Journey] = Field(default_factory=list, max_length=2)
     screenshots: bool = False
+    product_oracle: ProductOracle | None = None
 
     @field_validator("url")
     @classmethod
