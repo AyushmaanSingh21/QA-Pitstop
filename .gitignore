@@ -10,4 +10,7 @@ playwright-report/
 __pycache__/
 .pytest_cache/
 .pitstop/
+desktop/runtime/
+desktop/build/
+desktop/out/
 

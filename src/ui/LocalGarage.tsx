@@ -39,6 +39,16 @@ export default function LocalGarage() {
     [client, active],
   )
   const history = useCallback(async () => setRows(await client.json<Row[]>('jobs')), [client])
+  useEffect(() => {
+    const desktop = (window as Window & {pitstopDesktop?: {token:()=>Promise<string>}}).pitstopDesktop
+    if (!desktop) return
+    let active = true
+    void desktop.token().then(async secret => {
+      const settings = await localClient(secret).json<Config>('config')
+      if (active) {setToken(secret); setConfig(settings)}
+    }).catch(() => {if(active)setError('Desktop pairing failed. Reopen the garage or enter a runner token.')})
+    return () => { active = false }
+  }, [])
 
   async function pair(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

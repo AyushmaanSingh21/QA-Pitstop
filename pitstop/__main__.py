@@ -72,6 +72,7 @@ def main():
         )
         if command == "serve":
             sub.add_argument("--port", type=int, default=8765)
+            sub.add_argument("--desktop-parent", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.command == "fixture":
         uvicorn.run(fixture_app(), host="127.0.0.1", port=args.port, access_log=False)
@@ -116,6 +117,13 @@ def main():
                     print(f"Local pairing token: {token}", flush=True)
                 app = local_service(ledger, suite, token, hosted_ai=args.ai)
                 server = uvicorn.Server(uvicorn.Config(app, access_log=False))
+                if args.desktop_parent:
+                    import sys
+                    import threading
+                    def watch_parent():
+                        sys.stdin.buffer.read(1)
+                        server.should_exit = True
+                    threading.Thread(target=watch_parent, daemon=True).start()
                 server.run(sockets=[listener])
 
 
