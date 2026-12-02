@@ -4,6 +4,8 @@ A website QA service station with an interactive pixel-art garage. The standalon
 
 ## Run a real local inspection
 
+For the Windows x64 desktop candidate, see the [installer build, smoke test and signing notes](desktop/README.md). The [Windows desktop workflow](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/workflows/windows-desktop.yml) packages the garage, Python runner and browser together.
+
 Install Python 3.12, uv, Node.js 22.12+ or 24, and npm. From the repository root, prepare the garage and the pinned browser:
 
 ```sh

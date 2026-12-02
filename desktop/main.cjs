@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, session, safeStorage } = require('electron')
+if (require('electron-squirrel-startup')) return
 const fs = require('node:fs')
 const { spawn } = require('node:child_process')
 const { randomBytes } = require('node:crypto')
