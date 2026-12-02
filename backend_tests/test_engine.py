@@ -35,6 +35,9 @@ def test_real_storefront(tmp_path, suite, fixture_origin, variant):
     )
     assert report["status"] == "completed", ledger.since(job_id)[-1]
     assert found == expected, report
+    graph = report["discovery"]["entry_graph"]
+    assert graph["linked_paths"] == ["/orders", "/shipping"]
+    assert graph["entry"] == f"/{variant}/"
     assert report["counts"]["passed"] == 7 - len(expected), report
     assert report["verdict"] == ("Needs repair" if expected else "Roadworthy")
     for check in report["findings"]:

@@ -145,7 +145,23 @@ async def open_entry(page: Page, suite: Suite) -> int:
 async def discovery(browser: Browser, suite: Suite) -> dict:
     async with session(browser, suite) as (page, scope):
         status = await open_entry(page, suite)
+        # Only retain operator-approved path names. Other links contribute a
+        # coverage count without disclosing their URLs or following them.
+        edges = await page.evaluate("""paths => {
+          const links = document.links, limit = Math.min(links.length, 64);
+          const destinations = new Set();
+          let outsidePlan = 0;
+          for (let i = 0; i < limit; i++) {
+            const link = links[i];
+            if (link.origin === location.origin && !link.search && !link.hash && paths.includes(link.pathname))
+              destinations.add(link.pathname);
+            else outsidePlan++;
+          }
+          return {entry:location.pathname, linked_paths:[...destinations].sort(),
+                  inspected_links:limit, outside_plan:outsidePlan, omitted_links:links.length-limit};
+        }""", sorted(scope.documents))
         return {
+            "entry_graph": edges,
             "status": status,
             "load_ms": await page.evaluate(
                 "() => Math.round(performance.getEntriesByType('navigation')[0]?.loadEventEnd || 0)"

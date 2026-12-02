@@ -198,6 +198,7 @@ class Ledger:
             "environment": next(
                 (e["environment"] for e in stream if "environment" in e), {}
             ),
+            "discovery": next((e["discovery"] for e in stream if "discovery" in e), {}),
             "status": job["status"],
             "verdict": verdict,
             "counts": counts,
