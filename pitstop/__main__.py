@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import secrets
+import socket
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -105,15 +106,17 @@ def main():
             token = os.environ.get("PITSTOP_TOKEN") or secrets.token_urlsafe(32)
             if len(token) < 24:
                 parser.error("Use a runner token of at least 24 characters")
-            print(f"Garage: http://127.0.0.1:{args.port}/local", flush=True)
-            if not os.environ.get("PITSTOP_TOKEN"):
-                print(f"Local pairing token: {token}", flush=True)
-            uvicorn.run(
-                local_service(ledger, suite, token, hosted_ai=args.ai),
-                host="127.0.0.1",
-                port=args.port,
-                access_log=False,
-            )
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+                listener.bind(("127.0.0.1", args.port))
+                port = listener.getsockname()[1]
+                if port == (urlsplit(suite.url).port or 80):
+                    parser.error("Control port overlaps the authorized target")
+                print(f"Garage: http://127.0.0.1:{port}/local", flush=True)
+                if not os.environ.get("PITSTOP_TOKEN"):
+                    print(f"Local pairing token: {token}", flush=True)
+                app = local_service(ledger, suite, token, hosted_ai=args.ai)
+                server = uvicorn.Server(uvicorn.Config(app, access_log=False))
+                server.run(sockets=[listener])
 
 
 if __name__ == "__main__":
