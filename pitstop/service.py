@@ -123,6 +123,11 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
         job(key)
         return ledger.report(key.hex)["findings"]
 
+    @app.get("/api/jobs/{key}/issues", dependencies=private)
+    async def historical_issues(key: UUID):
+        job(key)
+        return ledger.issues(key.hex)
+
     @app.get("/api/jobs/{key}/evidence/{name}", dependencies=private)
     async def evidence(key: UUID, name: str):
         job(key)

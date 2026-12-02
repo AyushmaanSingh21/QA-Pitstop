@@ -95,6 +95,7 @@ class Suite(Contract):
     journeys: list[Journey] = Field(default_factory=list, max_length=2)
     screenshots: bool = False
     product_oracle: ProductOracle | None = None
+    revision: Label | None = None
 
     @field_validator("url")
     @classmethod

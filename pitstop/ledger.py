@@ -23,6 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import URL
 
 from .contracts import Check, EventKind, Role, Suite
+from .issues import issue_history
 
 schema = MetaData()
 jobs = Table(
@@ -207,3 +208,10 @@ class Ledger:
             "duration_seconds": round(stream[-1]["at"], 3) if stream else 0,
             "model_usage": [e["usage"] for e in stream if "usage" in e],
         }
+
+    def issues(self, job_id: str):
+        current = self.job(job_id)
+        relevant = (job for job in reversed(self.history()) if job["started"] <= current["started"]
+                    and job["suite"]["url"] == current["suite"]["url"])
+        return issue_history((job, [e["check"] for e in self.since(job["id"]) if e["type"] == "check.completed"])
+                             for job in relevant)
