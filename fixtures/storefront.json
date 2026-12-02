@@ -20,5 +20,6 @@
       "heading": "Recent orders"
     }
   ],
-  "screenshots": true
+  "screenshots": true,
+  "replay_state": "stateless_fixture"
 }

@@ -2,6 +2,8 @@ import type { Check, InspectionEvent, Specialist } from './model'
 import type { RecordEntry } from './store'
 
 export type Suite = {
+  product_oracle?: {version:1; requirement:string; unit_price:string; quantity:string; subtotal:string} | null
+  replay_state?: 'unknown' | 'stateless_fixture'
   name: string
   url: string
   goal: string

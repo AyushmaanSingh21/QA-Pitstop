@@ -118,7 +118,8 @@ async def execute(
             emit("agent.working", check.title, role=role)
             first = await observe(browser, suite, check, ledger.root / job_id, 1)
             replay = None
-            if first.status == "failed":
+            repeatable = check.id != "action" or suite.replay_state == "stateless_fixture"
+            if first.status == "failed" and repeatable:
                 emit(
                     "browser.action",
                     "Repeating the assertion in a fresh context.",
@@ -126,6 +127,8 @@ async def execute(
                 )
                 replay = await observe(browser, suite, check, ledger.root / job_id, 2)
             result = reconcile(check, first, replay)
+            if first.status == "failed" and not repeatable:
+                result["actual"] = first.actual + " Equivalent initial application state was not declared; confirmation withheld."
             ledger.record_check(job_id, result)
         emit(
             "agent.completed",

@@ -94,6 +94,7 @@ class Suite(Contract):
     action: Interaction | None = None
     journeys: list[Journey] = Field(default_factory=list, max_length=2)
     screenshots: bool = False
+    replay_state: Literal["unknown", "stateless_fixture"] = "unknown"
     product_oracle: ProductOracle | None = None
     revision: Label | None = None
 

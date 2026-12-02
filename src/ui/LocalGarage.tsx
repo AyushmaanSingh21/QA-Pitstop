@@ -30,6 +30,7 @@ export default function LocalGarage() {
   const [error, setError] = useState('')
   const [elapsed, setElapsed] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [addOracle, setAddOracle] = useState(false)
   const [form, setForm] = useState(true)
   const [rerunSuite, setRerunSuite] = useState<Suite>()
   const template = rerunSuite ?? config?.suite
@@ -158,6 +159,10 @@ export default function LocalGarage() {
       name: String(data.get('name')),
       goal: String(data.get('goal')),
       screenshots: data.has('screenshots'),
+      product_oracle: data.has('requirement') ? {
+        version:1, requirement:String(data.get('requirement')), unit_price:String(data.get('unit_price')),
+        quantity:String(data.get('quantity')), subtotal:String(data.get('subtotal')),
+      } : null,
     }
     setBusy(true)
     try {
@@ -198,6 +203,7 @@ export default function LocalGarage() {
               className="primary new-job"
               onClick={() => {
                 setRerunSuite(undefined)
+                setAddOracle(false)
                 setForm(true)
                 setError('')
                 void history().catch((e) => setError(message(e)))
@@ -252,6 +258,20 @@ export default function LocalGarage() {
                 {template.action ? ' for “' + template.action.button + '”' : ''} and{' '}
                 {template.journeys.length} shopper journeys.
               </p>
+              <details><summary>Review planned checks</summary><ul>
+                <li>Load the entry document, measure overflow at 375px and 1440px, and check image text alternatives.</li>
+                {template.action && <li>Click “{template.action.button}” and expect the heading “{template.action.heading}”. Replay state: {template.replay_state ?? 'unknown'}.</li>}
+                {template.journeys.map(j=><li key={j.persona+j.path}>Follow “{j.link}” to {j.path} and expect “{j.heading}”.</li>)}
+                {template.product_oracle && <li>{template.product_oracle.requirement}: {template.product_oracle.unit_price} × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.</li>}
+              </ul></details>
+              <fieldset><legend>Business rule</legend>
+                {!template.product_oracle && <label className="checkrow"><input type="checkbox" checked={addOracle} onChange={event=>setAddOracle(event.target.checked)}/>Verify a subtotal against unit price × quantity</label>}
+                {(template.product_oracle || addOracle) && <>
+                  <label>Requirement source<input name="requirement" required maxLength={160} defaultValue={template.product_oracle?.requirement} placeholder="Checkout requirement 3.2, before tax"/></label>
+                  {(['unit_price','quantity','subtotal'] as const).map(field=><label key={field}>{field.replace('_',' ')} test ID<input name={field} required maxLength={160} defaultValue={template.product_oracle?.[field]}/></label>)}
+                  <p>Use three distinct visible decimal values identified by data-testid on the entry page.</p>
+                </>}
+              </fieldset>
               {config.hosted_ai && (
                 <p className="notice">
                   Hosted Foreman sends check IDs and aggregate control counts to the configured
