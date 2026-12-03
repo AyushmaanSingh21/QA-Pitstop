@@ -1,0 +1,28 @@
+:root { color-scheme: dark; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; background: #15171c; color: #f6f1e6 }
+* { box-sizing: border-box }
+body { margin: 0 }
+header { padding: 18px clamp(20px, 5vw, 80px); display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #48444a }
+header strong { font: bold 23px Consolas, monospace; letter-spacing: .07em; color: #ffc869 }
+header span, p, small { color: #c9c6c2 }
+main { width: min(1180px, 92%); margin: clamp(24px, 8vh, 86px) auto; display: grid; grid-template-columns: 1.12fr 1fr; border: 1px solid #524b44; border-radius: 12px; overflow: hidden; background: #202228 }
+.bay { position: relative; background: #393537 url("art/garage.png") center / cover; image-rendering: pixelated }
+.bay img { position: absolute; top: 56%; left: 53.5%; width: 28%; transform: translate(-50%, -50%) }
+section { padding: clamp(24px, 4vw, 60px) }
+h1 { margin: 0; font-size: clamp(34px, 4vw, 52px); line-height: 1.05; letter-spacing: -.045em }
+form { margin-top: 28px }
+label { font-weight: 600 }
+input[type=url], button { width: 100%; padding: 12px 15px; border-radius: 6px; font: inherit }
+input[type=url] { margin: 7px 0; background: #15171b; color: inherit; border: 1px solid #80776a }
+small { display: block; font-size: .83rem; font-weight: 400 }
+.provider { display: flex; align-items: flex-start; gap: 10px; padding: 18px 0 22px; cursor: pointer }
+.provider input { margin-top: 6px; accent-color: #ffca70 }
+button { background: #ffca70; color: #211a12; border: none; font-weight: 700; cursor: pointer }
+button:hover { background: #ffda98 }
+button:disabled { opacity: .65; cursor: progress }
+:focus-visible { outline: 3px solid #8cded4; outline-offset: 3px }
+[role=status]:empty { margin: 0 }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; margin: 18px auto }
+  .bay { height: 180px }
+  .bay img { height: 75%; width: auto }
+}

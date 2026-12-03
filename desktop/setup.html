@@ -1,5 +1,29 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
-<title>PitStop QA</title>
-<style>body{font:18px system-ui;background:#191c1e;color:#faf5e9;max-width:600px;margin:12vh auto;padding:24px}label,input,button{display:block;margin:12px 0}input,button{font:inherit;padding:10px}button{background:#efbd60;color:#211b13}</style>
-<h1>Open your QA garage</h1><form><label>Authorized local website<input type="url" required placeholder="http://localhost:5173/"></label><label><input type="checkbox" id="ai">Use hosted Foreman and save my configured OpenAI key with Windows encryption. Sends check IDs and control counts to the configured model.</label><button>Connect local runner</button></form><p role="status"></p><script src="setup.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>PitStop QA | Service intake</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <header><strong>PITSTOP QA</strong><span>Desktop garage</span></header>
+  <main>
+    <div class="bay" aria-hidden="true"><img src="art/car.png" alt=""></div>
+    <section aria-labelledby="title">
+      <h1 id="title">Service intake</h1>
+      <p>Start the website on your computer, then enter the address that opens it in your browser.</p>
+      <form>
+        <label for="target">Local website address</label>
+        <input id="target" type="url" required placeholder="http://localhost:5173/" spellcheck="false" aria-describedby="hint">
+        <small id="hint">Include the port shown by your development server.</small>
+        <label class="provider"><input type="checkbox" id="ai"><span><b>Use hosted Foreman</b><small>Optional. Sends check IDs and control counts to your configured model and saves your configured OpenAI key with Windows encryption.</small></span></label>
+        <button>Connect local runner</button>
+        <p role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>
