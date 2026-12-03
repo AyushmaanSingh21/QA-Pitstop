@@ -1,5 +1,24 @@
 # PitStop QA progress
 
+## Executable oracles, drift and portable reproductions · December 3, 2026
+
+Suites can declare up to eight version-one oracles as typed JSON (`pitstop/dsl.py`). Steps are capture, click, fill, navigate, reload, resize and wait-for, and they address unique `data-testid` targets. Assertions compare captured values and add, subtract or multiply expressions in exact decimal arithmetic, with optional tolerance. Validation runs before execution and rejects unknown actions, variables used before capture, duplicate captures, text in arithmetic, protocol-relative paths and unrecognized provenance. Nothing is evaluated as code. A missing, duplicated or hidden target blocks the check. Oracles that click or fill are stateful, so independent replay requires a declared equivalent start state. The garage lists each oracle's provenance, step count and state dependence before authorization.
+
+A cart fixture captured price and quantity, incremented quantity and asserted the new quantity and subtotal. On one run of each variant:
+
+| Variant | Result | Seconds |
+| --- | --- | ---: |
+| Correct subtotal, stateless replay declared | Passed | 3.381 |
+| Stale subtotal, stateless replay declared | Failed, confirmed in a fresh context | 4.181 |
+| Stale subtotal, replay state unknown | Inconclusive, confirmation withheld | 3.733 |
+| Increment control renamed | Blocked | 3.149 |
+
+The authenticated reproduction endpoint renders a standalone Python Playwright script from the validated oracle. Operator text appears only as literals and single-line comments, and a test parses a hostile requirement to confirm no extra imports or calls. Run outside the garage, the exported script exited 1 against the defect, 0 against the corrected cart and 2 when the control was renamed. A browser test downloaded it from the garage report.
+
+Issue history now flags oracle drift when the same check is retested under a changed contract. It records the latest attempt, including blocked retests, and whether the issue was verified in the latest run.
+
+Run sequentially with nothing else under load: 44 Python tests passed in 128.30 s. Lint, four frontend unit tests and four browser tests also passed. These results cover one small fixture and declared oracles. The planner does not yet propose oracles.
+
 ## V2 service intake and replay verification
 
 The 0.2.1 desktop intake uses the original garage and car artwork. The desktop smoke flow declares a button and journey through the UI and exports its exact JSON suite for the bundled runner. Discovery reuses the approved document scope and records observed links, attempted routes and unavailable or unreached paths. Both the garage report and Markdown can display this coverage. Older reports remain readable.
