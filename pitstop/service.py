@@ -16,7 +16,7 @@ from fastapi import (
     WebSocket,
     WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -24,6 +24,7 @@ from .contracts import Contract, Suite, local_origin
 from .foreman import prioritize
 from .ledger import Ledger
 from .plan import make_plan
+from .repro import reproduction
 from .supervisor import run
 
 
@@ -127,6 +128,15 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
     async def historical_issues(key: UUID):
         job(key)
         return ledger.issues(key.hex)
+
+    @app.get("/api/jobs/{key}/reproductions/{oracle_id}", dependencies=private)
+    async def reproduction_script(key: UUID, oracle_id: str):
+        suite = Suite.model_validate(job(key)["suite"])
+        spec = next((o for o in suite.oracles if o.id == oracle_id), None)
+        if spec is None:
+            raise HTTPException(404, "Unknown oracle")
+        return PlainTextResponse(reproduction(suite, spec), media_type="text/x-python", headers={
+            "Content-Disposition": f'attachment; filename="reproduce-{spec.id}.py"', "Cache-Control": "no-store"})
 
     @app.get("/api/jobs/{key}/evidence/{name}", dependencies=private)
     async def evidence(key: UUID, name: str):
