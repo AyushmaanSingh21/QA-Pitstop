@@ -408,6 +408,12 @@ export default function LocalGarage() {
                           <Download size={15} />
                           Export replay suite
                         </button>
+                        {snap.report.suite.oracles?.map(o => (
+                          <button key={o.id} className="secondary" onClick={() => client.reproduction(snap.id, o.id).catch(e => setError(message(e)))}>
+                            <Download size={15} />
+                            Export reproduction: {o.title}
+                          </button>
+                        ))}
                       </>
                     ) : (
                       <p>

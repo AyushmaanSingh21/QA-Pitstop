@@ -48,3 +48,33 @@ def test_exported_script_reproduces_outside_the_garage(tmp_path):
         outcomes[variant] = done.returncode
         print("repro", variant, done.returncode, done.stdout.strip().replace("\n", " | "))
     assert outcomes == {"broken": 1, "correct": 0, "renamed": 2}
+
+
+def test_garage_reviews_oracle_and_downloads_its_reproduction(tmp_path):
+    from playwright.sync_api import expect, sync_playwright
+    token = secrets.token_urlsafe()
+    with serve(cart_app("broken")) as target:
+        suite = Suite(name="Cart", url=target + "/", goal="Cart totals", replay_state="stateless_fixture",
+                      oracles=[CART_RULE])
+        with serve(local_service(Ledger(tmp_path), suite, token)) as origin, sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            try:
+                page = browser.new_page(accept_downloads=True)
+                page.goto(origin + "/local")
+                page.get_by_label("Runner token").fill(token)
+                page.get_by_role("button", name="Connect runner").click()
+                page.get_by_text("Review planned checks").click()
+                expect(page.get_by_text("Cart quantity consistency (approved business rule, v1)")).to_be_visible()
+                page.get_by_label("I authorize").check()
+                page.get_by_role("button", name="Start local inspection").click()
+                page.get_by_role("button", name="View report").wait_for(timeout=65000)
+                page.get_by_role("button", name="View report").click()
+                expect(page.get_by_role("dialog")).to_contain_text("Needs repair")
+                with page.expect_download() as info:
+                    page.get_by_role("button", name="Export reproduction: Cart quantity consistency").click()
+                download = info.value
+                assert download.suggested_filename == "reproduce-cart-quantity.py"
+                script = download.path().read_text(encoding="utf8")
+                assert "def main():" in script and repr(target) in script
+            finally:
+                browser.close()

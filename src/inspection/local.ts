@@ -92,6 +92,10 @@ export function localClient(token: string) {
     async json<T>(path: string, body?: unknown): Promise<T> {
       return (await request(path, body)).json()
     },
+    async reproduction(id: string, oracle: string) {
+      const script = await (await request('jobs/' + id + '/reproductions/' + encodeURIComponent(oracle))).text()
+      download('reproduce-' + oracle + '.py', script, 'text/x-python')
+    },
     async evidence(id: string, name: string) {
       return (await request('jobs/' + id + '/evidence/' + encodeURIComponent(name))).blob()
     },
