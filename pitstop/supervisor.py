@@ -118,7 +118,7 @@ async def execute(
             emit("agent.working", check.title, role=role)
             first = await observe(browser, suite, check, ledger.root / job_id, 1)
             replay = None
-            repeatable = check.id != "action" or suite.replay_state == "stateless_fixture"
+            repeatable = (check.id != "action" and not check.stateful) or suite.replay_state == "stateless_fixture"
             if first.status == "failed" and repeatable:
                 emit(
                     "browser.action",

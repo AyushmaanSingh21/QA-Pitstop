@@ -34,6 +34,7 @@ class Scope:
         self.documents = {
             urlsplit(suite.url).path or "/",
             *(j.path for j in suite.journeys),
+            *(path for o in suite.oracles for path in o.paths),
         }
         self.requests = self.console_errors = self.network_errors = 0
         self.blocked = False
@@ -225,6 +226,14 @@ async def evaluate_check(
         from .oracle import observe_product
         assert suite.product_oracle is not None
         return await observe_product(page, suite.product_oracle)
+    if check.id.startswith("oracle-"):
+        from .dsl import Blocked, run_oracle
+        spec = next(o for o in suite.oracles if f"oracle-{o.id}" == check.id)
+        try:
+            ok, actual, signature = await run_oracle(page, spec, local_origin(suite.url))
+        except Blocked as reason:
+            return Observation(status="blocked", actual=f"Oracle prerequisite unavailable: {reason}.")
+        return Observation(status="passed" if ok else "failed", actual=actual, signature=signature)
     if check.id.startswith("layout-"):
         width, content = await page.evaluate(
             "() => [innerWidth, document.documentElement.scrollWidth]"

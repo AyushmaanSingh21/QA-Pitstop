@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from .contracts import Check, Role, Suite
+from .dsl import describe, describe_assertion
 
 
 def make_plan(suite: Suite) -> list[Check]:
@@ -45,6 +46,12 @@ def make_plan(suite: Suite) -> list[Check]:
         plan.append(check("subtotal-v1", "wrench", "Subtotal consistency",
                           f"{rule.requirement} (subtotal = unit price × quantity)",
                           f"Read visible values from {rule.unit_price}, {rule.quantity} and {rule.subtotal}."))
+    for oracle in suite.oracles:
+        plan.append(Check(
+            id=f"oracle-{oracle.id}", owner="wrench", title=oracle.title, path=path,
+            expected=f"{oracle.requirement} [{oracle.source.replace('_', ' ')}, oracle v{oracle.version}]",
+            steps=[*common, *map(describe, oracle.steps), *map(describe_assertion, oracle.assertions)],
+            severity=oracle.severity, stateful=oracle.mutates))
     for width in (1440, 375):
         plan.append(
             check(

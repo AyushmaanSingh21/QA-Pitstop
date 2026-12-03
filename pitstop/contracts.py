@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
+from .dsl import OracleSpec
+
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -96,7 +98,15 @@ class Suite(Contract):
     screenshots: bool = False
     replay_state: Literal["unknown", "stateless_fixture"] = "unknown"
     product_oracle: ProductOracle | None = None
+    oracles: list[OracleSpec] = Field(default_factory=list, max_length=8)
     revision: Label | None = None
+
+    @field_validator("oracles")
+    @classmethod
+    def distinct_oracles(cls, oracles: list[OracleSpec]) -> list[OracleSpec]:
+        if len({o.id for o in oracles}) != len(oracles):
+            raise ValueError("Oracle identifiers must be unique")
+        return oracles
 
     @field_validator("url")
     @classmethod
@@ -118,6 +128,8 @@ class Check(Contract):
     steps: list[str]
     mandatory: bool = True
     severity: Literal["High", "Medium", "Low"] = "Medium"
+    # Changes application state, so replay needs a declared equivalent start state.
+    stateful: bool = False
 
 
 class Observation(Contract):
