@@ -4,6 +4,7 @@ import { crew, type Check, type Role } from '../inspection/model'
 import {
   coverageLines,
   exportReport,
+  exportSuite,
   liveRecord,
   localClient,
   type Config,
@@ -365,6 +366,10 @@ export default function LocalGarage() {
                         <button className="secondary" onClick={() => exportReport(snap.report)}>
                           <Download size={15} />
                           Export Markdown
+                        </button>
+                        <button className="secondary" onClick={() => exportSuite(snap.report)}>
+                          <Download size={15} />
+                          Export replay suite
                         </button>
                       </>
                     ) : (

@@ -1,4 +1,6 @@
 import { _electron as electron } from '@playwright/test'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { createServer } from 'node:http'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,22 +27,40 @@ try {
   await page.getByRole('button',{name:'Start local inspection'}).click()
   await page.getByRole('button',{name:'View report'}).click({timeout:120000})
   assert.match(await page.getByRole('dialog').innerText(), /Needs repair/)
-  const reportPath = path.join(profile, 'smoke-report.md')
-  await application.evaluate(({session}, file) => {
-    globalThis.reportWritten = new Promise(resolve => {
-      session.defaultSession.once('will-download', (_event, item) => {
-        item.setSavePath(file)
-        item.once('done', (_event, state) => resolve(state))
+  async function download(button, filename) {
+    const destination = path.join(profile, filename)
+    await application.evaluate(({session}, file) => {
+      globalThis.downloadComplete = new Promise(resolve => {
+        session.defaultSession.once('will-download', (_event, item) => {
+          item.setSavePath(file)
+          item.once('done', (_event, state) => resolve(state))
+        })
       })
-    })
-  }, reportPath)
-  await page.getByRole('button', {name:'Export Markdown'}).click()
-  assert.equal(await application.evaluate(() => Promise.race([
-    globalThis.reportWritten, new Promise(resolve => setTimeout(()=>resolve('timeout'),15000))
-  ])), 'completed')
+    }, destination)
+    await page.getByRole('button', {name: button}).click()
+    assert.equal(await application.evaluate(() => Promise.race([
+      globalThis.downloadComplete, new Promise(resolve => setTimeout(()=>resolve('timeout'),15000))
+    ])), 'completed')
+    return destination
+  }
+  const suitePath = await download('Export replay suite', 'suite.json')
+  const suite = JSON.parse(await readFile(suitePath, 'utf8'))
+  assert.equal(suite.url, 'http://127.0.0.1:'+fixture.address().port+'/')
+  const reportPath = await download('Export Markdown', 'smoke-report.md')
   const report = await readFile(reportPath, 'utf8')
   assert.match(report, /Needs repair/)
   assert.match(report, /Attempt 2: failed/)
+  assert.match(report, /## Route coverage/)
+  const runtime = executablePath
+    ? path.join(path.dirname(executablePath), 'resources', 'runtime')
+    : path.resolve('desktop/runtime')
+  const { stdout } = await promisify(execFile)(path.join(runtime, 'pitstop-runner', 'pitstop-runner.exe'), [
+    'inspect', '--suite', suitePath, '--authorize-origin', new URL(suite.url).origin,
+    '--data', path.join(profile, 'replay'),
+  ], {timeout:120000, windowsHide:true, env:{...process.env, PLAYWRIGHT_BROWSERS_PATH:path.join(runtime,'browsers')}})
+  const replay = JSON.parse(stdout)
+  assert.equal(replay.verdict, 'Needs repair')
+  assert.deepEqual(replay.findings.map(f => [f.id, f.verification]), [['layout-375', 'confirmed']])
   console.log('Packaged runner inspected the fixture and exported the independently verified finding.')
 } finally {
   await application?.close()

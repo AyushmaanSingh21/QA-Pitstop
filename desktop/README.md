@@ -13,6 +13,14 @@ The manual **Windows desktop candidate** workflow produces Squirrel installer ar
 
 Enter an authorized HTTP loopback URL on first launch. The backend selects and retains its socket, and the main process checks authenticated readiness. The renderer receives its session token only on the bundled garage origin. Closing the shell closes its pipe to the backend. SQLite and evidence are stored in the Electron application-data directory.
 
+From a completed report, **Export replay suite** saves the exact suite as JSON. To reproduce the inspection, run the following from a source checkout with the local target running at the original address. Substitute the exported filename and the target's origin.
+
+```powershell
+uv run python -m pitstop inspect --suite .\exported-suite.json --authorize-origin http://localhost:5173
+```
+
+Each replay uses fresh browser contexts. Recreate any required fixture data before running it.
+
 Hosted Foreman is optional. Configure `PITSTOP_MODEL` and `OPENAI_API_KEY` before first use and select hosted planning in setup. Electron main encrypts the key with Windows-backed safeStorage. Later launches can use the encrypted copy with the configured model. Delete `provider-key.bin` from the application-data directory to remove that copy. Deterministic inspections require neither a key nor an account.
 
 Candidates are unsigned. Windows may show an unknown-publisher or SmartScreen prompt. Production distribution requires Authenticode signing and timestamping, a third-party notice review, and install/inspect/export/uninstall verification on a clean Windows machine. Bundled dependency notices live in the runtime resources. Retain Electron's license and Chromium notices beside the executable.

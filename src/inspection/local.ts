@@ -29,6 +29,7 @@ export function coverageLines(graph: PageGraph): string[] {
 export type LiveReport = {
   discovery?: { page_graph?: PageGraph }
   job_id: string
+  suite: Suite
   scope: string
   goal: string
   verdict: string
@@ -143,10 +144,18 @@ export function exportReport(report: LiveReport) {
       )
     lines.push('')
   }
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
+  download(report.job_id + '-report.md', lines.join('\n'), 'text/markdown')
+}
+
+export function exportSuite(report: LiveReport) {
+  download(report.job_id + '-suite.json', JSON.stringify(report.suite, null, 2), 'application/json')
+}
+
+function download(filename: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement('a')
   link.href = url
-  link.download = report.job_id + '-report.md'
+  link.download = filename
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
