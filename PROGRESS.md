@@ -1,5 +1,19 @@
 # PitStop QA progress
 
+## Windows candidate verification · December 3, 2026
+
+Electron Forge produced the unsigned Windows x64 installer, `PitStop QA-0.2.0 Setup.exe` (378,358,272 bytes, SHA-256 `df83a3d4fa39a0e784e6b5467da137003d5607e38041ed74692350eee5b3d6cb`). The packaged executable launched on the development machine, paired with its bundled backend, inspected a disposable localhost fixture and exported a Markdown report through Electron's native download handler. The exported file contained the Needs repair verdict and the failed second observation.
+
+All 20 Python tests passed in 66.30 s. The V2 frontend build, lint, three model tests and four browser tests also passed. Clean-machine installation and removal, signing, and live hosted-planner evaluation remain pending.
+
+## V2 audit and first increments · December 2, 2026
+
+The first baseline run overlapped the frontend Chromium tests. The broken storefront took 62.851 s, four checks were blocked, and only one of three seeds was confirmed. The corrected fixture passed all seven checks in 4.262 s. The cause of the blocked requests has not been isolated. After the oracle and replay changes, a subsequent run confirmed all three seeds in 10.665 s and passed the corrected storefront in 4.400 s. These runs used zero model requests.
+
+The new booking fixture ran five checks per variant against an explicitly supplied pre-tax price rule. The runner confirmed the incorrect 119.00 quote against 40.00 × 3 in 5.193 s, accepted the corrected 120.00 quote in 4.368 s, and blocked a pending operand in 4.399 s. Image-alt was inconclusive on all three pages because the fixture has no applicable image. Across the three variants there was one seeded business defect, one true positive, zero false positives and zero false negatives. Each variant was measured once. This measures deterministic execution and independent reproduction of a declared rule. Autonomous planning accuracy and hosted model cost remain unmeasured.
+
+The garage displays the planned button, expected heading, journeys and optional business rule before authorization. Discovery now records a bounded entry-page link graph, including out-of-plan and omitted counts. The authenticated issue-history endpoint distinguishes an equivalent pass, a changed expectation and a blocked retest. The desktop smoke test exercised a sandboxed Electron shell, authenticated ephemeral-port startup, the frozen backend and bundled Chromium on the development machine.
+
 ## Local backend
 
 The Python 3.12 runner performs declared inspections through Playwright Chromium. SQLite records job inputs, environment, ordered events and observations. Failed assertions receive one independent replay. The authenticated garage streams these events, opens private screenshots for both attempts and exports the report. The original standalone demo remains available.
