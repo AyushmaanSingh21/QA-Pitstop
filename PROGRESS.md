@@ -1,5 +1,24 @@
 # PitStop QA progress
 
+## V2 service intake and replay verification
+
+The 0.2.1 desktop intake uses the original garage and car artwork. The desktop smoke flow declares a button and journey through the UI and exports its exact JSON suite for the bundled runner. Discovery reuses the approved document scope and records observed links, attempted routes and unavailable or unreached paths. Both the garage report and Markdown can display this coverage. Older reports remain readable.
+
+The following Windows development-machine measurements use the deterministic runner and one invocation per listed variant. Durations are seconds, including independent replay when applicable. The measurements come from the storefront/booking suite run and the focused task-board and workspace runs. Whole-suite timings under concurrent build load vary.
+
+| Fixture | Defective | Corrected | Additional control |
+| --- | ---: | ---: | --- |
+| Storefront | 10.068, 3 confirmed | 4.555, 7 passed | Three approved pages observed |
+| Booking quote | 3.014, 1 confirmed | 2.686, 0 findings | 2.970, pending operand blocked |
+| Archived tasks | 8.691, 1 confirmed | 4.176, 0 findings | 4.925, renamed control blocked |
+| Signed-out account navigation | 7.737, 1 confirmed | 3.518, 0 findings | Declared sign-in heading |
+| Dashboard seat charge | 3.274, 1 confirmed | 3.577, 0 findings | Declared decimal relationship |
+| Chat help navigation | 7.610, 1 confirmed | 3.799, 0 findings | Declared guide heading |
+
+Across these 14 runs, all eight known seeds were confirmed, the six corrected variants produced zero findings, and both missing-prerequisite controls blocked the affected assertion. Image-alt was inconclusive on pages with no applicable image. No hosted requests were made. These tiny fixtures exercise declared contracts. They do not establish general autonomous planning accuracy, authenticated-session coverage or chatbot answer quality.
+
+A verification pass that overlapped installer packaging marked one clean account fixture blocked and timed out four browser tests. Rerun on their own after packaging, on December 3, 2026, all 29 Python tests passed in 104.53 s. Frontend lint, the three model tests, the production build and all four browser tests also passed. The earlier failures were resource contention, not regressions. Run the suites sequentially and outside packaging when recording results.
+
 ## Windows candidate verification · December 3, 2026
 
 Electron Forge produced the unsigned Windows x64 installer, `PitStop QA-0.2.0 Setup.exe` (378,358,272 bytes, SHA-256 `df83a3d4fa39a0e784e6b5467da137003d5607e38041ed74692350eee5b3d6cb`). The packaged executable launched on the development machine, paired with its bundled backend, inspected a disposable localhost fixture and exported a Markdown report through Electron's native download handler. The exported file contained the Needs repair verdict and the failed second observation.
