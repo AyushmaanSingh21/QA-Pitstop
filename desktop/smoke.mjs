@@ -7,9 +7,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 
-const fixture = createServer((_request,response)=>{
+const fixture = createServer((request,response)=>{
   response.writeHead(200,{'Content-Type':'text/html'})
-  response.end('<html lang="en"><title>Desktop fixture</title><main style="min-width:440px"><h1>Catalog</h1></main></html>')
+  if (request.url === '/orders') {
+    response.end('<main><h1>Order history</h1></main>')
+    return
+  }
+  response.end(`<html lang="en"><title>Desktop fixture</title><main style="min-width:440px"><h1>Catalog</h1><a href="/orders">Orders</a><button type="button" onclick="document.querySelector('#sizes').hidden=false">Show sizes</button><h2 id="sizes" hidden>Available sizes</h2></main></html>`)
 })
 await new Promise(resolve=>fixture.listen(0,'127.0.0.1',resolve))
 let application
@@ -23,7 +27,15 @@ try {
   const page = await application.firstWindow()
   await page.locator('input[type=url]').fill('http://127.0.0.1:'+fixture.address().port+'/')
   await page.getByRole('button',{name:'Connect local runner'}).click()
-  await page.getByLabel('I authorize').check({timeout:60000})
+  await page.getByLabel('Check an in-page button').check({timeout:60000})
+  await page.getByLabel('Button name').fill('Show sizes')
+  await page.getByLabel('Heading expected after clicking').fill('Available sizes')
+  await page.getByLabel('Check a navigation journey').check()
+  await page.getByLabel('User role').fill('Customer')
+  await page.getByLabel('Link name').fill('Orders')
+  await page.getByLabel('Destination path').fill('/orders')
+  await page.getByLabel('Heading expected at destination').fill('Order history')
+  await page.getByLabel('I authorize').check()
   await page.getByRole('button',{name:'Start local inspection'}).click()
   await page.getByRole('button',{name:'View report'}).click({timeout:120000})
   assert.match(await page.getByRole('dialog').innerText(), /Needs repair/)
@@ -60,6 +72,9 @@ try {
   ], {timeout:120000, windowsHide:true, env:{...process.env, PLAYWRIGHT_BROWSERS_PATH:path.join(runtime,'browsers')}})
   const replay = JSON.parse(stdout)
   assert.equal(replay.verdict, 'Needs repair')
+  for (const id of ['action', 'journey-0']) {
+    assert.equal(replay.checks.find(check => check.id === id)?.result, 'passed')
+  }
   assert.deepEqual(replay.findings.map(f => [f.id, f.verification]), [['layout-375', 'confirmed']])
   console.log('Packaged runner inspected the fixture and exported the independently verified finding.')
 } finally {

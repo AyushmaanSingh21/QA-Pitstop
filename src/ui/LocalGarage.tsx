@@ -32,6 +32,8 @@ export default function LocalGarage() {
   const [error, setError] = useState('')
   const [elapsed, setElapsed] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [addAction, setAddAction] = useState(false)
+  const [addJourney, setAddJourney] = useState(false)
   const [addOracle, setAddOracle] = useState(false)
   const [form, setForm] = useState(true)
   const [rerunSuite, setRerunSuite] = useState<Suite>()
@@ -161,6 +163,16 @@ export default function LocalGarage() {
       name: String(data.get('name')),
       goal: String(data.get('goal')),
       screenshots: data.has('screenshots'),
+      action: data.has('buttonName')
+        ? { button: String(data.get('buttonName')), heading: String(data.get('actionHeading')) }
+        : template.action,
+      replay_state: data.has('buttonName')
+        ? (data.has('stateless') ? 'stateless_fixture' : 'unknown')
+        : template.replay_state,
+      journeys: data.has('journeyLink') ? [...template.journeys, {
+        persona: String(data.get('journeyPersona')), link: String(data.get('journeyLink')),
+        path: String(data.get('journeyPath')), heading: String(data.get('journeyHeading')),
+      }] : template.journeys,
       product_oracle: data.has('requirement') ? {
         version:1, requirement:String(data.get('requirement')), unit_price:String(data.get('unit_price')),
         quantity:String(data.get('quantity')), subtotal:String(data.get('subtotal')),
@@ -206,6 +218,8 @@ export default function LocalGarage() {
               onClick={() => {
                 setRerunSuite(undefined)
                 setAddOracle(false)
+                setAddAction(false)
+                setAddJourney(false)
                 setForm(true)
                 setError('')
                 void history().catch((e) => setError(message(e)))
@@ -266,6 +280,25 @@ export default function LocalGarage() {
                 {template.journeys.map(j=><li key={j.persona+j.path}>Follow “{j.link}” to {j.path} and expect “{j.heading}”.</li>)}
                 {template.product_oracle && <li>{template.product_oracle.requirement}: {template.product_oracle.unit_price} × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.</li>}
               </ul></details>
+              {!template.action && <fieldset>
+                <legend>Button behavior</legend>
+                <label className="checkrow"><input type="checkbox" checked={addAction} onChange={e => setAddAction(e.target.checked)} />Check an in-page button</label>
+                {addAction && <>
+                  <label>Button name<input name="buttonName" required maxLength={160} /></label>
+                  <label>Heading expected after clicking<input name="actionHeading" required maxLength={160} /></label>
+                  <label className="checkrow"><input type="checkbox" name="stateless" />This fixture starts in the same state for each click. Allow independent replay.</label>
+                </>}
+              </fieldset>}
+              {template.journeys.length < 2 && <fieldset>
+                <legend>Navigation</legend>
+                <label className="checkrow"><input type="checkbox" checked={addJourney} onChange={e => setAddJourney(e.target.checked)} />Check a navigation journey</label>
+                {addJourney && <>
+                  <label>User role<input name="journeyPersona" required maxLength={160} /></label>
+                  <label>Link name<input name="journeyLink" required maxLength={160} /></label>
+                  <label>Destination path<input name="journeyPath" required maxLength={250} placeholder="/orders" pattern="/(?!/)[^?#\\]*" /></label>
+                  <label>Heading expected at destination<input name="journeyHeading" required maxLength={160} /></label>
+                </>}
+              </fieldset>}
               <fieldset><legend>Business rule</legend>
                 {!template.product_oracle && <label className="checkrow"><input type="checkbox" checked={addOracle} onChange={event=>setAddOracle(event.target.checked)}/>Verify a subtotal against unit price × quantity</label>}
                 {(template.product_oracle || addOracle) && <>
@@ -319,6 +352,8 @@ export default function LocalGarage() {
               report={() => setDetail('report')}
               rerun={() => {
                 setRerunSuite(snap.suite)
+                setAddAction(false)
+                setAddJourney(false)
                 setForm(true)
               }}
               cancel={() => setDetail('cancel')}
