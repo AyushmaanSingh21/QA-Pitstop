@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Download, History, Play, Warehouse } from 'lucide-react'
 import { crew, type Check, type Role } from '../inspection/model'
 import {
+  coverageLines,
   exportReport,
   liveRecord,
   localClient,
@@ -355,6 +356,12 @@ export default function LocalGarage() {
                             </li>
                           ))}
                         </ul>
+                        {snap.report.discovery?.page_graph && (
+                          <details>
+                            <summary>Route coverage</summary>
+                            <ul>{coverageLines(snap.report.discovery.page_graph).map(line => <li key={line}>{line}</li>)}</ul>
+                          </details>
+                        )}
                         <button className="secondary" onClick={() => exportReport(snap.report)}>
                           <Download size={15} />
                           Export Markdown

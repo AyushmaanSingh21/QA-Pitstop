@@ -12,7 +12,22 @@ export type Suite = {
   journeys: { persona: string; link: string; heading: string; path: string }[]
 }
 export type Config = { suite: Suite; origin: string; hosted_ai: boolean }
+type PageGraph = {
+  pages: { entry: string; linked_paths: string[] }[]
+  unavailable: string[]
+  unreached: string[]
+}
+
+export function coverageLines(graph: PageGraph): string[] {
+  return [
+    ...graph.pages.map(page => page.entry + (page.linked_paths.length ? ' links to ' + page.linked_paths.join(', ') : ' (no approved outgoing links)')),
+    ...graph.unavailable.map(path => path + ' (could not inspect)'),
+    ...graph.unreached.map(path => path + ' (unreached)'),
+  ]
+}
+
 export type LiveReport = {
+  discovery?: { page_graph?: PageGraph }
   job_id: string
   scope: string
   goal: string
@@ -106,6 +121,8 @@ export function exportReport(report: LiveReport) {
       .join(' · '),
     '',
   ]
+  if (report.discovery?.page_graph)
+    lines.push('## Route coverage', ...coverageLines(report.discovery.page_graph).map(line => '- ' + line), '')
   for (const check of report.checks) {
     lines.push(
       '## ' + check.title,
