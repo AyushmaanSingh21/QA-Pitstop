@@ -142,12 +142,8 @@ async def open_entry(page: Page, suite: Suite) -> int:
     return response.status
 
 
-async def discovery(browser: Browser, suite: Suite) -> dict:
-    async with session(browser, suite) as (page, scope):
-        status = await open_entry(page, suite)
-        # Only retain operator-approved path names. Other links contribute a
-        # coverage count without disclosing their URLs or following them.
-        edges = await page.evaluate("""paths => {
+async def observed_links(page: Page, approved_paths: set[str]) -> dict:
+    return await page.evaluate("""paths => {
           const links = document.links, limit = Math.min(links.length, 64);
           const destinations = new Set();
           let outsidePlan = 0;
@@ -159,9 +155,16 @@ async def discovery(browser: Browser, suite: Suite) -> dict:
           }
           return {entry:location.pathname, linked_paths:[...destinations].sort(),
                   inspected_links:limit, outside_plan:outsidePlan, omitted_links:links.length-limit};
-        }""", sorted(scope.documents))
-        return {
-            "entry_graph": edges,
+        }""", sorted(approved_paths))
+
+
+async def discovery(browser: Browser, suite: Suite) -> dict:
+    async with session(browser, suite) as (page, scope):
+        status = await open_entry(page, suite)
+        # Traverse only observed destinations in the configured journey scope.
+        entry = await observed_links(page, scope.documents)
+        summary = {
+            "entry_graph": entry,
             "status": status,
             "load_ms": await page.evaluate(
                 "() => Math.round(performance.getEntriesByType('navigation')[0]?.loadEventEnd || 0)"
@@ -171,6 +174,33 @@ async def discovery(browser: Browser, suite: Suite) -> dict:
             "forms": await page.locator("form").count(),
             "restricted": scope.blocked,
         }
+
+        pages = [entry]
+        pending = list(entry["linked_paths"])
+        attempted = {entry["entry"]}
+        unavailable = []
+        while pending:
+            path = pending.pop(0)
+            if path in attempted:
+                continue
+            attempted.add(path)
+            try:
+                response = await page.goto(local_origin(suite.url) + path, wait_until="load", timeout=7000)
+                if (not response or not response.ok or urlsplit(page.url).path != path
+                        or "text/html" not in response.headers.get("content-type", "")):
+                    raise Unavailable()
+                node = await observed_links(page, scope.documents)
+            except (Error, Unavailable):
+                unavailable.append(path)
+                continue
+            pages.append(node)
+            pending.extend(node["linked_paths"])
+        summary["page_graph"] = {
+            "pages": pages, "unavailable": unavailable,
+            "unreached": sorted(scope.documents - attempted),
+        }
+        summary["restricted"] = scope.blocked
+        return summary
 
 
 async def evaluate_check(

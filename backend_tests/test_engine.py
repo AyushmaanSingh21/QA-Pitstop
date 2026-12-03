@@ -38,6 +38,9 @@ def test_real_storefront(tmp_path, suite, fixture_origin, variant):
     graph = report["discovery"]["entry_graph"]
     assert graph["linked_paths"] == ["/orders", "/shipping"]
     assert graph["entry"] == f"/{variant}/"
+    coverage = report["discovery"]["page_graph"]
+    assert [page["entry"] for page in coverage["pages"]] == [graph["entry"], "/orders", "/shipping"]
+    assert coverage["unreached"] == coverage["unavailable"] == []
     assert report["counts"]["passed"] == 7 - len(expected), report
     assert report["verdict"] == ("Needs repair" if expected else "Roadworthy")
     for check in report["findings"]:
