@@ -1,0 +1,77 @@
+{
+  "name": "Field Goods cart",
+  "url": "http://127.0.0.1:8766/cart/broken/",
+  "goal": "Check cart subtotal arithmetic",
+  "screenshots": true,
+  "replay_state": "stateless_fixture",
+  "oracles": [
+    {
+      "version": 1,
+      "id": "cart-quantity",
+      "title": "Cart quantity consistency",
+      "requirement": "Line subtotal equals unit price times quantity before discounts",
+      "source": "approved_business_rule",
+      "severity": "High",
+      "steps": [
+        {
+          "action": "capture",
+          "target": "price",
+          "save_as": "unit_price"
+        },
+        {
+          "action": "capture",
+          "target": "qty",
+          "save_as": "before"
+        },
+        {
+          "action": "click",
+          "target": "increase"
+        },
+        {
+          "action": "capture",
+          "target": "qty",
+          "save_as": "after"
+        },
+        {
+          "action": "capture",
+          "target": "subtotal",
+          "save_as": "subtotal"
+        }
+      ],
+      "assertions": [
+        {
+          "operator": "equals",
+          "actual": {
+            "var": "after"
+          },
+          "expected": {
+            "add": [
+              {
+                "var": "before"
+              },
+              {
+                "value": "1"
+              }
+            ]
+          }
+        },
+        {
+          "operator": "equals",
+          "actual": {
+            "var": "subtotal"
+          },
+          "expected": {
+            "multiply": [
+              {
+                "var": "unit_price"
+              },
+              {
+                "var": "after"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

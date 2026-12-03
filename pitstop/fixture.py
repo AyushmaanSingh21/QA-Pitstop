@@ -25,6 +25,24 @@ def fixture_app() -> FastAPI:
         <h2 id="delivery" hidden>Delivery options</h2>
         <nav><a href="/shipping">Shipping guide</a><a href="/orders">Recent orders</a></nav></main></html>"""
 
+    @app.get("/cart/{variant}/", response_class=HTMLResponse)
+    def cart(variant: str):
+        """Executable-oracle demo: the broken cart forgets to update its subtotal."""
+        if variant not in {"broken", "corrected"}:
+            return HTMLResponse("Missing fixture", status_code=404)
+        total = "price * qty" if variant == "corrected" else "price"
+        return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Field Goods cart</title>
+        <style>body{{font:18px system-ui;margin:24px;background:#f7f4eb;color:#26372d}}</style>
+        <main><h1>Your cart</h1><p>Canvas tote <span data-testid="price">$24.50</span></p>
+        <p>Quantity <span data-testid="qty">1</span>
+        <button type="button" data-testid="increase">Add one</button></p>
+        <p>Subtotal <strong data-testid="subtotal">$24.50</strong></p></main>
+        <script>let qty = 1; const price = 24.5;
+        document.querySelector('[data-testid=increase]').addEventListener('click', () => {{
+          qty += 1; document.querySelector('[data-testid=qty]').textContent = qty;
+          document.querySelector('[data-testid=subtotal]').textContent = '$' + ({total}).toFixed(2);
+        }});</script></html>"""
+
     @app.get("/shipping", response_class=HTMLResponse)
     def shipping():
         return "<html lang='en'><title>Shipping</title><main><h1>Shipping guide</h1></main></html>"
