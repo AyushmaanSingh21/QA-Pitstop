@@ -27,3 +27,32 @@ jobs:
           name: PitStop-QA-Windows-x64
           path: desktop/out/make/squirrel.windows/x64/*
           if-no-files-found: error
+  installed-smoke:
+    needs: installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PitStop-QA-Windows-x64
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Install and exercise the distributed application
+        shell: pwsh
+        run: |
+          $installer = @(Get-ChildItem -LiteralPath candidate -Filter '* Setup.exe')
+          if ($installer.Count -ne 1) { throw 'Expected exactly one Windows installer' }
+          $installed = Join-Path $env:LOCALAPPDATA 'PitStopQA'
+          if (Test-Path -LiteralPath $installed) { throw 'Fresh user profile required' }
+          $setup = Start-Process -FilePath $installer[0].FullName -ArgumentList '--silent' -Wait -PassThru -WindowStyle Hidden
+          if ($setup.ExitCode -ne 0) { throw "Installer returned $($setup.ExitCode)" }
+          $app = @(Get-ChildItem -LiteralPath $installed -Directory -Filter 'app-*' | ForEach-Object { Join-Path $_.FullName 'PitStop QA.exe' })
+          if ($app.Count -ne 1 -or !(Test-Path -LiteralPath $app[0])) { throw 'Installed executable missing' }
+          node desktop/smoke.mjs $app[0]
+          if ($LASTEXITCODE -ne 0) { throw 'Installed inspection or replay failed' }
+          $updater = Join-Path $installed 'Update.exe'
+          $remove = Start-Process -FilePath $updater -ArgumentList '--uninstall','--silent' -Wait -PassThru -WindowStyle Hidden
+          if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $app[0])) { throw 'Uninstall did not remove the application' }
