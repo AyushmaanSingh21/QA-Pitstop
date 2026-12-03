@@ -1,7 +1,26 @@
 import type { Check, InspectionEvent, Specialist } from './model'
 import type { RecordEntry } from './store'
 
+export type Oracle = {
+  version: 1
+  id: string
+  title: string
+  requirement: string
+  source: 'approved_business_rule' | 'specification' | 'regression_test' | 'technical_invariant'
+  severity?: 'High' | 'Medium' | 'Low'
+  steps: { action: string }[]
+  assertions: unknown[]
+}
+
+export function oracleSummary(oracle: Oracle, replay: Suite['replay_state']): string {
+  const mutates = oracle.steps.some(step => step.action === 'click' || step.action === 'fill')
+  return `${oracle.title} (${oracle.source.replaceAll('_', ' ')}, v${oracle.version}): ${oracle.requirement}. ` +
+    `${oracle.steps.length} steps, ${oracle.assertions.length} assertions` +
+    (mutates ? `; changes page state, replay state ${replay ?? 'unknown'}.` : '; read-only.')
+}
+
 export type Suite = {
+  oracles?: Oracle[]
   product_oracle?: {version:1; requirement:string; unit_price:string; quantity:string; subtotal:string} | null
   replay_state?: 'unknown' | 'stateless_fixture'
   name: string

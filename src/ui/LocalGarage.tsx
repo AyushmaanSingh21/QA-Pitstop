@@ -7,6 +7,7 @@ import {
   exportSuite,
   liveRecord,
   localClient,
+  oracleSummary,
   type Config,
   type JobSnapshot,
   type Row,
@@ -279,6 +280,7 @@ export default function LocalGarage() {
                 {template.action && <li>Click “{template.action.button}” and expect the heading “{template.action.heading}”. Replay state: {template.replay_state ?? 'unknown'}.</li>}
                 {template.journeys.map(j=><li key={j.persona+j.path}>Follow “{j.link}” to {j.path} and expect “{j.heading}”.</li>)}
                 {template.product_oracle && <li>{template.product_oracle.requirement}: {template.product_oracle.unit_price} × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.</li>}
+                {template.oracles?.map(o=><li key={o.id}>{oracleSummary(o, template.replay_state)}</li>)}
               </ul></details>
               {!template.action && <fieldset>
                 <legend>Button behavior</legend>
