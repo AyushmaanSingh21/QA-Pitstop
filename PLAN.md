@@ -14,6 +14,18 @@ Desktop and QA-engine milestones have independent acceptance gates. V2 takes pre
 | Desktop 3 | Development requires Python, Chromium and a frontend build. | Package PyInstaller one-directory resources, pinned Chromium, axe and garage assets. Build a Windows x64 Electron Forge installer in CI. Inventory licenses, document signing, install on a clean VM and verify a complete inspection and uninstall. |
 | Evaluation | Storefront ground truth covers three declared defects. | Add a second application, hidden logic defects, clean controls, drift, blocked and transient cases. Record precision, recall, duplicate rate, evidence, time and model usage by mode. |
 
+### Candidate status after the desktop intake review
+
+The table above records the initial audit. The current implementation uses the existing event ledger, Playwright session scope, JSON suite contract, React garage and frozen runner for the following milestones.
+
+| Milestone | Implemented | Remaining acceptance work |
+| --- | --- | --- |
+| Windows delivery | Pixel-art intake, sandboxed pairing, bundled Chromium and runner, native Markdown and replay-suite downloads | Clean Windows install, complete inspection, export and uninstall. Review licenses and sign a release candidate. |
+| Application discovery | Traverse observed links to explicitly approved journey paths, persist route edges and show unavailable and unreached paths in reports | Capture semantic in-page states and flow transitions. Measure discovery coverage against held-out multi-step journeys. |
+| Test design | Declare button/heading and navigation expectations in intake. Verify a declared decimal product from visible operands. Optional hosted Foreman reorders checks. | Ground new candidate checks in requirements, show provenance and obtain approval. Expand typed assertions to persistence, membership and boundaries. Evaluate the hosted planner with actual usage. |
+| Independent reproduction | Fresh-context replay, declared fixture reset condition for actions, issue history, exportable suite executed by the same CLI | Per-finding minimal Playwright exports, comparable data-state preconditions across retests, revision-aware history in the UI, evidence retention controls. |
+| Context and evaluation | Explicit local suite input and deterministic storefront, booking and task-board fixtures | Consented read-only project context with redaction. Add authentication, dashboard and chatbot variants, intermittent behavior and held-out tests. Compare planner modes over repeated runs. |
+
 ### Research decisions
 
 - Represent operands and expected relationships explicitly. Measure oracle correctness separately from task completion. These papers and their implementation repositories motivate the contract and benchmark design. [WebTestPilot](https://arxiv.org/abs/2602.11724) · [implementation](https://github.com/code-philia/WebTestPilot) · [WebTestBench](https://arxiv.org/abs/2603.25226) · [benchmark repository](https://github.com/friedrichor/WebTestBench)
