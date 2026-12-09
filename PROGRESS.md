@@ -1,5 +1,15 @@
 # PitStop QA progress
 
+## Crew task board and Windows 0.2.2 verification
+
+A run now has a floor view and a crew task board. The board groups approved checks by specialist and joins each assignment to its recorded result. A completed finding opens its existing evidence, including the independent replay when available. Demo mode uses its labeled example timeline.
+
+Local verification passed 44 Python tests in 144.09 seconds, four frontend model tests, five Chromium tests in 13.0 seconds, lint and the production build. The board also fit a 390px viewport without horizontal overflow. These measurements cover the test suite and layout. They do not add a new defect-discovery benchmark.
+
+The Windows CI job built the unsigned 0.2.2 candidate. On a separate Windows runner it installed the candidate, ran the bundled inspection, replayed the exported suite, opened the finding from the crew board and verified removal. [Windows build and installed smoke test](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48279630350)
+
+Two inspected red Linux runs stopped during Chromium installation on Ubuntu 26.04. Pinning Ubuntu 24.04 restored both branch checks with the existing Playwright version. [Passing main run](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48280176199) and [passing continuation run](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48280176338).
+
 ## Executable oracles, drift and portable reproductions · December 3, 2026
 
 Suites can declare up to eight version-one oracles as typed JSON (`pitstop/dsl.py`). Steps are capture, click, fill, navigate, reload, resize and wait-for, and they address unique `data-testid` targets. Assertions compare captured values and add, subtract or multiply expressions in exact decimal arithmetic, with optional tolerance. Validation runs before execution and rejects unknown actions, variables used before capture, duplicate captures, text in arithmetic, protocol-relative paths and unrecognized provenance. Nothing is evaluated as code. A missing, duplicated or hidden target blocks the check. Oracles that click or fill are stateful, so independent replay requires a declared equivalent start state. The garage lists each oracle's provenance, step count and state dependence before authorization.
