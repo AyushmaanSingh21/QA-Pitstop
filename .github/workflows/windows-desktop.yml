@@ -3,7 +3,21 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['desktop/**', '.github/workflows/windows-desktop.yml']
+    paths:
+      - 'desktop/**'
+      - 'pitstop/**'
+      - 'src/**'
+      - 'public/art/**'
+      - 'public/evidence/**'
+      - 'public/flag.svg'
+      - 'scripts/stage-assets.mjs'
+      - 'index.html'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/windows-desktop.yml'
 permissions:
   contents: read
 jobs:
