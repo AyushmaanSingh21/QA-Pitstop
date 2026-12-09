@@ -1143,3 +1143,24 @@ fieldset .checkrow {
 .foreman-link:hover {
   color: var(--accent);
 }
+.workbench-switch { margin-left: auto; margin-right: 10px; background: #17191e; border-radius: 6px; padding: 3px }
+.bay-head .workbench-switch { gap: 2px }
+.workbench-switch button { padding: 5px 9px; font-weight: 600; border-radius: 4px; color: #b9b5ae }
+.workbench-switch button[aria-pressed=true] { color: #ffcd83; background: #38322b }
+.crew-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 10px; padding: 14px; min-height: 300px; max-height: 530px; overflow: auto; background: #191b20 }
+.task-lane { min-width: 0; background: #22252b; border-radius: 7px; padding: 10px; border-top: 3px solid #f48a80 }
+.task-lane.polish { border-color: #f3c560 }
+.task-lane.scout { border-color: #8ebcff }
+.lane-heading { display: flex; align-items: center; gap: 8px; text-align: left }
+.lane-heading img { width: 32px; image-rendering: pixelated }
+.lane-heading small,.task-slip strong { display: block }
+.lane-heading small,.lane-count { color: #c3bfb8; font-size: 12px }
+.lane-count { margin: 8px 0 }
+.task-slip { background: #191b21; padding: 10px; border: 1px solid #45464a; border-radius: 5px; margin: 6px 0 }
+.task-slip summary { cursor: pointer; overflow-wrap: anywhere }
+.task-state { text-transform: uppercase; font: 10px 'IBM Plex Mono',monospace; color: #bcb9b4 }
+.task-state.failed { color: #ff9c94 }
+.task-state.passed { color: #a3dfb0 }
+.task-state.blocked,.task-state.inconclusive { color: #ffcf84 }
+.task-slip p { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere }
+@media (max-width: 640px) { .crew-board { grid-template-columns: 1fr } }

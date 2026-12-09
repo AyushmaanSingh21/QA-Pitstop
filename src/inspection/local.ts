@@ -1,4 +1,4 @@
-import type { Check, InspectionEvent, Specialist } from './model'
+import type { Check, InspectionEvent } from './model'
 import type { RecordEntry } from './store'
 
 export type Oracle = {
@@ -59,7 +59,7 @@ export type LiveReport = {
 export type Row = {
   id: string
   suite: Suite
-  plan: { id: string; owner: Specialist }[]
+  plan: Pick<Check, 'id' | 'owner' | 'title' | 'expected'>[]
   started: number
   seq: number
   status: NonNullable<RecordEntry['live']>['status']
@@ -128,7 +128,7 @@ export function liveRecord(s: JobSnapshot, elapsed: number): RecordEntry {
     },
     elapsed,
     cancelled: s.status === 'cancelled',
-    live: { status: s.status, verdict: s.report.verdict, planned: s.plan.length, events: s.events },
+    live: { status: s.status, verdict: s.report.verdict, assignments: s.plan, planned: s.plan.length, events: s.events },
   }
 }
 

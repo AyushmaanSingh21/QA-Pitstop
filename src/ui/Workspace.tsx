@@ -20,6 +20,7 @@ import {
   Users,
   Warehouse,
 } from 'lucide-react'
+import { CrewBoard } from './CrewBoard'
 import Garage, { type Selection } from '../garage/Garage'
 import { clock, crew, specialists, type Check } from '../inspection/model'
 import { useSession, type RecordEntry } from '../inspection/store'
@@ -36,6 +37,7 @@ type Props = {
 
 export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props) {
   const [tab, setTab] = useState<'findings' | 'activity'>('findings')
+  const [mode, setMode] = useState<'floor' | 'board'>('floor')
   const [expanded, setExpanded] = useState(false)
   const { playing, speed, toggle, tempo } = useSession()
   const findings = [...v.findings].sort(
@@ -55,8 +57,11 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
           <header className="panel-head bay-head">
             <div>
               <Warehouse size={18} />
-              <h2>Garage floor</h2>
-              <span className="bay-tag">BAY 01</span>
+              <h2>{mode === 'floor' ? 'Garage floor' : 'Crew tasks'}</h2>
+            </div>
+            <div className="workbench-switch" role="group" aria-label="Workspace view">
+              <button aria-pressed={mode === 'floor'} onClick={() => setMode('floor')}>Floor</button>
+              <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}>Crew tasks</button>
             </div>
             <button
               className="icon-btn"
@@ -67,7 +72,9 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
               {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
           </header>
-          <Garage onSelect={pick} record={r.live ? r : undefined} />
+          {mode === 'floor'
+            ? <Garage onSelect={pick} record={r.live ? r : undefined} />
+            : <CrewBoard record={r} view={v} inspectCrew={pick} openEvidence={finding} />}
           <div className="transport">
             <div className="play-group">
               {(!r.live || v.terminal) && (
@@ -98,7 +105,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             </div>
             <span className="scene-hint">
               <MousePointer2 size={13} />
-              Select a crew member or car
+              {mode === 'floor' ? 'Select a crew member or car' : 'Select a check to inspect its result'}
             </span>
           </div>
         </section>

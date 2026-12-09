@@ -76,6 +76,13 @@ try {
     assert.equal(replay.checks.find(check => check.id === id)?.result, 'passed')
   }
   assert.deepEqual(replay.findings.map(f => [f.id, f.verification]), [['layout-375', 'confirmed']])
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', {name:'Crew tasks', exact:true}).click()
+  const visualChecks = page.getByRole('region', {name:'Polish assignments'})
+  const overflow = visualChecks.locator('details').filter({hasText:'Layout at 375px'})
+  await overflow.locator('summary').click()
+  await overflow.getByRole('button', {name:'Open evidence'}).click()
+  assert.match(await page.getByRole('dialog').innerText(), /Fresh-context replay/)
   console.log('Packaged runner inspected the fixture and exported the independently verified finding.')
 } finally {
   await application?.close()

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { sample, timeline, type InspectionEvent, type Job } from './model'
+import { sample, timeline, type Check, type InspectionEvent, type Job } from './model'
 
 export type RecordEntry = {
   job: Job
@@ -8,6 +8,7 @@ export type RecordEntry = {
   cancelled: boolean
   live?: {
     events: InspectionEvent[]
+    assignments: Pick<Check, 'id' | 'owner' | 'title' | 'expected'>[]
     planned: number
     status: 'running' | 'completed' | 'failed' | 'cancelled'
     verdict: string
