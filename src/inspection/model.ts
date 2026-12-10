@@ -21,7 +21,7 @@ export const crew = {
     task: 'Walking customer journeys',
   },
   foreman: {
-    name: 'Foreman',
+    name: 'Crew Chief',
     role: 'Service lead',
     color: '#d9af80',
     task: 'Coordinating the inspection',
@@ -171,7 +171,7 @@ export function timeline(job: Job): InspectionEvent[] {
   function add(at: number, message: string, body: Body) {
     events.push({ ...body, at, seq: events.length + 1, message })
   }
-  add(0, 'Foreman opened the service bay.', { type: 'job.started' })
+  add(0, 'Crew Chief opened the service bay.', { type: 'job.started' })
   for (const [i, role] of job.roles.entries()) {
     add(2 + i, crew[role].name + ' assigned to ' + crew[role].role + '.', {
       type: 'agent.assigned',
@@ -196,7 +196,7 @@ export function timeline(job: Job): InspectionEvent[] {
   for (const role of job.roles) {
     add(time++, crew[role].name + ' returned to station.', { type: 'agent.completed', role })
   }
-  add(time + 4, 'Foreman filed the service report.', { type: 'job.completed' })
+  add(time + 4, 'Crew Chief filed the service report.', { type: 'job.completed' })
   return events
 }
 

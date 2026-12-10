@@ -227,7 +227,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
           </div>
           <button className="foreman-link" onClick={() => pick('foreman')}>
             <img src="/art/foreman-portrait.png" alt="" />
-            Inspect Foreman
+            Inspect Crew Chief
             <ChevronRight size={13} />
           </button>
         </div>
