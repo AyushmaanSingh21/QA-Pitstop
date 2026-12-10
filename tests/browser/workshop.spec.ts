@@ -15,6 +15,16 @@ test('the car and specialist sprites open their corresponding inspectors', async
   }
   await selectSprite(514, 309, 'Job summary')
   await selectSprite(508, 154, 'Wrench')
+  const picker = page.getByRole('combobox', { name: 'Playground' })
+  await picker.selectOption('pit-lane')
+  await expect(canvas).toBeVisible()
+  await selectSprite(514, 309, 'Job summary')
+  await selectSprite(508, 154, 'Wrench')
+  await expect(page.getByRole('button', { name: /Checkout button unresponsive/ })).toBeVisible()
+  await page.reload()
+  await expect(picker).toHaveValue('pit-lane')
+  await picker.selectOption('old-garage')
+  await expect(canvas).toHaveCount(1)
 })
 
 test('the garage opens evidence, completes a broken fixture and exports its report', async ({
