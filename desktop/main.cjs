@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, safeStorage } = require('electron')
+const { app, BrowserWindow, ipcMain, net, protocol, session, safeStorage } = require('electron')
 if (require('electron-squirrel-startup')) return
 const fs = require('node:fs')
 const { spawn } = require('node:child_process')
@@ -9,6 +9,25 @@ const { createInterface } = require('node:readline')
 const { setTimeout: delay } = require('node:timers/promises')
 
 const setup = pathToFileURL(path.join(__dirname, 'setup.html')).href
+const preview = 'pitstop://playground/'
+protocol.registerSchemesAsPrivileged([{scheme:'pitstop', privileges:{standard:true, secure:true, supportFetchAPI:true, corsEnabled:true}}])
+function previewFiles() {
+  const dist = app.isPackaged
+    ? path.join(process.resourcesPath, 'runtime', 'pitstop-runner', '_internal', 'dist')
+    : path.resolve(__dirname, '..', 'dist')
+  protocol.handle('pitstop', async request => {
+    const url = new URL(request.url)
+    if (request.method !== 'GET' || url.hostname !== 'playground') return new Response(null, {status:404})
+    const asset = url.pathname === '/' ? '/index.html' : url.pathname
+    if (!/^\/(?:index\.html|flag\.svg|(?:assets|art|evidence)\/[\w./-]+)$/.test(asset) || asset.split('/').includes('..')) return new Response(null, {status:404})
+    const file = path.join(dist, asset.slice(1))
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return new Response(null, {status:404})
+    const response = await net.fetch(pathToFileURL(file).href)
+    const headers = new Headers(response.headers)
+    headers.set('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'")
+    return new Response(response.body, {headers})
+  })
+}
 let win, child, origin, token, closing = false
 function trusted(event, expected) {
   return win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === expected
@@ -16,6 +35,14 @@ function trusted(event, expected) {
 ipcMain.handle('runner-token', event => {
   if (!origin || !trusted(event, origin + '/local')) throw Error('Unavailable')
   return token
+})
+ipcMain.handle('preview-floor', event => {
+  if (!trusted(event, setup) || child) throw Error('Unavailable')
+  return win.loadURL(preview)
+})
+ipcMain.handle('service-intake', event => {
+  if (event.sender !== win?.webContents || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url.split('#')[0] !== preview) throw Error('Unavailable')
+  return win.loadURL(setup)
 })
 ipcMain.handle('start-local', async (event, raw, ai) => {
   if (!trusted(event, setup) || child) throw Error('Unavailable')
@@ -60,6 +87,7 @@ ipcMain.handle('start-local', async (event, raw, ai) => {
   } catch (e) {worker.stdin.end();throw e}
 })
 app.whenReady().then(async ()=>{
+  previewFiles()
   win = new BrowserWindow({show:!process.argv.includes('--hidden-smoke'),width:1280,height:850,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preload.cjs')}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
@@ -69,7 +97,7 @@ app.whenReady().then(async ()=>{
     if(origin && details.url.startsWith(origin+'/')) headers['Content-Security-Policy'] = ["default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+origin.replace('http:','ws:')+"; object-src 'none'; frame-src 'none'; base-uri 'none'"]
     reply({responseHeaders:headers})
   })
-  await win.loadURL(setup)
+  await win.loadURL(process.argv.includes('--playground') ? preview : setup)
 })
 app.on('window-all-closed',()=>app.quit())
 app.on('before-quit',event=>{
