@@ -1,5 +1,19 @@
 # Windows x64 desktop candidate
 
+## Preview the PixiJS playground in Electron
+
+From the repository root on Windows, install dependencies once and launch the preview:
+
+```powershell
+npm.cmd ci
+npm.cmd ci --prefix desktop
+npm.cmd run desktop:preview
+```
+
+The last command builds the current frontend and opens a desktop window on the paused example job. Use **Playground** to switch between Old Garage and Grand Prix Pit Lane. Select the car or Wrench, or choose **Resume**. The example runs locally without Python, credentials or a target website. For subsequent launches of the same build, use `npm.cmd run preview --prefix desktop`.
+
+## Run an inspection on a local website
+
 Build on Windows with Node 24, Python 3.12 and uv. Run from the repository root:
 
 ```powershell
