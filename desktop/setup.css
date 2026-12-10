@@ -18,6 +18,7 @@ small { display: block; font-size: .83rem; font-weight: 400 }
 .provider input { margin-top: 6px; accent-color: #ffca70 }
 button { background: #ffca70; color: #211a12; border: none; font-weight: 700; cursor: pointer }
 button:hover { background: #ffda98 }
+#preview { margin-top: 12px; background: #303638; color: #fff0da }
 button:disabled { opacity: .65; cursor: progress }
 :focus-visible { outline: 3px solid #8cded4; outline-offset: 3px }
 [role=status]:empty { margin: 0 }

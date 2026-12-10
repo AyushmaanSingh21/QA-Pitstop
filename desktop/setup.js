@@ -1,3 +1,4 @@
+document.querySelector('#preview').addEventListener('click', () => window.pitstopDesktop.preview())
 document.querySelector('form').addEventListener('submit', async event => {
   event.preventDefault()
   const button = document.querySelector('button')

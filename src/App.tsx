@@ -101,6 +101,11 @@ export default function App() {
             </span>
           </button>
           <nav aria-label="Workspace navigation">
+            {location.protocol === 'pitstop:' && (
+              <button onClick={() => (window as Window & { pitstopDesktop?: { intake: () => Promise<void> } }).pitstopDesktop?.intake()}>
+                Service intake
+              </button>
+            )}
             <button className={screen === 'garage' ? 'selected' : ''} onClick={() => nav('garage')}>
               <Warehouse size={16} />
               Garage
