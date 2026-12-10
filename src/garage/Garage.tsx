@@ -62,7 +62,7 @@ export default function Garage({
     <>
     <label className="playground-picker">
       Playground
-      <select value={theme} onChange={(event) => {
+      <select aria-label="Playground" value={theme} onChange={(event) => {
         const next = event.target.value as Playground
         try { localStorage.setItem(preference, next) } catch { /* Session selection still works. */ }
         setStatus('loading')

@@ -38,6 +38,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
   if (!response.ok) throw Error('Unable to load playground map')
   const map: FloorMap = await response.json()
   const urls = [...map.tilesets.map(set => root + set.image), config.car, ...roles.map(id => '/art/' + id + '.png')]
+  Assets.setPreferences({ preferWorkers: false })
   const sheets = await Assets.load<Texture>(urls)
   if (signal.aborted) return
   for (const tex of Object.values(sheets)) tex.source.scaleMode = 'nearest'
