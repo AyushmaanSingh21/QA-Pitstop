@@ -4,5 +4,5 @@ import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwind()],
-  build: { copyPublicDir: false, rollupOptions: { output: { manualChunks: { engine: ['phaser'] } } } },
+  build: { copyPublicDir: false },
 })
