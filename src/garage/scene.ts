@@ -39,7 +39,9 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
   const map: FloorMap = await response.json()
   const urls = [...map.tilesets.map(set => root + set.image), config.car, ...roles.map(id => '/art/' + id + '.png')]
   Assets.setPreferences({ preferWorkers: false })
-  const sheets = await Assets.load<Texture>(urls)
+  const absolute = (path: string) => new URL(path, document.baseURI).href
+  const textures = await Assets.load<Texture>(urls.map(absolute))
+  const sheets = Object.fromEntries(urls.map(path => [path, textures[absolute(path)]]))
   if (signal.aborted) return
   for (const tex of Object.values(sheets)) tex.source.scaleMode = 'nearest'
   const anchors = new Map(map.layers.find(layer => layer.name === 'Anchors')?.objects?.map(o => [o.name, o]))
