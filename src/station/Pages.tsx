@@ -23,6 +23,7 @@ import { Summary } from '../ui/Details'
 import { Dialog } from '../ui/Dialog'
 import { BayPicker, CrewPicker, Diagnostics, ProviderSettings } from './Setup'
 import { duties, localTarget, type Profile, type Project } from './profile'
+import { portrait } from '../ui/art'
 
 export const pages = [
   ['garage', 'Workshop', Warehouse],
@@ -37,6 +38,8 @@ export const pages = [
   ['help', 'Help', LifeBuoy],
 ] as const
 export type Page = (typeof pages)[number][0]
+export const primaryPages: Page[] = ['garage', 'projects', 'history', 'findings', 'plans', 'reports', 'capabilities']
+export const footPages: Page[] = ['crew', 'settings', 'help']
 type Props = {
   page: Page
   profile: Profile
@@ -50,10 +53,20 @@ type Props = {
   setup: () => void
   tour: () => void
 }
-export function Nav({ page, go }: { page: Page; go: (p: Page) => void }) {
+export function Nav({
+  page,
+  go,
+  only = primaryPages,
+  label = 'Workshop navigation',
+}: {
+  page: Page
+  go: (p: Page) => void
+  only?: Page[]
+  label?: string
+}) {
   return (
-    <nav className="station-nav" aria-label="Workshop navigation">
-      {pages.map(([id, label, Icon]) => (
+    <nav className="station-nav" aria-label={label}>
+      {pages.filter(([id]) => only.includes(id)).map(([id, label, Icon]) => (
         <button
           key={id}
           title={label}
@@ -230,7 +243,7 @@ export function StationPages(props: Props) {
           hint="Recruit mechanics for future service tickets. Active assignments keep their original owners."
         />
         <div className="chief-card">
-          <img src="/art/foreman-portrait.png" alt="" />
+          <img src={portrait('foreman')} alt="" />
           <div>
             <h2>{profile.chief}</h2>
             <p>Required · service lead and plan coordination</p>
@@ -254,7 +267,7 @@ export function StationPages(props: Props) {
         <div className="cap-grid">
           {specialists.map((id) => (
             <article className="paper capability" key={id}>
-              <img src={'/art/' + id + '-portrait.png'} alt="" />
+              <img src={portrait(id)} alt="" />
               <small>{crew[id].name}</small>
               <h2>{crew[id].role}</h2>
               <code>{duties[id].tool}</code>
@@ -410,7 +423,7 @@ export function StationPages(props: Props) {
             .filter((c) => current.job.roles.includes(c.owner))
             .map((c) => (
               <div className="record-line" key={c.id}>
-                <img src={'/art/' + c.owner + '-portrait.png'} alt="" />
+                <img src={portrait(c.owner)} alt="" />
                 <div>
                   <strong>{c.title}</strong>
                   <small>

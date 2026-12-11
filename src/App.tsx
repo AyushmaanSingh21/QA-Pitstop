@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, Flag, FlaskConical, Menu, Plus, Timer, Wrench, X } from 'lucide-react'
-import { Nav, pages, StationPages, type Page } from './station/Pages'
+import { footPages, Nav, pages, StationPages, type Page } from './station/Pages'
+import { CrewRoster } from './ui/CrewRoster'
 import { Setup } from './station/Setup'
 import {
   desktop,
@@ -19,6 +20,7 @@ import { JobForm } from './ui/JobForm'
 import { Evidence, Summary, WorkerDetails } from './ui/Details'
 import Garage from './garage/Garage'
 import { Workspace } from './ui/Workspace'
+import { portrait } from './ui/art'
 
 type Screen = Page | 'welcome'
 type Modal =
@@ -134,10 +136,14 @@ export default function App() {
           <Menu size={18} />
         </button>
         <button className="brand" aria-label="PitStop QA home" onClick={() => nav('welcome')}>
-          <Flag /> PITSTOP QA
+          <span className="brand-mark" aria-hidden="true">
+            <Flag size={15} strokeWidth={2.4} />
+          </span>
+          PitStop <span>QA</span>
         </button>
-        <span className="top-location">{profile.name || 'My workshop'}</span>
-        <span className="sample-badge">
+        <span className="version-chip">v0.3 · local</span>
+        <span className="top-spacer" />
+        <span className={'sample-badge' + (empty ? ' live' : '')}>
           <FlaskConical size={13} />
           {empty ? 'Local workspace' : 'Recorded sample'}
         </span>
@@ -166,23 +172,36 @@ export default function App() {
       )}
       <div className="station-body">
         <aside className="station-rail">
-          <Nav page={screen} go={nav} />
-          <div className="rail-chief">
-            <img src="/art/foreman-portrait.png" alt="" />
+          <div className="rail-workspace">
+            <img src={portrait('foreman')} alt="" />
             <div>
-              <b>{profile.chief}</b>
-              <small>Workshop supervisor</small>
+              <b>{profile.name || 'My workshop'}</b>
+              <small>Local workshop · {profile.chief}</small>
             </div>
           </div>
+          <Nav page={screen} go={nav} />
+          <section className="rail-crew" aria-label="Crew on the floor">
+            <header>
+              <span>Crew on the floor</span>
+              <button onClick={() => nav('crew')}>Manage</button>
+            </header>
+            <CrewRoster
+              record={record}
+              view={view}
+              chief={profile.chief}
+              open={(role) => {
+                if (screen !== 'garage') nav('garage')
+                setModal({ type: 'worker', role })
+              }}
+            />
+          </section>
+          <Nav page={screen} go={nav} only={footPages} label="Workshop settings" />
         </aside>
         <main className={'station-page ' + (screen === 'garage' ? 'floor-page' : '')}>
           {empty ? (
             <>
               <div className="ticket-heading">
-                <div>
-                  <small className="technical">WORKSHOP</small>
-                  <h1>Ready for service</h1>
-                </div>
+                <h1>Ready for service</h1>
                 <button className="primary" onClick={() => intake()}>
                   Bring a car
                 </button>
@@ -206,16 +225,32 @@ export default function App() {
           ) : screen === 'garage' ? (
             <>
               <div className="ticket-heading">
-                <div>
-                  <small className="technical">{record.job.id} / SERVICE TICKET</small>
-                  <h1>
-                    Service garage<span>.</span>
-                  </h1>
+                <h1>
+                  Service garage<span>.</span>
+                </h1>
+                <div className="ticket-meta">
+                  <span className="chip technical">{record.job.id}</span>
+                  <span
+                    className={
+                      'status-pill ' +
+                      (view.terminal
+                        ? view.verdict === 'Roadworthy'
+                          ? ''
+                          : view.verdict === 'Needs repair'
+                            ? 'repair'
+                            : 'stopped'
+                        : session.playing || record.live
+                          ? ''
+                          : 'paused')
+                    }
+                  >
+                    {view.terminal ? view.verdict : session.playing || record.live ? 'In service' : 'Paused replay'}
+                  </span>
+                  <button className="secondary" onClick={() => setModal({ type: 'report' })}>
+                    <ClipboardList size={15} />
+                    {new URL(record.job.url).host}
+                  </button>
                 </div>
-                <button className="secondary" onClick={() => setModal({ type: 'report' })}>
-                  <ClipboardList size={15} />
-                  {new URL(record.job.url).host}
-                </button>
               </div>
               {tour >= 0 && (
                 <div className="tour-note" role="status">

@@ -143,9 +143,9 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
       actor.hitArea = new Rectangle(-10, -HEIGHT, 20, HEIGHT + 3)
       // Name tag under the feet, Munder-style: name on top, live status beneath.
       const tag = overlay.addChild(new Container())
-      const name = label(role === 'foreman' ? 'Chief' : crew[role].name, 5.4, paper)
+      const name = label(role === 'foreman' ? 'Chief' : crew[role].name, 6, paper)
       name.anchor.set(0.5, 0)
-      const state = label('idle', 4.4, 0xe8dcc4, 'normal')
+      const state = label('idle', 5, 0xf2b43c, 'normal')
       state.anchor.set(0.5, 0)
       state.y = name.height - 0.6
       const w = Math.max(name.width, 22) + 6
@@ -198,7 +198,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
         const returning = !!completed
         const dx = returning ? -point.dx : point.dx, dy = returning ? -point.dy : point.dy
         const step = reduced() || interrupted ? 0 : Math.floor(t * 6) % 2
-        const onTask = role === 'foreman' ? !!start && !end : working && !completed && fraction === 1
+        const onTask = role === 'foreman' ? !!start && !end : !!assigned && !completed && fraction === 1
         const found = !interrupted && events.some(e => e.type === 'finding.created' && e.check.owner === role && t - e.at < 3)
         if (onTask && role !== 'foreman') anyoneWorking = true
         let frame = FRAME.front, bob = 0
@@ -206,7 +206,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
           if (dx) frame = dx > 0 ? (step ? FRAME.walkRight : FRAME.right) : (step ? FRAME.walkLeft : FRAME.left)
           else { frame = dy > 0 ? FRAME.front : FRAME.back; bob = step ? -0.8 : 0 }
         } else if (found) frame = FRAME.alert
-        else if (onTask) { frame = FRAME.work; bob = step && role !== 'foreman' ? -0.4 : 0 }
+        else if (onTask && working) { frame = FRAME.work; bob = step && role !== 'foreman' ? -0.4 : 0 }
         actor.position.set(point.x, point.y)
         sprite.y = bob
         sprite.texture = strip[frame]

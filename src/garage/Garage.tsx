@@ -69,7 +69,7 @@ export default function Garage({
     return () => controller.abort()
   }, [theme, retry, idle])
   return (
-    <>
+    <div className="stage">
       <label className="playground-picker">
         Playground
         <select
@@ -118,6 +118,6 @@ export default function Garage({
           </button>
         </div>
       )}
-    </>
+    </div>
   )
 }

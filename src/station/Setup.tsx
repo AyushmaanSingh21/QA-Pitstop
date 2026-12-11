@@ -20,6 +20,7 @@ import {
   type Profile,
   type Readiness,
 } from './profile'
+import { portrait } from '../ui/art'
 
 export function ProviderSettings() {
   const [model, setModel] = useState('')
@@ -130,7 +131,7 @@ export function CrewPicker({
       {specialists.map((id) => (
         <label key={id} className={roles.includes(id) ? 'recruited' : ''}>
           <span className={'mechanic-picture ' + id}>
-            <img src={'/art/' + id + '-portrait.png'} alt="" />
+            <img src={portrait(id)} alt="" />
           </span>
           <span>
             <strong>{crew[id].name}</strong>
@@ -323,7 +324,7 @@ export function Setup({ profile: p, update, finish }: Props) {
             {step === 3 && (
               <>
                 <div className="chief-card">
-                  <img src="/art/foreman-portrait.png" alt="Crew Chief" />
+                  <img src={portrait('foreman')} alt="Crew Chief" />
                   <div>
                     <strong>Service lead</strong>
                     <p>Coordinates the approved checks and assembles the report.</p>

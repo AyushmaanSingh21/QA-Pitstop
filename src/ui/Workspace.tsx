@@ -25,6 +25,7 @@ import Garage, { type Selection } from '../garage/Garage'
 import { clock, crew, specialists, type Check } from '../inspection/model'
 import { useSession, type RecordEntry } from '../inspection/store'
 import { workerTask, type View } from './context'
+import { portrait } from './art'
 type Props = {
   r: RecordEntry
   v: View
@@ -295,7 +296,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             <h2>Inspection crew</h2>
           </div>
           <button className="foreman-link" onClick={() => pick('foreman')}>
-            <img src="/art/foreman-portrait.png" alt="" />
+            <img src={portrait('foreman')} alt="" />
             Inspect Crew Chief
             <ChevronRight size={13} />
           </button>
@@ -321,7 +322,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
               onClick={() => pick(role)}
             >
               <span className="portrait">
-                <img src={'/art/' + role + '-portrait.png'} alt="" />
+                <img src={portrait(role)} alt="" />
               </span>
               <div className="crew-copy">
                 <div>
