@@ -61,5 +61,83 @@
     "#7A5943",
     "#427D74",
     "#E9D9AE"
-  ]
+  ],
+  "vehicles": [
+    "old-garage/classic-car-closed",
+    "old-garage/classic-car-bonnet-open",
+    "old-garage/classic-car-door-open",
+    "old-garage/classic-car-wheel",
+    "old-garage/classic-car-headlights",
+    "old-garage/classic-car-shadow"
+  ],
+  "propAnchors": {
+    "mechanic-workstation": "old-garage/mechanic-workstation",
+    "chief-office-desk": "old-garage/chief-office-desk",
+    "tool-cabinet": "old-garage/tool-cabinet",
+    "tire-rack": "old-garage/tire-rack",
+    "hydraulic-lift": "old-garage/hydraulic-lift",
+    "cleaning-station": "old-garage/cleaning-station",
+    "diagnostic-machine": "old-garage/diagnostic-machine",
+    "parts-shelf": "old-garage/parts-shelf",
+    "service-board": "old-garage/service-board",
+    "oil-drum": "old-garage/oil-drum",
+    "cardboard-boxes": "old-garage/cardboard-boxes",
+    "indoor-plant": "old-garage/indoor-plant",
+    "safety-cone": "old-garage/safety-cone",
+    "wall-poster": "old-garage/wall-poster",
+    "floor-stain-decals": "old-garage/floor-stain-decals",
+    "key-rack": "old-garage/key-rack",
+    "pegboard": "old-garage/pegboard",
+    "inspection-lamp": "old-garage/inspection-lamp",
+    "paper-job-slip": "old-garage/paper-job-slip"
+  },
+  "lightingAsset": "old-garage/classic-lighting",
+  "animations": {
+    "idle": [
+      0
+    ],
+    "walkingSouth": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "walkingWest": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "walkingEast": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "walkingNorth": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "working": [
+      17,
+      18,
+      19,
+      20
+    ],
+    "documenting": [
+      21
+    ],
+    "finding": [
+      22
+    ],
+    "completed": [
+      23
+    ],
+    "waiting": [
+      24,
+      25
+    ]
+  }
 }

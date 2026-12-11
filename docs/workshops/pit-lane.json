@@ -61,5 +61,81 @@
     "#323A43",
     "#EBE4CB",
     "#B54238"
-  ]
+  ],
+  "vehicles": [
+    "pit-lane/formula-car",
+    "pit-lane/formula-car-engine-cover-open",
+    "pit-lane/formula-front-wing",
+    "pit-lane/formula-rear-wing",
+    "pit-lane/formula-wheel",
+    "pit-lane/formula-car-shadow",
+    "pit-lane/formula-car-highlight"
+  ],
+  "propAnchors": {
+    "pit-wall-desk": "pit-lane/pit-wall-desk",
+    "telemetry-monitor-spritesheet": "pit-lane/telemetry-monitor-spritesheet",
+    "racing-tool-trolley": "pit-lane/racing-tool-trolley",
+    "tire-stack": "pit-lane/tire-stack",
+    "tire-rack-racing": "pit-lane/tire-rack-racing",
+    "wheel-gun": "pit-lane/wheel-gun",
+    "front-jack": "pit-lane/front-jack",
+    "rear-jack": "pit-lane/rear-jack",
+    "spare-front-wing": "pit-lane/spare-front-wing",
+    "pit-release-light": "pit-lane/pit-release-light",
+    "racing-team-banner": "pit-lane/racing-team-banner",
+    "pit-lane-barrier": "pit-lane/pit-lane-barrier",
+    "trophy-shelf": "pit-lane/trophy-shelf",
+    "rolling-inspection-screen": "pit-lane/rolling-inspection-screen",
+    "telemetry-card": "pit-lane/telemetry-card",
+    "radio-panel": "pit-lane/radio-panel"
+  },
+  "lightingAsset": "pit-lane/grand-prix-lighting",
+  "animations": {
+    "idle": [
+      0
+    ],
+    "walkingSouth": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "walkingWest": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "walkingEast": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "walkingNorth": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "working": [
+      17,
+      18,
+      19,
+      20
+    ],
+    "documenting": [
+      21
+    ],
+    "finding": [
+      22
+    ],
+    "completed": [
+      23
+    ],
+    "waiting": [
+      24,
+      25
+    ]
+  }
 }
