@@ -7,11 +7,11 @@ The [master specification](docs/PitStop-QA-Master-Plan.md) governs current deliv
 | Area | Audit and decision |
 |---|---|
 | Room | `src/garage/scene.ts` already loads PixiJS textures, caches tile layers, depth-sorts furniture and animates selectable actors. `floorMap.ts` routes over the Tiled collision layer. Both shipped maps are 32?18 at 16px. Keep these runnable through production art review. The 960?540 painted room and 32?40 sheets in the old asset guide describe earlier art. |
-| Shell | React owns floor lifecycle, theme preference, crew board and reports. The window still uses the existing layout and modal inspector. The desktop playground preview opens the recorded visit. Production intake pairs a loopback target. A persisted garage-first workspace, sidebar and dock are outstanding. |
+| Shell | Desktop 0.2.3 opens the recorded garage with a collapsible crew sidebar. Selecting a mechanic, finding or report opens a context dock beside the floor. Service intake pairs a loopback target. Saved projects and resuming a live ticket on desktop launch belong to M4. |
 | Events | SQLite, authenticated REST/WebSocket replay and independent verification already exist. Scene activity currently consults first assignment/completion and whether working ever occurred. Add stable check/attempt associations and project latest observations for successive checks before adding work effects. Preserve old ledgers. |
 | Crew | Display Crew Chief while retaining stored ID foreman. Role presets and proposed scopes in the permission plan require actual server-side plan filtering and review. A costume change affects presentation only. |
 | Engine | Preserve declared actions, bounded route discovery, product and typed oracles, issue drift history and portable oracle reproductions. Hosted prioritization is optional. Semantic state discovery, broader planner evaluation and opt-in redacted project context remain open. |
-| Distribution | Existing 0.2.2 installer verification predates the PixiJS checkout. Keep Electron sandbox, token IPC, loopback restriction, request limits and PyInstaller resources. Requalify the new binary before describing it as shipped. |
+| Distribution | The Windows 0.2.3 candidate passed unpacked and fresh-install inspection, export, replay and uninstall checks with the PixiJS garage. Signing and the repaired-build customer journey remain release gates. |
 
 ### Delivery gates
 

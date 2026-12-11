@@ -129,3 +129,19 @@ test('docked crew selection keeps the floor interactive and restores the feed', 
   await expect(page.getByRole('button', { name: /Checkout button unresponsive/ })).toBeVisible()
   await page.getByRole('button', { name: 'Expand crew sidebar' }).click()
 })
+
+test('a failed floor load preserves the ticket and recovers beside its evidence', async ({ page }) => {
+  const map = '**/art/floors/old-garage.tmj'
+  await page.route(map, route => route.fulfill({ status: 503, body: '' }))
+  await page.goto('/')
+  const retry = page.getByRole('button', { name: 'Retry floor' })
+  await expect(retry).toBeVisible()
+  await page.getByRole('button', { name: /Checkout button unresponsive/ }).click()
+  const evidence = page.getByRole('dialog', { name: 'Checkout button unresponsive' })
+  await expect(evidence).toContainText('Reproduction steps')
+  await page.unroute(map)
+  await retry.click()
+  await expect(page.locator('.garage-canvas[aria-busy="false"] canvas')).toBeVisible()
+  await expect(evidence).toBeVisible()
+  await expect(retry).toHaveCount(0)
+})

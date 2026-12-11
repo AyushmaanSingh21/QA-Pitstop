@@ -1,5 +1,13 @@
 # PitStop QA progress
 
+## Desktop garage launch and evidence dock · 11 December 2026
+
+Version 0.2.3 opens directly on the labeled sample garage. The crew sidebar and evidence dock keep the floor interactive while a mechanic or checkout finding is selected. Service intake opens the local runner setup. The [desktop screenshot](docs/verification/light-shell-evidence.png) shows the sample at 1280 × 720. In that window the page measured 773 CSS pixels tall, so reaching the footer requires a short vertical scroll.
+
+The local single-worker Chromium suite passed seven tests in 23.5 seconds, including dock selection with Escape, a 390px reduced-motion viewport, and a failed floor-map request followed by retry with the same evidence still open. An earlier two-worker run timed out on this machine. The release commit passed lint, build, six model tests, six browser tests in 22.3 seconds and 44 Python tests in 77.84 seconds on [GitHub Actions](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48745255230). The seventh browser case was added after that build.
+
+The [Windows candidate workflow](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48745255016) passed both the unpacked app and fresh installer checks. The installed runner inspected the loopback fixture, exported Markdown and a replay suite, independently reconfirmed the seeded 375px overflow on replay, and uninstalled successfully. These results qualify the launch and inspection path. Discovery accuracy and hosted planner performance were not remeasured in this UI increment.
+
 ## Master specification audit and two-bay proof ? 11 December 2026
 
 Validated both proposed production configurations against the workshop schema and cross-checked their artwork references against 131 planned manifest entries. The existing prototype remains the visual baseline until the artist delivers the production batch. A [browser recording](docs/verification/two-bay-demo.webm) shows the same recorded sample ticket and its checkout evidence in both current rooms. It covers the browser demo; live desktop qualification with the new renderer is outstanding.

@@ -47,7 +47,7 @@ uv run python -m pitstop inspect --url http://localhost:5173/ --authorize-origin
 
 ## Run the standalone demo
 
-![PitStop QA garage with the crew inspecting a teal car and two simulated findings](docs/garage-preview.webp)
+![PitStop QA desktop sample with the crew sidebar, Old Garage floor and checkout evidence open](docs/verification/light-shell-evidence.png)
 
 Use Node.js 22.12+ or Node.js 24 and npm.
 
