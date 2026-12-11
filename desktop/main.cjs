@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, net, protocol, session, safeStorage } = require('electron')
+const { app, BrowserWindow, dialog, ipcMain, net, protocol, session, safeStorage } = require('electron')
 if (require('electron-squirrel-startup')) return
 const fs = require('node:fs')
 const { spawn } = require('node:child_process')
@@ -40,22 +40,100 @@ ipcMain.handle('preview-floor', event => {
   if (!trusted(event, setup) || child) throw Error('Unavailable')
   return win.loadURL(preview)
 })
-ipcMain.handle('service-intake', event => {
-  if (event.sender !== win?.webContents || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url.split('#')[0] !== preview) throw Error('Unavailable')
+function fromWorkshop(event) {
+  return event.sender === win?.webContents && event.senderFrame === win.webContents.mainFrame &&
+    event.senderFrame.url.split('#')[0] === preview
+}
+function runtimeDir() {
+  return app.isPackaged ? path.join(process.resourcesPath, 'runtime') : path.join(__dirname, 'runtime')
+}
+let intakeDefaults = null
+let connectedSite = ''
+ipcMain.handle('workshop-home', event => {
+  if (!origin || !trusted(event, origin + '/local')) throw Error('Unavailable')
+  return win.loadURL(preview)
+})
+ipcMain.handle('service-intake', async (event, defaults) => {
+  if (!fromWorkshop(event)) throw Error('Unavailable')
+  if (child && origin) {
+    if (!defaults?.project || defaults.project.url === connectedSite) {
+      intakeDefaults = defaults || null
+      return win.loadURL(origin + '/local')
+    }
+    const response = await fetch(origin+'/api/jobs',{redirect:'error',headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(2000)})
+    if (!response.ok || (await response.json()).some(job => job.status === 'running')) throw Error('Finish or cancel the active local inspection before switching sites.')
+    const worker = child
+    await new Promise(resolve => {worker.once('close',resolve); worker.stdin.end()})
+  }
+  intakeDefaults = defaults || null
   return win.loadURL(setup)
 })
-ipcMain.handle('start-local', async (event, raw, ai) => {
+ipcMain.handle('intake-defaults', event => {
+  if (!trusted(event, setup) && !(origin && trusted(event, origin + '/local'))) throw Error('Unavailable')
+  return intakeDefaults
+})
+ipcMain.handle('workshop-folder', async event => {
+  if (!fromWorkshop(event)) throw Error('Unavailable')
+  const result = await dialog.showOpenDialog(win, {properties:['openDirectory']})
+  return result.filePaths[0] || ''
+})
+ipcMain.handle('workshop-diagnostics', event => {
+  if (!fromWorkshop(event)) throw Error('Unavailable')
+  const runtime = runtimeDir()
+  const exists = fs.existsSync(path.join(runtime,'pitstop-runner','pitstop-runner.exe'))
+  const browsers = path.join(runtime,'browsers')
+  const chromium = fs.existsSync(browsers) && fs.readdirSync(browsers).some(name =>
+    name.startsWith('chromium_headless_shell-') && ['chrome-win','chrome-win64'].some(dir =>
+      fs.existsSync(path.join(browsers,name,dir,'headless_shell.exe'))))
+  return [
+    {name:'Local runner', ok:exists, detail:exists ? 'Bundled executable present' : 'Runner missing. Install the complete Windows candidate.'},
+    {name:'Chromium', ok:chromium, detail:chromium ? 'Bundled headless browser present' : 'Browser missing. Install the complete Windows candidate.'},
+  ]
+})
+function providerConfig(options) {
+  if (!safeStorage.isEncryptionAvailable()) throw Error('Windows credential protection unavailable')
+  const vault = path.join(app.getPath('userData'),'provider-key.bin')
+  let saved = {}
+  const configPath = path.join(app.getPath('userData'),'provider.json')
+  if (fs.existsSync(configPath)) saved = JSON.parse(fs.readFileSync(configPath,'utf8'))
+  const model = (options?.model || saved.model || process.env.PITSTOP_MODEL || '').trim()
+  if (!/^[\w.:-]{1,120}$/.test(model)) throw Error('Enter a valid model ID')
+  const key = options?.key || process.env.OPENAI_API_KEY ||
+    (fs.existsSync(vault) ? safeStorage.decryptString(fs.readFileSync(vault)) : '')
+  if (typeof key !== 'string' || !key.trim() || key.length > 2048) throw Error('Configure an OpenAI API key')
+  const budget = Number(options?.budget ?? saved.budget ?? 512)
+  if (!Number.isInteger(budget) || budget < 64 || budget > 512) throw Error('Choose an output limit between 64 and 512')
+  return {vault,model,key,budget}
+}
+ipcMain.handle('provider-save', (event, options) => {
+  if (!fromWorkshop(event)) throw Error('Unavailable')
+  const {vault, model, key, budget} = providerConfig(options)
+  fs.writeFileSync(vault,safeStorage.encryptString(key))
+  fs.writeFileSync(path.join(app.getPath('userData'),'provider.json'),JSON.stringify({model,budget}))
+})
+ipcMain.handle('provider-test', async (event, options) => {
+  if (!trusted(event, setup) && !fromWorkshop(event)) throw Error('Unavailable')
+  try {
+    const {model,key} = providerConfig(options)
+    const response = await fetch('https://api.openai.com/v1/models/'+encodeURIComponent(model),{
+      headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(8000)})
+    return response.ok ? 'Model access verified.' : 'Model unavailable for this key (HTTP '+response.status+').'
+  } catch {return 'Could not verify the model. Check the key, model ID and connection.'}
+})
+ipcMain.handle('start-local', async (event, raw, ai, options) => {
   if (!trusted(event, setup) || child) throw Error('Unavailable')
   const target = new URL(raw)
   if (target.protocol !== 'http:' || !['localhost','127.0.0.1','[::1]'].includes(target.hostname) || target.username || target.password || target.search || target.hash) throw Error('Invalid target')
   const runtime = app.isPackaged ? path.join(process.resourcesPath,'runtime') : path.join(__dirname,'runtime')
+  connectedSite = target.href
   const environment = {...process.env}
   delete environment.OPENAI_API_KEY
   if (ai === true) {
-    if (!safeStorage.isEncryptionAvailable() || !environment.PITSTOP_MODEL) throw Error('Configure a model and OS credential storage')
-    const vault = path.join(app.getPath('userData'),'provider-key.bin')
-    if(process.env.OPENAI_API_KEY) fs.writeFileSync(vault,safeStorage.encryptString(process.env.OPENAI_API_KEY))
-    environment.OPENAI_API_KEY = safeStorage.decryptString(fs.readFileSync(vault))
+    const {vault,model,key,budget} = providerConfig(options)
+    fs.writeFileSync(vault,safeStorage.encryptString(key))
+    environment.OPENAI_API_KEY = key
+    environment.PITSTOP_MODEL = model
+    environment.PITSTOP_OUTPUT_LIMIT = String(budget)
   }
   token = randomBytes(32).toString('hex')
   const worker = spawn(path.join(runtime,'pitstop-runner','pitstop-runner.exe'),

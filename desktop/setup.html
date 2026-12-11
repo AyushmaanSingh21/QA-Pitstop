@@ -19,7 +19,13 @@
         <input id="target" type="url" required placeholder="http://localhost:5173/" spellcheck="false" aria-describedby="hint">
         <small id="hint">Include the port shown by your development server.</small>
         <label class="provider"><input type="checkbox" id="ai"><span><b>Use hosted Foreman</b><small>Optional. Sends check IDs and control counts to your configured model and saves your configured OpenAI key with Windows encryption.</small></span></label>
-        <button>Connect local runner</button>
+        <fieldset id="provider-settings" hidden><legend>OpenAI configuration</legend>
+          <label>Model ID<input id="model" maxlength="120" placeholder="Use configured model"></label>
+          <label>API key<input id="key" type="password" maxlength="2048" autocomplete="off" placeholder="Use saved or configured key"></label>
+          <label>Output token limit<input id="budget" type="number" min="64" max="512" value="512"></label>
+          <button type="button" id="test-provider">Check model access</button>
+        </fieldset>
+        <button type="submit">Connect local runner</button>
         <p role="status" aria-live="polite"></p>
       </form>
       <button type="button" id="preview">Try the sample playground</button>

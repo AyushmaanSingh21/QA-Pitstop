@@ -27,3 +27,7 @@ button:disabled { opacity: .65; cursor: progress }
   .bay { height: 180px }
   .bay img { height: 75%; width: auto }
 }
+
+#provider-settings,.provider-config{border:1px solid #dedad2;border-radius:6px;padding:12px;margin:12px 0}
+#provider-settings label,#provider-settings input{display:block;width:100%}
+#provider-settings input{padding:7px;margin:4px 0 10px;color:#20272e;background:#fff;border:1px solid #cfc9bc;border-radius:4px}
