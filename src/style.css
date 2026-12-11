@@ -1518,6 +1518,12 @@ dialog::backdrop {
 .details li {
   color: var(--ink-2);
 }
+.details ul:not(.logs) {
+  list-style: disc;
+}
+.details ol {
+  list-style: decimal;
+}
 .details ul:not(.logs),
 .details ol {
   padding-left: 20px;
