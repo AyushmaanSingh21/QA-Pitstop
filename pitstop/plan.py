@@ -81,4 +81,4 @@ def make_plan(suite: Suite) -> list[Check]:
                 f"Follow the declared link “{journey.link}”.",
             )
         )
-    return plan
+    return [check for check in plan if check.owner in suite.mechanics]

@@ -93,6 +93,7 @@ class Suite(Contract):
     name: Label
     url: str = Field(max_length=500)
     goal: Label
+    mechanics: list[Role] = Field(default_factory=lambda: ["wrench", "polish", "scout"], min_length=1, max_length=3)
     action: Interaction | None = None
     journeys: list[Journey] = Field(default_factory=list, max_length=2)
     screenshots: bool = False
@@ -100,6 +101,18 @@ class Suite(Contract):
     product_oracle: ProductOracle | None = None
     oracles: list[OracleSpec] = Field(default_factory=list, max_length=8)
     revision: Label | None = None
+
+    @model_validator(mode="after")
+    def validate_roster(self):
+        if len(set(self.mechanics)) != len(self.mechanics):
+            raise ValueError("Choose each mechanic once")
+        if self.journeys and "scout" not in self.mechanics:
+            raise ValueError("Navigation journeys require Scout")
+        if (self.action or self.oracles or self.product_oracle) and "wrench" not in self.mechanics:
+            raise ValueError("Functional assertions require Wrench")
+        if self.mechanics == ["scout"] and not self.journeys:
+            raise ValueError("Scout needs a declared journey")
+        return self
 
     @field_validator("oracles")
     @classmethod
