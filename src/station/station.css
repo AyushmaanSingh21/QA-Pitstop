@@ -1,0 +1,839 @@
+.station,
+.setup-screen {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f2eb;
+  color: #20272e;
+  overflow: hidden;
+}
+.station-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-top: 3px solid #bd362e;
+  border-bottom: 1px solid #d9d5cc;
+  background: white;
+}
+.station-top .brand {
+  font:
+    18px Silkscreen,
+    monospace;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.brand > svg {
+  color: #b63830;
+}
+.top-location {
+  border-left: 1px solid #dedad2;
+  padding-left: 16px;
+  font-weight: 600;
+}
+.sample-badge,
+.technical,
+.record-line code,
+.ticket-select,
+.capability code {
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+}
+.sample-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fcf0ce;
+  border: 1px solid #d9bb73;
+  border-radius: 4px;
+  padding: 4px 8px;
+  color: #684d13;
+}
+.station-top .primary,
+.station-top .secondary {
+  min-height: 32px;
+  padding: 6px 12px;
+}
+.station-body,
+.setup-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.station-rail {
+  display: flex;
+  flex-direction: column;
+  width: 176px;
+  flex: none;
+  overflow: auto;
+  background: #fffdf8;
+  border-right: 1px solid #dedad2;
+  padding: 16px 9px 8px;
+}
+.station-nav {
+  display: grid;
+  gap: 3px;
+}
+.station-nav button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-weight: 600;
+  min-height: 34px;
+  color: #49535a;
+}
+.station-nav button:hover,
+.record-line:is(button):hover,
+.welcome-choices button:hover {
+  background: #eeeae0;
+}
+.station-nav button[aria-current] {
+  color: #a4312b;
+  background: #f6e4dc;
+  box-shadow: inset 3px 0 #c64036;
+}
+.rail-chief {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 3px 4px;
+}
+.rail-chief img,
+.record-line img {
+  width: 34px;
+  image-rendering: pixelated;
+}
+.rail-chief small,
+.record-line small,
+.bay-options small,
+.mechanics small,
+.diagnostics small,
+.welcome-choices small {
+  display: block;
+  color: #59636b;
+  font-size: 13px;
+}
+main.station-page {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 24px clamp(16px, 2vw, 36px);
+  margin: 0;
+}
+.station-page.floor-page {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ticket-heading,
+.catalog-head,
+.setup-actions,
+.filter-line,
+.chief-card,
+.record-line,
+.ticket-select,
+.tour-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ticket-heading,
+.catalog-head,
+.setup-actions {
+  justify-content: space-between;
+}
+.ticket-heading h1,
+.catalog-head h1,
+.setup-content h1 {
+  font:
+    700 30px/1.12 Barlow,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 4px 0;
+}
+.ticket-heading h1 span {
+  color: #bb342e;
+}
+.technical {
+  color: #6a5750;
+  letter-spacing: 0.08em;
+}
+.catalog-head {
+  margin-bottom: 20px;
+}
+.catalog-head p,
+.record-line p {
+  margin: 3px 0;
+  color: #59636b;
+}
+.paper,
+.chief-card,
+.mechanics label,
+.bay-options button,
+.welcome-choices button {
+  background: #fff;
+  border: 1px solid #dedad2;
+  border-radius: 7px;
+}
+.paper {
+  margin: 12px 0;
+}
+.paper h2,
+.chief-card h2,
+.mechanics strong {
+  font-size: 21px;
+}
+.record-line {
+  padding: 14px 18px;
+  border-bottom: 1px solid #e6e1d8;
+  width: 100%;
+  text-align: left;
+}
+.record-line:last-child {
+  border-bottom: 0;
+}
+.record-line div:first-of-type,
+.record-line span:has(strong) {
+  flex: 1;
+}
+.record-line small {
+  margin-top: 3px;
+}
+.record-line strong {
+  font-size: 16px;
+}
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #d3cec4;
+  border-radius: 5px;
+  padding: 4px 10px;
+  max-width: 410px;
+}
+.searchbar input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 28px;
+  color: inherit;
+}
+.preferences,
+.handbook,
+.service-sheet {
+  padding: 20px;
+  max-width: 950px;
+}
+.service-sheet {
+  border-top: 4px solid #ad3931;
+}
+.preferences > label,
+.setup-content > label {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.preferences input:not([type='checkbox']),
+.setup-content input:not([type='checkbox']),
+.setup-content select,
+.ticket-select select,
+.filter-line select {
+  border: 1px solid #c9c4ba;
+  border-radius: 4px;
+  padding: 8px;
+  background: #fff;
+  color: #20272e;
+  font: inherit;
+}
+.preferences .checkrow {
+  display: flex;
+}
+.preferences h2 {
+  margin: 20px 0 10px;
+}
+.empty-project {
+  padding: 32px;
+  text-align: center;
+}
+.empty-project img {
+  height: 106px;
+  image-rendering: pixelated;
+}
+.ticket-select {
+  margin-bottom: 12px;
+}
+.cap-grid,
+.mechanics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.capability {
+  padding: 18px;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+}
+.capability img {
+  width: 52px;
+  image-rendering: pixelated;
+}
+.capability p {
+  flex: 1;
+}
+.capability p,
+.paper-note p,
+.chief-card p {
+  margin: 0;
+}
+.chief-card {
+  padding: 14px;
+  margin: 12px 0;
+}
+.chief-card img {
+  width: 62px;
+  image-rendering: pixelated;
+  background: #f2e7cb;
+  border-radius: 5px;
+}
+.mechanics label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding: 14px;
+  cursor: pointer;
+}
+.mechanics .mechanic-picture {
+  grid-column: 1/-1;
+  padding: 9px;
+  background: #f4e5dd;
+  border-radius: 4px;
+}
+.mechanic-picture.polish {
+  background: #f7edc9;
+}
+.mechanic-picture.scout {
+  background: #e1eafa;
+}
+.mechanic-picture img {
+  width: 46px;
+  image-rendering: pixelated;
+}
+.mechanics p {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 14px;
+}
+.mechanics input {
+  accent-color: #af3930;
+}
+.mechanics .recruited,
+.bay-options button[aria-pressed='true'] {
+  border-color: #bb4237;
+  box-shadow: 0 0 0 1px #bb4237;
+}
+.handbook p {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.handbook b {
+  padding: 3px 8px;
+  background: #f2e7d2;
+}
+.nav-trigger {
+  display: none;
+}
+.setup-screen .station-top {
+  justify-content: space-between;
+}
+.setup-layout {
+  overflow: auto;
+}
+.setup-side {
+  width: clamp(250px, 33%, 480px);
+  flex: none;
+  background: #e7e2d7;
+  display: flex;
+  flex-direction: column;
+}
+.setup-scene {
+  position: relative;
+  flex: 1;
+  min-height: 155px;
+  background: center/cover url('/art/garage.png');
+  border-bottom: 4px solid #a14334;
+}
+.setup-scene img {
+  position: absolute;
+  height: 38%;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -30%);
+  image-rendering: pixelated;
+}
+.setup-scene span {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  color: white;
+  background: #2b2825;
+  padding: 5px 10px;
+  font:
+    13px Silkscreen,
+    monospace;
+}
+.setup-side ol {
+  list-style: none;
+  padding: 14px 6%;
+  margin: 0;
+}
+.setup-side li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  color: #65615b;
+}
+.setup-side li span {
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+  width: 20px;
+}
+.setup-side .current {
+  background: white;
+  border-radius: 4px;
+  color: #9e3029;
+  font-weight: 700;
+}
+main.setup-main {
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: clamp(18px, 4vw, 60px);
+  display: flex;
+}
+.setup-content {
+  width: min(740px, 100%);
+  margin: auto;
+}
+.setup-content h1 {
+  font-size: clamp(30px, 3vw, 46px);
+  margin: 10px 0 12px;
+}
+.setup-content > p {
+  color: #565e62;
+  line-height: 1.5;
+}
+.welcome-choices,
+.bay-options {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.welcome-choices button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding: 18px;
+}
+.welcome-choices button > svg:first-child {
+  color: #a5362f;
+}
+.welcome-choices button > svg:last-child {
+  margin-left: auto;
+}
+.welcome-choices strong {
+  font-size: 20px;
+}
+.bay-options {
+  grid-template-columns: 1fr 1fr;
+}
+.bay-options button {
+  text-align: left;
+  padding: 0 0 14px;
+  overflow: hidden;
+}
+.bay-options img {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.bay-options b,
+.bay-options small {
+  margin: 9px 12px 0;
+}
+.bay-options b {
+  display: flex;
+  justify-content: space-between;
+}
+.setup-actions {
+  border-top: 1px solid #dedad2;
+  margin-top: 28px;
+  padding-top: 16px;
+}
+.paper-note {
+  border-left: 3px solid #d7a13a;
+  background: #faf1da;
+  padding: 12px;
+}
+.diagnostics {
+  margin: 14px 0;
+  background: #fff;
+  border: 1px solid #dedad2;
+  border-radius: 6px;
+}
+.diagnostics > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #eeeae1;
+}
+.positive {
+  color: #297a58;
+}
+.tour-note {
+  padding: 8px;
+  background: #ffefc8;
+  border: 1px solid #dcc390;
+}
+.tour-note span {
+  flex: 1;
+}
+@media (min-width: 1000px) {
+  .floor-page .workshop-shell {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .floor-page .workspace-grid {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) var(--dock-width, 300px);
+  }
+  .floor-page .crew-section {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 4px 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .floor-page .crew-section .section-title {
+    margin: 0;
+    gap: 0;
+  }
+  .floor-page .section-title > div {
+    display: none;
+  }
+  .floor-page .foreman-link {
+    border: 0;
+    white-space: nowrap;
+  }
+  .floor-page .crew-toggle {
+    margin: 0;
+  }
+  .floor-page .crew-toggle span {
+    display: none;
+  }
+  .floor-page .roster {
+    display: flex;
+    flex: 1;
+  }
+  .floor-page .crew-card {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 5px;
+  }
+  .floor-page .crew-card p {
+    display: none;
+  }
+  .floor-page .crew-role {
+    font-size: 10px;
+  }
+  .floor-page .garage-panel:not(.expanded) {
+    min-width: 0;
+    min-height: 0;
+    background: #292b29;
+  }
+  .floor-page .bay-head,
+  .floor-page .transport {
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .floor-page .garage-panel:not(.expanded) .garage-canvas {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    background: #282b29;
+    display: grid;
+    place-items: center;
+  }
+  .floor-page .garage-panel:not(.expanded) .garage-canvas {
+    container-type: size;
+  }
+  .floor-page .garage-panel:not(.expanded) .garage-canvas canvas {
+    width: min(100cqw, 177.777cqh);
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+  .floor-page .inspector {
+    min-height: 0;
+    overflow: auto;
+  }
+  .floor-page .workshop-shell .workspace-foot {
+    margin: 0;
+    padding: 1px 4px;
+  }
+}
+@media (max-width: 999px) {
+  .station-rail {
+    width: 48px;
+    padding: 8px 3px;
+  }
+  .station-nav button {
+    justify-content: center;
+  }
+  .station-nav span,
+  .rail-chief div {
+    display: none;
+  }
+  .station-nav button {
+    padding: 8px;
+  }
+  .station-rail .rail-chief img {
+    width: 29px;
+  }
+  .station-page.floor-page {
+    display: block;
+  }
+  .floor-page .ticket-heading {
+    margin-bottom: 10px;
+  }
+  .station-top {
+    gap: 8px;
+  }
+  .cap-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 660px) {
+  .station-top {
+    padding: 4px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+  .station-top .brand {
+    font-size: 14px;
+  }
+  .station-top .brand svg {
+    width: 16px;
+  }
+  .top-location {
+    display: none;
+  }
+  .nav-trigger {
+    display: flex;
+  }
+  .station-top .primary,
+  .station-top .secondary {
+    font-size: 12px;
+  }
+  .station-rail {
+    display: none;
+  }
+  .rail-open .station-rail {
+    display: flex;
+    position: absolute;
+    inset: 50px auto 0 0;
+    z-index: 11;
+    width: 175px;
+    box-shadow: 5px 0 16px #20272e30;
+  }
+  .rail-open .station-nav span {
+    display: inline;
+  }
+  .rail-open .station-nav button {
+    justify-content: flex-start;
+  }
+  .sample-badge {
+    font-size: 9px;
+  }
+  .station-page {
+    padding: 12px !important;
+  }
+  .ticket-heading {
+    flex-wrap: wrap;
+  }
+  .setup-side {
+    display: none;
+  }
+  .setup-main {
+    padding: 18px !important;
+  }
+  .bay-options,
+  .cap-grid {
+    grid-template-columns: 1fr;
+  }
+  .mechanics {
+    grid-template-columns: 1fr;
+  }
+  .mechanics label {
+    grid-template-columns: 52px 1fr auto;
+  }
+  .mechanics .mechanic-picture {
+    grid-column: auto;
+    padding: 2px;
+  }
+  .mechanics p {
+    grid-column: 2/-1;
+  }
+  .catalog-head,
+  .record-line,
+  .filter-line {
+    flex-wrap: wrap;
+  }
+  .setup-content {
+    margin: auto 0;
+  }
+  .setup-actions {
+    position: sticky;
+    bottom: 0;
+    background: #f5f2eb;
+    padding-bottom: 6px;
+  }
+}
+
+.dock-divider,
+.feed-toggle {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .floor-page .workspace-grid {
+    position: relative;
+  }
+  .floor-page .dock-divider {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: var(--dock-width);
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .floor-page .dock-divider:hover,
+  .floor-page .dock-divider:focus-visible {
+    background: #cfa99c;
+  }
+  .floor-page .feed-toggle {
+    display: block;
+    margin-left: auto;
+    color: #5d6468;
+    font-size: 12px;
+  }
+  .floor-page .bay-head .workbench-switch {
+    margin-left: 4px;
+  }
+  .floor-page .feed-closed .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .floor-page .feed-closed .inspector,
+  .floor-page .feed-closed .dock-divider {
+    display: none;
+  }
+}
+.local-station .top-inner {
+  max-width: none;
+}
+.local-station .page-title {
+  margin: 0;
+  padding: 8px 0;
+}
+.local-station .job-form {
+  max-width: 920px;
+}
+.local-station .station-nav button {
+  text-align: left;
+}
+@media (max-width: 999px) {
+  .local-station .station-rail {
+    width: 100px;
+    display: flex;
+  }
+  .local-station .station-nav button {
+    font-size: 13px;
+  }
+}
+
+.station[data-tour='0'] .foreman-link,
+.station[data-tour='1'] .ticket-heading button,
+.station[data-tour='2'] .crew-card.wrench,
+.station[data-tour='3'] .feed-panel,
+.station[data-tour='4'] .station-nav button[title='Reports'] {
+  outline: 3px solid #b87d12;
+  outline-offset: -3px;
+}
+.empty-bay {
+  max-width: 1100px;
+  min-height: 0;
+  overflow: auto;
+}
+.empty-bay .garage-canvas {
+  max-width: 950px;
+}
+.simple-detail .technical {
+  display: none;
+}
+
+.provider-config {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid #dedad2;
+  border-radius: 6px;
+  background: #fff;
+}
+.provider-config summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.provider-config label {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+.provider-config input {
+  background: #fff;
+  color: #20272e;
+  border: 1px solid #c9c4ba;
+  padding: 7px;
+  border-radius: 4px;
+}

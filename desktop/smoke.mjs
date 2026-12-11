@@ -25,6 +25,9 @@ try {
   application = await electron.launch({executablePath:executablePath || path.resolve('desktop/node_modules/electron/dist/electron.exe'),
     args:[...args,'--hidden-smoke','--user-data-dir='+profile]})
   const page = await application.firstWindow()
+  await page.getByRole('button',{name:/Try sample/}).click()
+  for(let step=1;step<=4;step++) await page.getByRole('button',{name:'Continue',exact:true}).click()
+  await page.getByRole('button',{name:'Open workshop'}).click()
   await page.locator('.garage-canvas[aria-busy="false"] canvas').waitFor()
   await page.getByRole('button', {name:'Service intake'}).click()
   await page.locator('input[type=url]').fill('http://127.0.0.1:'+fixture.address().port+'/')

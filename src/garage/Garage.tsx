@@ -77,6 +77,7 @@ export default function Garage({
           value={theme}
           onChange={(event) => {
             const next = event.target.value as Playground
+            if (next === theme) return
             try {
               localStorage.setItem(preference, next)
             } catch {

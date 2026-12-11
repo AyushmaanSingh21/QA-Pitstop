@@ -168,6 +168,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
     draw()
     app.ticker.maxFPS = reduced() ? 8 : 24
     app.ticker.add(draw)
+    app.render()
     host.appendChild(app.canvas)
     app.start()
   } catch (error) {

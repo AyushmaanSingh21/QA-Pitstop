@@ -1,59 +1,75 @@
 import { useEffect, useState } from 'react'
+import { ClipboardList, Flag, FlaskConical, Menu, Plus, Timer, Wrench, X } from 'lucide-react'
+import { Nav, pages, StationPages, type Page } from './station/Pages'
+import { Setup } from './station/Setup'
 import {
-  Archive,
-  ChevronRight,
-  ClipboardList,
-  FlaskConical,
-  Flag,
-  History,
-  LayoutDashboard,
-  Link2,
-  Plus,
-  Timer,
-  Warehouse,
-  Wrench,
-} from 'lucide-react'
+  desktop,
+  readProfile,
+  writeProfile,
+  theme,
+  type Profile,
+  type Project,
+} from './station/profile'
+import type { Job } from './inspection/model'
 import { crew, type Check, type Role } from './inspection/model'
 import { current, useSession } from './inspection/store'
 import { inspect } from './ui/context'
 import { Dialog } from './ui/Dialog'
 import { JobForm } from './ui/JobForm'
 import { Evidence, Summary, WorkerDetails } from './ui/Details'
+import Garage from './garage/Garage'
 import { Workspace } from './ui/Workspace'
 
-type Screen = 'garage' | 'history' | 'welcome'
+type Screen = Page | 'welcome'
 type Modal =
-  | { type: 'new' | 'rerun' | 'report' | 'cancel' }
+  | { type: 'new' | 'rerun' | 'report' | 'cancel' | 'connect' }
   | { type: 'worker'; role: Role }
   | { type: 'finding'; check: Check }
   | null
 function screenFromHash(): Screen {
-  return location.hash === '#history'
-    ? 'history'
-    : location.hash === '#welcome'
-      ? 'welcome'
-      : 'garage'
+  const hash = location.hash.slice(1)
+  if (hash === 'welcome' || (desktop && !readProfile().onboarded)) return 'welcome'
+  return pages.find(([id]) => id === hash)?.[0] ?? 'garage'
 }
-function Flagmark() {
-  return (
-    <span className="flagmark" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <i />
-      <i />
-      <i />
-    </span>
-  )
-}
-
 export default function App() {
   const session = useSession()
   const record = current(session)
   const view = inspect(record)
   const [screen, setScreen] = useState<Screen>(screenFromHash)
   const [modal, setModal] = useState<Modal>(null)
+  const [profile, setProfile] = useState(readProfile)
+  const [rail, setRail] = useState(false)
+  const [tour, setTour] = useState(-1)
+  const [intakeError, setIntakeError] = useState('')
+  const [draft, setDraft] = useState<Job>()
+  const empty = profile.intent === 'project' && screen === 'garage'
+  function update(change: Partial<Profile>) {
+    const next = { ...readProfile(), ...change }
+    localStorage.setItem('pitstop.low-resource', String(next.quiet))
+    writeProfile(next)
+    setProfile(next)
+  }
+  function intake(project?: Project) {
+    const latest = readProfile()
+    if (desktop)
+      void desktop
+        .intake({
+          project: project ?? latest.projects.find((p) => p.id === latest.selected),
+          roles: latest.roles,
+          theme: theme(),
+          quiet: latest.quiet,
+          chief: latest.chief,
+          detail: latest.detail,
+        })
+        .catch(() =>
+          setIntakeError(
+            'Could not switch sites. Finish or cancel the active local ticket, then retry.',
+          ),
+        )
+    else setModal({ type: 'connect' })
+  }
   function nav(to: Screen) {
+    setRail(false)
     location.hash = to
     setScreen(to)
     setModal(null)
@@ -61,7 +77,6 @@ export default function App() {
   useEffect(() => {
     const handler = () => {
       setScreen(screenFromHash())
-      setModal(null)
     }
     window.addEventListener('hashchange', handler)
     return () => window.removeEventListener('hashchange', handler)
@@ -90,173 +105,204 @@ export default function App() {
               : view.terminal
                 ? 'Service report'
                 : 'Job summary'
+  if (screen === 'welcome')
+    return (
+      <Setup
+        profile={profile}
+        update={update}
+        finish={() => {
+          update({ onboarded: true, step: 0 })
+          nav(profile.intent === 'project' ? 'projects' : 'garage')
+        }}
+      />
+    )
   return (
-    <>
-      <header className="topbar">
-        <div className="top-inner">
-          <button className="brand" aria-label="PitStop QA home" onClick={() => nav('welcome')}>
-            <Flagmark />
-            <span>
-              PITSTOP<span className="accent"> QA</span>
-            </span>
-          </button>
-          <nav aria-label="Workspace navigation">
-            {location.protocol === 'pitstop:' && (
-              <button onClick={() => (window as Window & { pitstopDesktop?: { intake: () => Promise<void> } }).pitstopDesktop?.intake()}>
-                Service intake
-              </button>
-            )}
-            <button className={screen === 'garage' ? 'selected' : ''} onClick={() => nav('garage')}>
-              <Warehouse size={16} />
-              Garage
-            </button>
-            <button
-              className={screen === 'history' ? 'selected' : ''}
-              onClick={() => nav('history')}
-            >
-              <History size={16} />
-              Job history
-            </button>
-          </nav>
-          <button className="primary new-job" onClick={() => setModal({ type: 'new' })}>
-            <Plus size={16} />
-            New service
-          </button>
-        </div>
+    <div
+      data-tour={screen === 'garage' ? tour : -1}
+      className={
+        'station ' +
+        (rail ? 'rail-open ' : '') +
+        (profile.detail === 'simple' ? 'simple-detail' : '')
+      }
+    >
+      <header className="station-top">
+        <button
+          className="icon-btn nav-trigger"
+          aria-label="Toggle navigation"
+          onClick={() => setRail(!rail)}
+        >
+          <Menu size={18} />
+        </button>
+        <button className="brand" aria-label="PitStop QA home" onClick={() => nav('welcome')}>
+          <Flag /> PITSTOP QA
+        </button>
+        <span className="top-location">{profile.name || 'My workshop'}</span>
+        <span className="sample-badge">
+          <FlaskConical size={13} />
+          {empty ? 'Local workspace' : 'Recorded sample'}
+        </span>
+        <button className="secondary local-intake" onClick={() => intake()}>
+          Service intake
+        </button>
+        <button
+          className="primary"
+          onClick={() => {
+            if (empty) {
+              intake()
+              return
+            }
+            setDraft(undefined)
+            setModal({ type: 'new' })
+          }}
+        >
+          <Plus size={15} />
+          New service
+        </button>
       </header>
-      <main>
-        {screen === 'garage' && (
-          <>
-            <div className="page-title">
-              <div>
-                <div className="eyebrow">
-                  <span className="stripes" /> SERVICE STATION
-                </div>
-                <h1>
-                  Service garage<span className="title-dot">.</span>
-                </h1>
-                <div className="job-meta">
-                  <button onClick={() => setModal({ type: 'report' })}>
-                    <ClipboardList size={14} />
-                    {record.job.id}
-                  </button>
-                  <i />
-                  <span>
-                    <Link2 size={14} />
-                    {new URL(record.job.url).host}
-                  </span>
-                </div>
-              </div>
-              <div className="session-state">
-                <span className="demo-tag">
-                  <FlaskConical size={13} />
-                  Demo mode
-                </span>
-                <span className="state-tag">
-                  <span className={'dot ' + (record.cancelled ? 'red' : 'green')} />
-                  {view.status}
-                </span>
-              </div>
+      {intakeError && (
+        <div role="alert" className="notice">
+          {intakeError} <button onClick={() => setIntakeError('')}>Dismiss</button>
+        </div>
+      )}
+      <div className="station-body">
+        <aside className="station-rail">
+          <Nav page={screen} go={nav} />
+          <div className="rail-chief">
+            <img src="/art/foreman-portrait.png" alt="" />
+            <div>
+              <b>{profile.chief}</b>
+              <small>Workshop supervisor</small>
             </div>
-            <Workspace
-              r={record}
-              v={view}
-              pick={(actor) =>
-                setModal(actor === 'car' ? { type: 'report' } : { type: 'worker', role: actor })
-              }
-              finding={(check) => setModal({ type: 'finding', check })}
-              report={() => setModal({ type: 'report' })}
-              rerun={() => setModal({ type: 'rerun' })}
-              cancel={() => setModal({ type: 'cancel' })}
-            />
-          </>
-        )}
-        {screen === 'history' && (
-          <>
-            <div className="page-title">
-              <div>
-                <div className="eyebrow">
-                  <Archive size={15} />
-                  SERVICE RECORDS
-                </div>
-                <h1>
-                  Job history<span className="title-dot">.</span>
-                </h1>
-                <p>Service jobs saved on this device.</p>
-              </div>
-            </div>
-            <section className="panel history">
-              <header className="panel-head">
+          </div>
+        </aside>
+        <main className={'station-page ' + (screen === 'garage' ? 'floor-page' : '')}>
+          {empty ? (
+            <>
+              <div className="ticket-heading">
                 <div>
-                  <ClipboardList size={17} />
-                  <h2>Service jobs</h2>
+                  <small className="technical">WORKSHOP</small>
+                  <h1>Ready for service</h1>
                 </div>
-                <span className="counter">{session.records.length}</span>
-              </header>
-              {session.records.map((r) => (
-                <button
-                  key={r.job.id}
-                  className="history-row"
-                  onClick={() => {
-                    session.select(r.job.id)
-                    nav('garage')
-                  }}
-                >
-                  <span className="mono">{r.job.id}</span>
-                  <div>
-                    <strong>{r.job.name}</strong>
-                    <small>
-                      {new URL(r.job.url).host} · {new Date(r.job.created).toLocaleDateString()}
-                    </small>
-                  </div>
-                  <span>{inspect(r).status}</span>
-                  <ChevronRight size={16} />
-                </button>
-              ))}
-            </section>
-          </>
-        )}
-        {screen === 'welcome' && (
-          <section className="welcome">
-            <div className="welcome-copy">
-              <div className="eyebrow">
-                <Flag size={16} />
-                PITSTOP QA
-              </div>
-              <h1>
-                Give your website a pit stop before you ship<span className="title-dot">.</span>
-              </h1>
-              <p>
-                Watch Wrench, Polish and Scout inspect a sample storefront, then follow each finding
-                back to its evidence.
-              </p>
-              <div className="action-row">
-                <button className="primary" onClick={() => nav('garage')}>
-                  <LayoutDashboard size={16} />
-                  Enter garage
-                </button>
-                <button className="secondary" onClick={() => setModal({ type: 'new' })}>
-                  <Plus size={16} />
-                  New service
+                <button className="primary" onClick={() => intake()}>
+                  Bring a car
                 </button>
               </div>
-            </div>
-            <div
-              className="welcome-art"
-              role="img"
-              aria-label="Teal rally car parked inside the pixel-art garage"
-            >
-              <img src="/art/car.png" alt="" />
-            </div>
-          </section>
-        )}
-      </main>
+              <section className="panel empty-bay">
+                <Garage idle onSelect={() => nav('crew')} />
+              </section>
+              <div className="paper record-line">
+                <div>
+                  <strong>No active service ticket</strong>
+                  <small>Select a project to prepare a real inspection.</small>
+                </div>
+                <button className="secondary" onClick={() => nav('projects')}>
+                  Projects
+                </button>
+                <button className="secondary" onClick={() => update({ intent: 'sample' })}>
+                  Explore recorded sample
+                </button>
+              </div>
+            </>
+          ) : screen === 'garage' ? (
+            <>
+              <div className="ticket-heading">
+                <div>
+                  <small className="technical">{record.job.id} / SERVICE TICKET</small>
+                  <h1>
+                    Service garage<span>.</span>
+                  </h1>
+                </div>
+                <button className="secondary" onClick={() => setModal({ type: 'report' })}>
+                  <ClipboardList size={15} />
+                  {new URL(record.job.url).host}
+                </button>
+              </div>
+              {tour >= 0 && (
+                <div className="tour-note" role="status">
+                  <b>Workshop tour {tour + 1}/5</b>
+                  <span>
+                    {
+                      [
+                        'Select Crew Chief to see assignments.',
+                        'Select the car to inspect this service ticket.',
+                        'Select a mechanic to review its recorded activity.',
+                        'Open a finding for its expected result and evidence.',
+                        'Open Reports to review the verdict and start a corrected retest.',
+                      ][tour]
+                    }
+                  </span>
+                  <button onClick={() => setTour(tour < 4 ? tour + 1 : -1)}>
+                    {tour < 4 ? 'Next' : 'Finish'}
+                  </button>
+                  <button aria-label="Skip tour" onClick={() => setTour(-1)}>
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+              <Workspace
+                r={record}
+                v={view}
+                pick={(actor) =>
+                  setModal(actor === 'car' ? { type: 'report' } : { type: 'worker', role: actor })
+                }
+                finding={(check) => setModal({ type: 'finding', check })}
+                report={() => setModal({ type: 'report' })}
+                rerun={() => setModal({ type: 'rerun' })}
+                cancel={() => setModal({ type: 'cancel' })}
+              />
+            </>
+          ) : (
+            <StationPages
+              key={screen}
+              page={screen}
+              profile={profile}
+              update={update}
+              records={session.records}
+              record={record}
+              intake={intake}
+              open={(r) => {
+                update({ intent: 'sample' })
+                session.select(r.job.id)
+                nav('garage')
+              }}
+              finding={(check) => setModal({ type: 'finding', check })}
+              draft={(job) => {
+                setDraft(job)
+                setModal({ type: 'new' })
+              }}
+              setup={() => {
+                update({ step: 0 })
+                nav('welcome')
+              }}
+              tour={() => {
+                update({ intent: 'sample' })
+                setTour(0)
+                nav('garage')
+              }}
+            />
+          )}
+        </main>
+      </div>
       {modal && (
-        <Dialog docked={modal.type === 'worker' || modal.type === 'finding' || modal.type === 'report'} title={title} close={() => setModal(null)}>
+        <Dialog
+          docked={modal.type === 'worker' || modal.type === 'finding' || modal.type === 'report'}
+          title={modal.type === 'connect' ? 'Connect a local site' : title}
+          close={() => setModal(null)}
+        >
+          {modal.type === 'connect' && (
+            <div className="details">
+              <p>
+                Open PitStop QA on Windows and choose Service intake to pair a local website. The
+                standalone browser playground runs recorded samples.
+              </p>
+            </div>
+          )}
           {(modal.type === 'new' || modal.type === 'rerun') && (
             <JobForm
-              initial={modal.type === 'rerun' ? record.job : undefined}
+              initial={modal.type === 'rerun' ? record.job : draft}
+              defaults={profile.roles}
               submit={(draft) => {
+                update({ intent: 'sample' })
                 session.start(draft)
                 nav('garage')
               }}
@@ -300,6 +346,6 @@ export default function App() {
           )}
         </Dialog>
       )}
-    </>
+    </div>
   )
 }

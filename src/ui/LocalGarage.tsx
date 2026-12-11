@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Download, History, Play, Warehouse } from 'lucide-react'
-import { crew, type Check, type Role } from '../inspection/model'
+import { desktop, selectTheme } from '../station/profile'
+import { LocalFindings } from '../station/LocalFindings'
+import { CrewPicker } from '../station/Setup'
+import { crew, specialists, type Specialist, type Check, type Role } from '../inspection/model'
 import {
   coverageLines,
   exportReport,
@@ -17,6 +20,8 @@ import { Workspace } from './Workspace'
 import { Evidence, WorkerDetails } from './Details'
 import { Dialog } from './Dialog'
 import { inspect } from './context'
+
+const windowDesktopDefaults = () => desktop?.defaults()
 
 type Detail = Role | 'report' | 'cancel' | Check | null
 function message(e: unknown) {
@@ -36,6 +41,13 @@ export default function LocalGarage() {
   const [addAction, setAddAction] = useState(false)
   const [addJourney, setAddJourney] = useState(false)
   const [addOracle, setAddOracle] = useState(false)
+  const [roles, setRoles] = useState<Specialist[]>(specialists)
+  const [service, setService] = useState<'custom' | 'quick' | 'full' | 'retest'>('custom')
+  const [connection, setConnection] = useState('')
+  const [register, setRegister] = useState<'intake' | 'runs' | 'findings' | 'plans' | 'reports'>(
+    'intake',
+  )
+  const [filter, setFilter] = useState('')
   const [form, setForm] = useState(true)
   const [rerunSuite, setRerunSuite] = useState<Suite>()
   const template = rerunSuite ?? config?.suite
@@ -46,14 +58,38 @@ export default function LocalGarage() {
   )
   const history = useCallback(async () => setRows(await client.json<Row[]>('jobs')), [client])
   useEffect(() => {
-    const desktop = (window as Window & {pitstopDesktop?: {token:()=>Promise<string>}}).pitstopDesktop
+    const desktop = (window as Window & { pitstopDesktop?: { token: () => Promise<string> } })
+      .pitstopDesktop
     if (!desktop) return
     let active = true
-    void desktop.token().then(async secret => {
-      const settings = await localClient(secret).json<Config>('config')
-      if (active) {setToken(secret); setConfig(settings)}
-    }).catch(() => {if(active)setError('Desktop pairing failed. Reopen the garage or enter a runner token.')})
-    return () => { active = false }
+    void desktop
+      .token()
+      .then(async (secret) => {
+        const settings = await localClient(secret).json<Config>('config')
+        const defaults = await windowDesktopDefaults()
+        if (active) {
+          if (defaults) {
+            selectTheme(defaults.theme)
+            localStorage.setItem('pitstop.low-resource', String(defaults.quiet))
+            if (defaults.project && defaults.project.url === settings.suite.url) {
+              settings.suite = {
+                ...settings.suite,
+                name: defaults.project.name,
+                goal: defaults.project.goal,
+              }
+            }
+          }
+          setRoles(defaults?.roles ?? settings.suite.mechanics ?? specialists)
+          setToken(secret)
+          setConfig(settings)
+        }
+      })
+      .catch(() => {
+        if (active) setError('Desktop pairing failed. Reopen the garage or enter a runner token.')
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   async function pair(event: FormEvent<HTMLFormElement>) {
@@ -79,6 +115,7 @@ export default function LocalGarage() {
     let lastSeq = 0
     function reconnect() {
       if (!disposed) {
+        setConnection('Reconnecting after event ' + lastSeq)
         window.clearTimeout(retry)
         retry = window.setTimeout(connect, 500)
       }
@@ -88,6 +125,7 @@ export default function LocalGarage() {
       try {
         const snapshot = await client.json<JobSnapshot>('jobs/' + active)
         if (disposed) return
+        setConnection('')
         lastSeq = snapshot.seq
         setSnap(snapshot)
         setError('')
@@ -148,10 +186,10 @@ export default function LocalGarage() {
     return () => window.clearInterval(timer)
   }, [snap])
 
-  function open(id: string) {
+  function open(id: string, selected: Detail = null) {
     setActive(id)
     setForm(false)
-    setDetail(null)
+    setDetail(selected)
     setError('')
   }
   async function start(event: FormEvent<HTMLFormElement>) {
@@ -160,24 +198,55 @@ export default function LocalGarage() {
     const data = new FormData(event.currentTarget)
     const suite: Suite = {
       ...template,
+      mechanics: roles,
       url: String(data.get('url')),
       name: String(data.get('name')),
       goal: String(data.get('goal')),
       screenshots: data.has('screenshots'),
-      action: data.has('buttonName')
-        ? { button: String(data.get('buttonName')), heading: String(data.get('actionHeading')) }
-        : template.action,
+      action: !roles.includes('wrench')
+        ? null
+        : data.has('buttonName')
+          ? { button: String(data.get('buttonName')), heading: String(data.get('actionHeading')) }
+          : template.action,
       replay_state: data.has('buttonName')
-        ? (data.has('stateless') ? 'stateless_fixture' : 'unknown')
+        ? data.has('stateless')
+          ? 'stateless_fixture'
+          : 'unknown'
         : template.replay_state,
-      journeys: data.has('journeyLink') ? [...template.journeys, {
-        persona: String(data.get('journeyPersona')), link: String(data.get('journeyLink')),
-        path: String(data.get('journeyPath')), heading: String(data.get('journeyHeading')),
-      }] : template.journeys,
-      product_oracle: data.has('requirement') ? {
-        version:1, requirement:String(data.get('requirement')), unit_price:String(data.get('unit_price')),
-        quantity:String(data.get('quantity')), subtotal:String(data.get('subtotal')),
-      } : null,
+      oracles: roles.includes('wrench') ? template.oracles : [],
+      journeys: !roles.includes('scout')
+        ? []
+        : data.has('journeyLink')
+          ? [
+              ...template.journeys,
+              {
+                persona: String(data.get('journeyPersona')),
+                link: String(data.get('journeyLink')),
+                path: String(data.get('journeyPath')),
+                heading: String(data.get('journeyHeading')),
+              },
+            ]
+          : template.journeys,
+      product_oracle: data.has('requirement')
+        ? {
+            version: 1,
+            requirement: String(data.get('requirement')),
+            unit_price: String(data.get('unit_price')),
+            quantity: String(data.get('quantity')),
+            subtotal: String(data.get('subtotal')),
+          }
+        : null,
+    }
+    if (service === 'quick') {
+      suite.action = null
+      suite.oracles = []
+      suite.journeys = []
+      suite.product_oracle = null
+      suite.replay_state = 'unknown'
+    }
+    if (!roles.length || (roles.length === 1 && roles[0] === 'scout' && !suite.journeys.length)) {
+      setError('Choose a mechanic with a runnable check. Scout requires a declared journey.')
+      return
     }
     setBusy(true)
     try {
@@ -205,7 +274,7 @@ export default function LocalGarage() {
       : undefined
   const view = record ? inspect(record) : undefined
   return (
-    <>
+    <div className="station local-station">
       <header className="topbar">
         <div className="top-inner">
           <span className="brand">
@@ -217,7 +286,9 @@ export default function LocalGarage() {
             <button
               className="primary new-job"
               onClick={() => {
+                setRegister('intake')
                 setRerunSuite(undefined)
+                setService('custom')
                 setAddOracle(false)
                 setAddAction(false)
                 setAddJourney(false)
@@ -231,214 +302,487 @@ export default function LocalGarage() {
           )}
         </div>
       </header>
-      <main>
-        <div className="page-title">
-          <div>
-            <h1>
-              Service garage<span className="title-dot">.</span>
-            </h1>
-            <p>{config?.origin ?? 'Connect to the runner on this device.'}</p>
-          </div>
-          <span className="state-tag">Local Chromium</span>
-        </div>
-        {error && (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        )}
-        {!config ? (
-          <form className="panel job-form" onSubmit={pair}>
-            <label>
-              Runner token
-              <input type="password" name="token" required autoComplete="off" />
-            </label>
-            <button className="primary">Connect runner</button>
-          </form>
-        ) : form && template ? (
-          <>
-            <form key={JSON.stringify(template)} className="panel job-form" onSubmit={start}>
-              <h2>New local inspection</h2>
-              <label>
-                Job name
-                <input name="name" required maxLength={160} defaultValue={template.name} />
-              </label>
-              <label>
-                Target URL
-                <input name="url" type="url" required defaultValue={template.url} />
-              </label>
-              <label>
-                Test objective
-                <input name="goal" required maxLength={160} defaultValue={template.goal} />
-              </label>
-              <p>
-                The loaded suite defines the assertions
-                {template.action ? ' for “' + template.action.button + '”' : ''} and{' '}
-                {template.journeys.length} shopper journeys.
-              </p>
-              <details><summary>Review planned checks</summary><ul>
-                <li>Load the entry document, measure overflow at 375px and 1440px, and check image text alternatives.</li>
-                {template.action && <li>Click “{template.action.button}” and expect the heading “{template.action.heading}”. Replay state: {template.replay_state ?? 'unknown'}.</li>}
-                {template.journeys.map(j=><li key={j.persona+j.path}>Follow “{j.link}” to {j.path} and expect “{j.heading}”.</li>)}
-                {template.product_oracle && <li>{template.product_oracle.requirement}: {template.product_oracle.unit_price} × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.</li>}
-                {template.oracles?.map(o=><li key={o.id}>{oracleSummary(o, template.replay_state)}</li>)}
-              </ul></details>
-              {!template.action && <fieldset>
-                <legend>Button behavior</legend>
-                <label className="checkrow"><input type="checkbox" checked={addAction} onChange={e => setAddAction(e.target.checked)} />Check an in-page button</label>
-                {addAction && <>
-                  <label>Button name<input name="buttonName" required maxLength={160} /></label>
-                  <label>Heading expected after clicking<input name="actionHeading" required maxLength={160} /></label>
-                  <label className="checkrow"><input type="checkbox" name="stateless" />This fixture starts in the same state for each click. Allow independent replay.</label>
-                </>}
-              </fieldset>}
-              {template.journeys.length < 2 && <fieldset>
-                <legend>Navigation</legend>
-                <label className="checkrow"><input type="checkbox" checked={addJourney} onChange={e => setAddJourney(e.target.checked)} />Check a navigation journey</label>
-                {addJourney && <>
-                  <label>User role<input name="journeyPersona" required maxLength={160} /></label>
-                  <label>Link name<input name="journeyLink" required maxLength={160} /></label>
-                  <label>Destination path<input name="journeyPath" required maxLength={250} placeholder="/orders" pattern="/(?!/)[^?#\\]*" /></label>
-                  <label>Heading expected at destination<input name="journeyHeading" required maxLength={160} /></label>
-                </>}
-              </fieldset>}
-              <fieldset><legend>Business rule</legend>
-                {!template.product_oracle && <label className="checkrow"><input type="checkbox" checked={addOracle} onChange={event=>setAddOracle(event.target.checked)}/>Verify a subtotal against unit price × quantity</label>}
-                {(template.product_oracle || addOracle) && <>
-                  <label>Requirement source<input name="requirement" required maxLength={160} defaultValue={template.product_oracle?.requirement} placeholder="Checkout requirement 3.2, before tax"/></label>
-                  {(['unit_price','quantity','subtotal'] as const).map(field=><label key={field}>{field.replace('_',' ')} test ID<input name={field} required maxLength={160} defaultValue={template.product_oracle?.[field]}/></label>)}
-                  <p>Use three distinct visible decimal values identified by data-testid on the entry page.</p>
-                </>}
-              </fieldset>
-              {config.hosted_ai && (
-                <p className="notice">
-                  Hosted Foreman sends check IDs and aggregate control counts to the configured
-                  model.
-                </p>
-              )}
-              <label className="checkrow">
-                <input type="checkbox" name="screenshots" defaultChecked={template.screenshots} />
-                Save local failure and replay screenshots
-              </label>
-              <label className="checkrow">
-                <input required type="checkbox" name="authorized" />I authorize this local
-                inspection.
-              </label>
-              <button className="primary" disabled={busy}>
-                <Play size={15} />
-                Start local inspection
-              </button>
-            </form>
-            <section className="panel history">
-              <header className="panel-head">
-                <div>
-                  <History />
-                  <h2>Local job history</h2>
-                </div>
-              </header>
-              {rows.map((row) => (
-                <button className="history-row" key={row.id} onClick={() => open(row.id)}>
-                  <strong>{row.suite.name}</strong>
-                  <span>{row.status}</span>
-                  <span>{new Date(row.started * 1000).toLocaleString()}</span>
+      <div className="station-body">
+        {config && (
+          <aside className="station-rail">
+            <nav className="station-nav" aria-label="Local navigation">
+              {(['intake', 'runs', 'findings', 'plans', 'reports'] as const).map((key, i) => (
+                <button
+                  key={key}
+                  aria-current={form && register === key ? 'page' : undefined}
+                  onClick={() => {
+                    setRegister(key)
+                    setForm(true)
+                    setDetail(null)
+                    void history().catch((e) => setError(message(e)))
+                  }}
+                >
+                  {['Service intake', 'Runs', 'Findings', 'Test plans', 'Reports'][i]}
                 </button>
               ))}
-            </section>
-          </>
-        ) : record && view && snap ? (
-          <>
-            <Workspace
-              r={record}
-              v={view}
-              pick={(who) => setDetail(who === 'car' ? 'report' : who)}
-              finding={setDetail}
-              report={() => setDetail('report')}
-              rerun={() => {
-                setRerunSuite(snap.suite)
-                setAddAction(false)
-                setAddJourney(false)
-                setForm(true)
-              }}
-              cancel={() => setDetail('cancel')}
-            />
-            {detail && (
-              <Dialog
-                docked={detail !== 'cancel'}
-                title={
-                  typeof detail === 'object'
-                    ? (detail.issue ?? detail.title)
-                    : detail === 'report'
-                      ? 'Local service report'
-                      : detail === 'cancel'
-                        ? 'Cancel local inspection?'
-                        : crew[detail].name
+              {active && (
+                <button
+                  onClick={() => {
+                    setForm(false)
+                    setDetail(null)
+                  }}
+                >
+                  Workshop
+                </button>
+              )}
+              {desktop && <button onClick={() => void desktop?.home()}>Workspace home</button>}
+            </nav>
+          </aside>
+        )}
+        <main className={'station-page ' + (!form ? 'floor-page' : '')}>
+          <div className="page-title">
+            <div>
+              <h1>
+                Service garage<span className="title-dot">.</span>
+              </h1>
+              <p>{config?.origin ?? 'Connect to the runner on this device.'}</p>
+            </div>
+            <span className="state-tag">Local Chromium</span>
+          </div>
+          {connection && !form && (
+            <p className="notice" role="status">
+              {connection}
+            </p>
+          )}
+          {error && (
+            <p className="notice" role="alert">
+              {error}
+            </p>
+          )}
+          {!config ? (
+            <form className="panel job-form" onSubmit={pair}>
+              <label>
+                Runner token
+                <input type="password" name="token" required autoComplete="off" />
+              </label>
+              <button className="primary">Connect runner</button>
+            </form>
+          ) : form && register === 'findings' ? (
+            <LocalFindings rows={rows} client={client} open={open} />
+          ) : form && register !== 'intake' && register !== 'findings' ? (
+            <section>
+              <h2>
+                {
+                  { runs: 'Run history', plans: 'Approved test plans', reports: 'Service reports' }[
+                    register
+                  ]
                 }
-                close={() => setDetail(null)}
-              >
-                {typeof detail === 'object' ? (
-                  <Evidence check={detail} loadEvidence={loadEvidence} />
-                ) : detail === 'report' ? (
-                  <div className="details">
-                    <h3>{snap.suite.name}</h3>
-                    <p>{snap.suite.goal}</p>
-                    <h3>{view.terminal ? snap.report.verdict : 'Inspection in progress'}</h3>
-                    {view.terminal ? (
-                      <>
-                        <p>
-                          {Object.entries(snap.report.counts)
-                            .map(([k, v]) => v + ' ' + k)
-                            .join(' · ')}
-                        </p>
-                        <ul className="logs">
-                          {snap.report.checks.map((c) => (
-                            <li key={c.id}>
-                              {c.title} · {c.result}
-                            </li>
-                          ))}
-                        </ul>
-                        {snap.report.discovery?.page_graph && (
+              </h2>
+              <label className="searchbar">
+                <input
+                  aria-label="Filter local tickets"
+                  placeholder="Search project or run ID"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                />
+              </label>
+              <div className="paper">
+                {rows
+                  .filter((row) =>
+                    (row.suite.name + row.id).toLowerCase().includes(filter.toLowerCase()),
+                  )
+                  .map((row) => (
+                    <div key={row.id} className="record-line">
+                      <div>
+                        <strong>{row.suite.name}</strong>
+                        <small>
+                          {row.id} · {new Date(row.started * 1000).toLocaleString()} · {row.status}
+                        </small>
+                        {register === 'plans' && (
                           <details>
-                            <summary>Route coverage</summary>
-                            <ul>{coverageLines(snap.report.discovery.page_graph).map(line => <li key={line}>{line}</li>)}</ul>
+                            <summary>{row.plan.length} approved checks</summary>
+                            {row.plan.map((c) => (
+                              <p key={c.id}>
+                                {crew[c.owner].name} · {c.expected}
+                              </p>
+                            ))}
                           </details>
                         )}
-                        <button className="secondary" onClick={() => exportReport(snap.report)}>
-                          <Download size={15} />
-                          Export Markdown
+                      </div>
+                      {register === 'plans' && (
+                        <button
+                          className="secondary"
+                          onClick={() => {
+                            setService('retest')
+                            setRerunSuite(row.suite)
+                            setRoles(row.suite.mechanics ?? specialists)
+                            setRegister('intake')
+                            setAddAction(false)
+                            setAddJourney(false)
+                            setAddOracle(false)
+                          }}
+                        >
+                          Use as new draft
                         </button>
-                        <button className="secondary" onClick={() => exportSuite(snap.report)}>
-                          <Download size={15} />
-                          Export replay suite
-                        </button>
-                        {snap.report.suite.oracles?.map(o => (
-                          <button key={o.id} className="secondary" onClick={() => client.reproduction(snap.id, o.id).catch(e => setError(message(e)))}>
-                            <Download size={15} />
-                            Export reproduction: {o.title}
-                          </button>
-                        ))}
-                      </>
-                    ) : (
-                      <p>
-                        {view.results.length} of {view.total} checks recorded.
-                      </p>
-                    )}
-                  </div>
-                ) : detail === 'cancel' ? (
-                  <div className="details">
-                    <p>Completed observations will be retained.</p>
-                    <button className="primary" onClick={cancel}>
-                      Cancel inspection
-                    </button>
-                  </div>
-                ) : (
-                  <WorkerDetails role={detail} record={record} view={view} open={setDetail} />
+                      )}
+                      <button
+                        className="secondary"
+                        onClick={() => open(row.id, register === 'reports' ? 'report' : null)}
+                      >
+                        {register === 'reports' ? 'Open report' : 'Open ticket'}
+                      </button>
+                    </div>
+                  ))}
+                {!rows.length && (
+                  <p className="record-line">
+                    Start an authorized inspection to create the first local ticket.
+                  </p>
                 )}
-              </Dialog>
-            )}
-          </>
-        ) : (
-          <p role="status">Connecting to the inspection…</p>
-        )}
-      </main>
-    </>
+              </div>
+            </section>
+          ) : form && template ? (
+            <>
+              <form key={JSON.stringify(template)} className="panel job-form" onSubmit={start}>
+                <h2>New local inspection</h2>
+                <label>
+                  Service package
+                  <select
+                    value={service}
+                    onChange={(e) => {
+                      const preset = e.target.value as typeof service
+                      setService(preset)
+                      if (preset === 'quick') {
+                        setRoles(['wrench', 'polish'])
+                        setAddAction(false)
+                        setAddOracle(false)
+                        setAddJourney(false)
+                      }
+                      if (preset === 'full') setRoles([...specialists])
+                    }}
+                  >
+                    <option value="custom">Custom inspection</option>
+                    <option value="quick">Quick inspection · baseline only</option>
+                    <option value="full">Full service · all specialists</option>
+                    {rerunSuite && <option value="retest">Regression retest · prior suite</option>}
+                  </select>
+                </label>
+                <CrewPicker
+                  roles={roles}
+                  change={(next) => {
+                    setService('custom')
+                    setRoles(next)
+                  }}
+                />
+                <label>
+                  Job name
+                  <input name="name" required maxLength={160} defaultValue={template.name} />
+                </label>
+                <label>
+                  Target URL
+                  <input name="url" type="url" required defaultValue={template.url} />
+                </label>
+                <label>
+                  Test objective
+                  <input name="goal" required maxLength={160} defaultValue={template.goal} />
+                </label>
+                <p hidden={service === 'quick'}>
+                  The loaded suite defines the assertions
+                  {template.action ? ' for “' + template.action.button + '”' : ''} and{' '}
+                  {template.journeys.length} shopper journeys.
+                </p>
+                <details>
+                  <summary>Review planned checks</summary>
+                  <ul>
+                    {roles.includes('wrench') && <li>Wrench · load the entry document.</li>}
+                    {roles.includes('polish') && (
+                      <li>
+                        Polish · measure overflow at 375px and 1440px and check image alternatives.
+                      </li>
+                    )}
+                    {service !== 'quick' && roles.includes('wrench') && template.action && (
+                      <li>
+                        Click “{template.action.button}” and expect the heading “
+                        {template.action.heading}”. Replay state:{' '}
+                        {template.replay_state ?? 'unknown'}.
+                      </li>
+                    )}
+                    {service !== 'quick' &&
+                      roles.includes('scout') &&
+                      template.journeys.map((j) => (
+                        <li key={j.persona + j.path}>
+                          Follow “{j.link}” to {j.path} and expect “{j.heading}”.
+                        </li>
+                      ))}
+                    {service !== 'quick' && roles.includes('wrench') && template.product_oracle && (
+                      <li>
+                        {template.product_oracle.requirement}: {template.product_oracle.unit_price}{' '}
+                        × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.
+                      </li>
+                    )}
+                    {service !== 'quick' &&
+                      roles.includes('wrench') &&
+                      template.oracles?.map((o) => (
+                        <li key={o.id}>{oracleSummary(o, template.replay_state)}</li>
+                      ))}
+                  </ul>
+                </details>
+                {service !== 'quick' && roles.includes('wrench') && !template.action && (
+                  <fieldset>
+                    <legend>Button behavior</legend>
+                    <label className="checkrow">
+                      <input
+                        type="checkbox"
+                        checked={addAction}
+                        onChange={(e) => setAddAction(e.target.checked)}
+                      />
+                      Check an in-page button
+                    </label>
+                    {addAction && (
+                      <>
+                        <label>
+                          Button name
+                          <input name="buttonName" required maxLength={160} />
+                        </label>
+                        <label>
+                          Heading expected after clicking
+                          <input name="actionHeading" required maxLength={160} />
+                        </label>
+                        <label className="checkrow">
+                          <input type="checkbox" name="stateless" />
+                          This fixture starts in the same state for each click. Allow independent
+                          replay.
+                        </label>
+                      </>
+                    )}
+                  </fieldset>
+                )}
+                {service !== 'quick' && roles.includes('scout') && template.journeys.length < 2 && (
+                  <fieldset>
+                    <legend>Navigation</legend>
+                    <label className="checkrow">
+                      <input
+                        type="checkbox"
+                        checked={addJourney}
+                        onChange={(e) => setAddJourney(e.target.checked)}
+                      />
+                      Check a navigation journey
+                    </label>
+                    {addJourney && (
+                      <>
+                        <label>
+                          User role
+                          <input name="journeyPersona" required maxLength={160} />
+                        </label>
+                        <label>
+                          Link name
+                          <input name="journeyLink" required maxLength={160} />
+                        </label>
+                        <label>
+                          Destination path
+                          <input
+                            name="journeyPath"
+                            required
+                            maxLength={250}
+                            placeholder="/orders"
+                            pattern="/(?!/)[^?#\\]*"
+                          />
+                        </label>
+                        <label>
+                          Heading expected at destination
+                          <input name="journeyHeading" required maxLength={160} />
+                        </label>
+                      </>
+                    )}
+                  </fieldset>
+                )}
+                {service !== 'quick' && roles.includes('wrench') && (
+                  <fieldset>
+                    <legend>Business rule</legend>
+                    {!template.product_oracle && (
+                      <label className="checkrow">
+                        <input
+                          type="checkbox"
+                          checked={addOracle}
+                          onChange={(event) => setAddOracle(event.target.checked)}
+                        />
+                        Verify a subtotal against unit price × quantity
+                      </label>
+                    )}
+                    {(template.product_oracle || addOracle) && (
+                      <>
+                        <label>
+                          Requirement source
+                          <input
+                            name="requirement"
+                            required
+                            maxLength={160}
+                            defaultValue={template.product_oracle?.requirement}
+                            placeholder="Checkout requirement 3.2, before tax"
+                          />
+                        </label>
+                        {(['unit_price', 'quantity', 'subtotal'] as const).map((field) => (
+                          <label key={field}>
+                            {field.replace('_', ' ')} test ID
+                            <input
+                              name={field}
+                              required
+                              maxLength={160}
+                              defaultValue={template.product_oracle?.[field]}
+                            />
+                          </label>
+                        ))}
+                        <p>
+                          Use three distinct visible decimal values identified by data-testid on the
+                          entry page.
+                        </p>
+                      </>
+                    )}
+                  </fieldset>
+                )}
+                {config.hosted_ai && (
+                  <p className="notice">
+                    Hosted Foreman sends check IDs and aggregate control counts to the configured
+                    model.
+                  </p>
+                )}
+                <label className="checkrow">
+                  <input type="checkbox" name="screenshots" defaultChecked={template.screenshots} />
+                  Save local failure and replay screenshots
+                </label>
+                <label className="checkrow">
+                  <input required type="checkbox" name="authorized" />I authorize this local
+                  inspection.
+                </label>
+                <button className="primary" disabled={busy}>
+                  <Play size={15} />
+                  Start local inspection
+                </button>
+              </form>
+              <section className="panel history">
+                <header className="panel-head">
+                  <div>
+                    <History />
+                    <h2>Local job history</h2>
+                  </div>
+                </header>
+                {rows.map((row) => (
+                  <button className="history-row" key={row.id} onClick={() => open(row.id)}>
+                    <strong>{row.suite.name}</strong>
+                    <span>{row.status}</span>
+                    <span>{new Date(row.started * 1000).toLocaleString()}</span>
+                  </button>
+                ))}
+              </section>
+            </>
+          ) : record && view && snap ? (
+            <>
+              <Workspace
+                r={record}
+                v={view}
+                pick={(who) => setDetail(who === 'car' ? 'report' : who)}
+                finding={setDetail}
+                report={() => setDetail('report')}
+                rerun={() => {
+                  setRoles(snap.suite.mechanics ?? specialists)
+                  setRegister('intake')
+                  setService('retest')
+                  setRerunSuite(snap.suite)
+                  setAddAction(false)
+                  setAddJourney(false)
+                  setForm(true)
+                }}
+                cancel={() => setDetail('cancel')}
+              />
+              {detail && (
+                <Dialog
+                  docked={detail !== 'cancel'}
+                  title={
+                    typeof detail === 'object'
+                      ? (detail.issue ?? detail.title)
+                      : detail === 'report'
+                        ? 'Local service report'
+                        : detail === 'cancel'
+                          ? 'Cancel local inspection?'
+                          : crew[detail].name
+                  }
+                  close={() => setDetail(null)}
+                >
+                  {typeof detail === 'object' ? (
+                    <Evidence check={detail} loadEvidence={loadEvidence} />
+                  ) : detail === 'report' ? (
+                    <div className="details">
+                      <h3>{snap.suite.name}</h3>
+                      <p>{snap.suite.goal}</p>
+                      <p className="technical">
+                        Event {snap.seq} · {snap.report.duration_seconds}s
+                      </p>
+                      <h3>{view.terminal ? snap.report.verdict : 'Inspection in progress'}</h3>
+                      {view.terminal ? (
+                        <>
+                          <p>
+                            {Object.entries(snap.report.counts)
+                              .map(([k, v]) => v + ' ' + k)
+                              .join(' · ')}
+                          </p>
+                          <ul className="logs">
+                            {snap.report.checks.map((c) => (
+                              <li key={c.id}>
+                                {c.title} · {c.result}
+                              </li>
+                            ))}
+                          </ul>
+                          {snap.report.discovery?.page_graph && (
+                            <details>
+                              <summary>Route coverage</summary>
+                              <ul>
+                                {coverageLines(snap.report.discovery.page_graph).map((line) => (
+                                  <li key={line}>{line}</li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+                          <button className="secondary" onClick={() => exportReport(snap.report)}>
+                            <Download size={15} />
+                            Export Markdown
+                          </button>
+                          <button className="secondary" onClick={() => exportSuite(snap.report)}>
+                            <Download size={15} />
+                            Export replay suite
+                          </button>
+                          {snap.report.suite.oracles?.map((o) => (
+                            <button
+                              key={o.id}
+                              className="secondary"
+                              onClick={() =>
+                                client
+                                  .reproduction(snap.id, o.id)
+                                  .catch((e) => setError(message(e)))
+                              }
+                            >
+                              <Download size={15} />
+                              Export reproduction: {o.title}
+                            </button>
+                          ))}
+                        </>
+                      ) : (
+                        <p>
+                          {view.results.length} of {view.total} checks recorded.
+                        </p>
+                      )}
+                    </div>
+                  ) : detail === 'cancel' ? (
+                    <div className="details">
+                      <p>Completed observations will be retained.</p>
+                      <button className="primary" onClick={cancel}>
+                        Cancel inspection
+                      </button>
+                    </div>
+                  ) : (
+                    <WorkerDetails role={detail} record={record} view={view} open={setDetail} />
+                  )}
+                </Dialog>
+              )}
+            </>
+          ) : (
+            <p role="status">Connecting to the inspection…</p>
+          )}
+        </main>
+      </div>
+    </div>
   )
 }
