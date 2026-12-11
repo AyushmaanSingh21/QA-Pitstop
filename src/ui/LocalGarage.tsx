@@ -362,6 +362,7 @@ export default function LocalGarage() {
             />
             {detail && (
               <Dialog
+                docked={detail !== 'cancel'}
                 title={
                   typeof detail === 'object'
                     ? (detail.issue ?? detail.title)

@@ -38,6 +38,7 @@ type Props = {
 export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props) {
   const [tab, setTab] = useState<'findings' | 'activity'>('findings')
   const [mode, setMode] = useState<'floor' | 'board'>('floor')
+  const [compactCrew, setCompactCrew] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const { playing, speed, toggle, tempo } = useSession()
   const findings = [...v.findings].sort(
@@ -45,8 +46,16 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
       ['High', 'Medium', 'Low'].indexOf(a.severity!) -
       ['High', 'Medium', 'Low'].indexOf(b.severity!),
   )
+  function inspectActor(actor: Selection) {
+    setExpanded(false)
+    pick(actor)
+  }
+  function inspectFinding(check: Check) {
+    setExpanded(false)
+    finding(check)
+  }
   return (
-    <>
+    <div className={"workshop-shell" + (compactCrew ? " compact-crew" : "")}>
       <div className="workspace-grid">
         <section
           className={'panel garage-panel' + (expanded ? ' expanded' : '')}
@@ -73,8 +82,8 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             </button>
           </header>
           {mode === 'floor'
-            ? <Garage onSelect={pick} record={r.live ? r : undefined} />
-            : <CrewBoard record={r} view={v} inspectCrew={pick} openEvidence={finding} />}
+            ? <Garage onSelect={inspectActor} record={r.live ? r : undefined} />
+            : <CrewBoard record={r} view={v} inspectCrew={inspectActor} openEvidence={inspectFinding} />}
           <div className="transport">
             <div className="play-group">
               {(!r.live || v.terminal) && (
@@ -109,7 +118,7 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             </span>
           </div>
         </section>
-        <aside className="inspector">
+        <aside id="workshop-inspector" className="inspector">
           <section className="panel feed-panel">
             <header className="panel-head">
               <div>
@@ -231,9 +240,12 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             <ChevronRight size={13} />
           </button>
         </div>
+        <button className="crew-toggle" onClick={() => setCompactCrew(!compactCrew)} aria-expanded={!compactCrew} aria-label={compactCrew ? 'Expand crew sidebar' : 'Collapse crew sidebar'}>
+          <Users size={16} /><span>{compactCrew ? 'Expand' : 'Collapse crew'}</span>
+        </button>
         <div className="roster">
           {specialists.map((role) => (
-            <button key={role} className={'crew-card ' + role} onClick={() => pick(role)}>
+            <button key={role} title={crew[role].name + ' ? ' + crew[role].role} aria-label={crew[role].name + ' ' + crew[role].role + ' ? ' + workerTask(role, v, r.job)} className={'crew-card ' + role} onClick={() => pick(role)}>
               <span className="portrait">
                 <img src={'/art/' + role + '-portrait.png'} alt="" />
               </span>
@@ -260,6 +272,6 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
           <Focus size={14} /> Local workspace
         </span>
       </footer>
-    </>
+    </div>
   )
 }

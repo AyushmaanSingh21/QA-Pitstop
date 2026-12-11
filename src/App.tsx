@@ -252,7 +252,7 @@ export default function App() {
         )}
       </main>
       {modal && (
-        <Dialog title={title} close={() => setModal(null)}>
+        <Dialog docked={modal.type === 'worker' || modal.type === 'finding' || modal.type === 'report'} title={title} close={() => setModal(null)}>
           {(modal.type === 'new' || modal.type === 'rerun') && (
             <JobForm
               initial={modal.type === 'rerun' ? record.job : undefined}

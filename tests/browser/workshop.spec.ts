@@ -110,3 +110,22 @@ test('crew tasks show the check expectation and recorded result', async ({ page 
   await page.getByRole('button', { name: 'Floor', exact: true }).click()
   await expect(page.locator('.garage-canvas canvas')).toBeVisible()
 })
+
+
+test('docked crew selection keeps the floor interactive and restores the feed', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const canvas = page.locator('.garage-canvas[aria-busy="false"] canvas')
+  await expect(canvas).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse crew sidebar' }).click()
+  await page.getByRole('button', { name: /Wrench Functional QA/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Wrench' })).toBeVisible()
+  await page.getByRole('button', { name: /Polish Visual QA/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Polish' })).toBeVisible()
+  const floor = await canvas.boundingBox()
+  const dock = await page.getByRole('dialog').boundingBox()
+  expect(floor!.x + floor!.width).toBeLessThanOrEqual(dock!.x)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /Checkout button unresponsive/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Expand crew sidebar' }).click()
+})

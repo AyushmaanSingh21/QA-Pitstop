@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 
@@ -6,24 +7,37 @@ export function Dialog({
   title,
   close,
   children,
+  docked = false,
 }: {
   title: string
   close: () => void
+  docked?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const dock = docked ? document.getElementById('workshop-inspector') : null
   const reduced = useReducedMotion()
   useEffect(() => {
     const node = ref.current!
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    node.showModal()
+    if (dock) node.show()
+    else node.showModal()
     return () => {
       node.close()
       previous?.focus()
     }
-  }, [])
-  return (
+  }, [dock])
+  useEffect(() => {
+    if (!dock) return
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') close()
+    }
+    document.addEventListener('keydown', escape)
+    return () => document.removeEventListener('keydown', escape)
+  }, [dock, close])
+  const panel = (
     <dialog
+      className={dock ? 'docked-inspector' : undefined}
       ref={ref}
       aria-labelledby="dialog-title"
       onCancel={(e) => {
@@ -31,7 +45,7 @@ export function Dialog({
         close()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (!dock && e.target === ref.current) close()
       }}
     >
       <motion.div
@@ -49,4 +63,5 @@ export function Dialog({
       </motion.div>
     </dialog>
   )
+  return dock ? createPortal(panel, dock) : panel
 }
