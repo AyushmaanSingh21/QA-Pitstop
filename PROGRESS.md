@@ -1,5 +1,19 @@
 # PitStop QA progress
 
+## Workshop UI redesign · 11 December 2026
+
+The interface now follows the Munder Difflin reference in finish, using the supplied asset pack and a warm cream and amber palette chosen by the owner. See [DESIGN.md](DESIGN.md) and [the review renders](docs/verification/ui-redesign/).
+
+- **Art pipeline.** `scripts/cut-art.py` thresholds the pack's soft alpha and writes nine crew portraits, an eight-frame strip for each helmeted mechanic, the coupe and single-seater variants, and both painted rooms as WebP (500 KB each, down from 2.9 MB PNG). `scripts/draw-rooms.py` writes 30 × 18 Tiled walk grids and anchors over each painting.
+- **Floor.** PixiJS draws the painted room at 3×. Mechanics walk with directional frames and carry Munder-style name tags with live status. Speech bubbles are drawn from recorded events. The bonnet opens while specialists work.
+- **Shell and pages.** One stylesheet replaces the two earlier ones. The sidebar has a crew roster with presence and progress. Onboarding is a single card over the blurred room. Projects, Crew and Capabilities are card catalogs. A welcome card offers the tour after setup. The desktop runner page and the Electron intake page share the system.
+
+**Verification.** 7/7 Chromium UI tests passed after each step, with canvas click coordinates updated for the new anchors. The walkability unit tests passed for both rooms, and the `test_service` and `test_repro` backend suites passed (6 tests). The impeccable detector reported no findings on the changed UI.
+
+A real `pitstop serve` run against the broken storefront confirmed all three seeded defects on the redesigned `/local` page. A source-launched Electron window completed onboarding and rendered the floor with no console errors.
+
+**Not yet re-run.** The packaged installer and the fresh-runner Windows workflow were not re-run for this UI change.
+
 ## Desktop garage launch and evidence dock · 11 December 2026
 
 Version 0.2.3 opens directly on the labeled sample garage. The crew sidebar and evidence dock keep the floor interactive while a mechanic or checkout finding is selected. Service intake opens the local runner setup. The [desktop screenshot](docs/verification/light-shell-evidence.png) shows the sample at 1280 × 720. In that window the page measured 773 CSS pixels tall, so reaching the footer requires a short vertical scroll.

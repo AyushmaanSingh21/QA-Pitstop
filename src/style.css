@@ -1467,7 +1467,7 @@ dialog.docked-inspector[open] {
 /* First-arrival welcome over the floor, Munder-style. */
 .welcome-card {
   position: fixed;
-  left: calc(50% + 132px);
+  left: calc(50% - 24px);
   top: 50%;
   z-index: 20;
   width: min(420px, calc(100vw - 32px));
