@@ -42,6 +42,12 @@ export default function App() {
   const [profile, setProfile] = useState(readProfile)
   const [rail, setRail] = useState(false)
   const [tour, setTour] = useState(-1)
+  const [offer, setOffer] = useState(() => localStorage.getItem('pitstop.tour-offer') === '1')
+  function closeOffer(start: boolean) {
+    localStorage.removeItem('pitstop.tour-offer')
+    setOffer(false)
+    if (start) setTour(0)
+  }
   const [intakeError, setIntakeError] = useState('')
   const [draft, setDraft] = useState<Job>()
   const empty = profile.intent === 'project' && screen === 'garage'
@@ -113,6 +119,8 @@ export default function App() {
         profile={profile}
         update={update}
         finish={() => {
+          localStorage.setItem('pitstop.tour-offer', '1')
+          setOffer(true)
           update({ onboarded: true, step: 0 })
           nav(profile.intent === 'project' ? 'projects' : 'garage')
         }}
@@ -252,6 +260,29 @@ export default function App() {
                   </button>
                 </div>
               </div>
+              {offer && tour < 0 && (
+                <aside className="welcome-card" aria-label="Workshop tour">
+                  <ol className="welcome-dots" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <li key={i} className={i === 0 ? 'on' : ''} />
+                    ))}
+                  </ol>
+                  <img src={portrait('foreman')} alt="" />
+                  <h2>Welcome to {profile.name || 'your workshop'}</h2>
+                  <p>
+                    {profile.chief} and the crew have parked a recorded storefront in the bay. Take a
+                    short tour: the Chief, the car's ticket, a mechanic and the evidence behind a finding.
+                  </p>
+                  <div className="action-row">
+                    <button className="primary" onClick={() => closeOffer(true)}>
+                      Start the tour
+                    </button>
+                    <button className="ghost" onClick={() => closeOffer(false)}>
+                      Skip for now
+                    </button>
+                  </div>
+                </aside>
+              )}
               {tour >= 0 && (
                 <div className="tour-note" role="status">
                   <b>Workshop tour {tour + 1}/5</b>

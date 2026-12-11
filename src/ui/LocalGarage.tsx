@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Download, History, Play, Warehouse } from 'lucide-react'
+import { Download, Flag, History, Play, Warehouse } from 'lucide-react'
 import { desktop, selectTheme } from '../station/profile'
 import { LocalFindings } from '../station/LocalFindings'
 import { CrewPicker } from '../station/Setup'
@@ -275,13 +275,19 @@ export default function LocalGarage() {
   const view = record ? inspect(record) : undefined
   return (
     <div className="station local-station">
-      <header className="topbar">
-        <div className="top-inner">
-          <span className="brand">
-            <Warehouse />
-            PITSTOP QA
+      <header className="station-top">
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <Flag size={15} strokeWidth={2.4} />
           </span>
-          <span>Local runner</span>
+          PitStop <span>QA</span>
+        </span>
+        <span className="version-chip">local runner</span>
+        <span className="top-spacer" />
+        <span className="sample-badge live">
+          <Warehouse size={13} />
+          Local Chromium
+        </span>
           {config && (
             <button
               className="primary new-job"
@@ -300,7 +306,6 @@ export default function LocalGarage() {
               New inspection / history
             </button>
           )}
-        </div>
       </header>
       <div className="station-body">
         {config && (
@@ -342,7 +347,6 @@ export default function LocalGarage() {
               </h1>
               <p>{config?.origin ?? 'Connect to the runner on this device.'}</p>
             </div>
-            <span className="state-tag">Local Chromium</span>
           </div>
           {connection && !form && (
             <p className="notice" role="status">

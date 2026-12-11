@@ -315,6 +315,7 @@ em.chip {
 }
 .severity {
   display: inline-block;
+  white-space: nowrap;
   padding: 1px 7px;
   border-radius: 5px;
   font: 600 11px/1.5 var(--mono);
@@ -1463,6 +1464,58 @@ dialog.docked-inspector[open] {
   z-index: 2;
 }
 
+/* First-arrival welcome over the floor, Munder-style. */
+.welcome-card {
+  position: fixed;
+  left: calc(50% + 132px);
+  top: 50%;
+  z-index: 20;
+  width: min(420px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lift), 0 0 0 100vmax rgb(33 27 18 / 0.28);
+  animation: card-in 0.45s var(--ease) both;
+}
+.welcome-card img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--amber-wash);
+}
+.welcome-card h2 {
+  font: 700 22px/1.15 var(--sans);
+}
+.welcome-card p {
+  color: var(--ink-2);
+}
+.welcome-dots {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+}
+.welcome-dots li {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--line-2);
+}
+.welcome-dots li.on {
+  width: 20px;
+  background: var(--amber);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
 /* ── Dialogs & details ──────────────────────────────────── */
 dialog {
   width: min(620px, calc(100vw - 32px));
@@ -1479,6 +1532,9 @@ dialog[open] {
   display: flex;
   flex-direction: column;
 }
+dialog:not(.docked-inspector) {
+  margin: auto;
+}
 dialog::backdrop {
   background: rgb(33 27 18 / 0.38);
   backdrop-filter: blur(2px);
@@ -1486,6 +1542,7 @@ dialog::backdrop {
 .dialog-inner {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
 }
 .dialog-head {
@@ -1501,6 +1558,7 @@ dialog::backdrop {
 }
 .details,
 .job-form {
+  min-height: 0;
   padding: 18px 20px 22px;
   overflow: auto;
   display: grid;
@@ -1605,6 +1663,9 @@ dialog::backdrop {
 .job-form label:not(.checkrow) {
   display: grid;
   gap: 6px;
+}
+.job-form textarea {
+  min-height: 64px;
 }
 .job-form h2 {
   font: 700 20px var(--sans);
@@ -2187,6 +2248,9 @@ button.record-line:hover {
   }
 }
 @media (max-width: 999px) {
+  .welcome-card {
+    left: 50%;
+  }
   .station-body {
     grid-template-columns: 68px minmax(0, 1fr);
   }
@@ -2354,4 +2418,22 @@ button.record-line:hover {
 }
 .simple-detail .technical {
   display: none;
+}
+/* Desktop runner page (/local) shares the shell. */
+.local-station .station-body:not(:has(> .station-rail)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.local-station .job-form {
+  max-width: 920px;
+}
+.local-station .station-page > form.job-form:only-of-type {
+  max-width: 460px;
+}
+.local-station .page-title p {
+  margin-top: 0;
+}
+.local-station .station-rail > .station-nav:only-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
