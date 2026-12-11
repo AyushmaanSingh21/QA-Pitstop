@@ -18,7 +18,13 @@ export type FloorMap = {
 export function walkRoute(map: FloorMap, from: Point, to: Point): Point[] {
   const collision = map.layers.find(layer => layer.name === 'Collision')?.data
   if (!collision || collision.length !== map.width * map.height) throw Error('Missing walkability grid')
-  const cell = (p: Point) => Math.floor(p.y / map.tileheight) * map.width + Math.floor(p.x / map.tilewidth)
+  const cell = (p: Point) => {
+    const x = Math.floor(p.x / map.tilewidth)
+    const y = Math.floor(p.y / map.tileheight)
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= map.width || y >= map.height)
+      throw Error('Crew anchor outside map bounds')
+    return y * map.width + x
+  }
   const start = cell(from), goal = cell(to)
   if (collision[start] !== 0 || collision[goal] !== 0) throw Error('Crew anchor outside walkable floor')
   const previous = new Map<number, number>([[start, start]])

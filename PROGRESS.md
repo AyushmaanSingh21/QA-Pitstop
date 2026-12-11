@@ -1,5 +1,20 @@
 # PitStop QA progress
 
+## Master specification audit and two-bay proof ? 11 December 2026
+
+Validated both proposed production configurations against the workshop schema and cross-checked their artwork references against 131 planned manifest entries. The existing prototype remains the visual baseline until the artist delivers the production batch. A [browser recording](docs/verification/two-bay-demo.webm) shows the same recorded sample ticket and its checkout evidence in both current rooms. It covers the browser demo; live desktop qualification with the new renderer is outstanding.
+
+Walkability tests exercise every specialist's home-to-work path and distinct service cells in both shipped maps. They also cover an invalid x coordinate that previously aliased a valid linear tile index. The updated build and lint passed, six TypeScript tests passed and five Chromium interaction tests passed in 20.9 seconds. The backend baseline passed 44 tests in 164.30 seconds.
+
+| Deterministic fixture | Measured result |
+|---|---|
+| Broken storefront | Four passed, three independently confirmed in 10.556 s (button, mobile overflow, image alternative). |
+| Corrected storefront | Seven passed, zero findings in 4.621 s. |
+| Booking quote | Incorrect quote confirmed in 4.270 s, corrected quote passed in 3.207 s, pending operand blocked in 2.927 s. |
+| Cart quantity/subtotal | Correct variant passed in 3.475 s, broken stateless variant failed in 4.024 s, unknown reset state inconclusive in 3.309 s, renamed selector blocked in 3.217 s. |
+
+Each time is one invocation on this Windows development machine. Hosted planner performance, final artwork, an edited production Tiled map and the new Windows installer were outside this verification pass.
+
 ## Crew task board and Windows 0.2.2 verification
 
 A run now has a floor view and a crew task board. The board groups approved checks by specialist and joins each assignment to its recorded result. A completed finding opens its existing evidence, including the independent replay when available. Demo mode uses its labeled example timeline.
