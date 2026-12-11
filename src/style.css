@@ -2348,6 +2348,14 @@ button.record-line:hover {
   .station-page {
     padding: 14px 12px !important;
   }
+  .bay-head h2,
+  .bay-head > div:first-child,
+  .feed-toggle {
+    display: none;
+  }
+  .bay-head {
+    justify-content: space-between;
+  }
   .ticket-meta {
     margin-left: 0;
   }
