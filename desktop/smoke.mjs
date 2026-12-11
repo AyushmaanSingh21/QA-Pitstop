@@ -25,6 +25,8 @@ try {
   application = await electron.launch({executablePath:executablePath || path.resolve('desktop/node_modules/electron/dist/electron.exe'),
     args:[...args,'--hidden-smoke','--user-data-dir='+profile]})
   const page = await application.firstWindow()
+  await page.locator('.garage-canvas[aria-busy="false"] canvas').waitFor()
+  await page.getByRole('button', {name:'Service intake'}).click()
   await page.locator('input[type=url]').fill('http://127.0.0.1:'+fixture.address().port+'/')
   await page.getByRole('button',{name:'Connect local runner'}).click()
   await page.getByLabel('Check an in-page button').check({timeout:60000})

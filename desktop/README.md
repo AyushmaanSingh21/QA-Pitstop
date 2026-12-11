@@ -25,7 +25,7 @@ node desktop/smoke.mjs "desktop/out/PitStop QA-win32-x64/PitStop QA.exe"
 
 The manual **Windows desktop candidate** workflow produces Squirrel installer artifacts. The installer includes a PyInstaller one-directory backend, the garage build, axe-core and a version-matched Chromium headless shell. The smoke test starts a disposable HTTP fixture and drives the packaged desktop application through inspection and report generation.
 
-Enter an authorized HTTP loopback URL on first launch. The backend selects and retains its socket, and the main process checks authenticated readiness. The renderer receives its session token only on the bundled garage origin. Closing the shell closes its pipe to the backend. SQLite and evidence are stored in the Electron application-data directory.
+The desktop opens on the labeled example garage. Select **Service intake**, then enter the authorized HTTP loopback URL of your running site. The backend selects and retains its socket, and the main process checks authenticated readiness. The renderer receives its session token only on the bundled garage origin. Closing the shell closes its pipe to the backend. SQLite and evidence are stored in the Electron application-data directory.
 
 From a completed report, **Export replay suite** saves the exact suite as JSON. To reproduce the inspection, run the following from a source checkout with the local target running at the original address. Substitute the exported filename and the target's origin.
 

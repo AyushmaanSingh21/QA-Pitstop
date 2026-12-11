@@ -97,7 +97,7 @@ app.whenReady().then(async ()=>{
     if(origin && details.url.startsWith(origin+'/')) headers['Content-Security-Policy'] = ["default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' "+origin.replace('http:','ws:')+"; object-src 'none'; frame-src 'none'; base-uri 'none'"]
     reply({responseHeaders:headers})
   })
-  await win.loadURL(process.argv.includes('--playground') ? preview : setup)
+  await win.loadURL(preview)
 })
 app.on('window-all-closed',()=>app.quit())
 app.on('before-quit',event=>{
