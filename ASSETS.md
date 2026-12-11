@@ -1,5 +1,17 @@
 # Garage artwork
 
+## Production handoff
+
+Use [the machine-readable inventory](docs/workshops/asset-manifest.json) for exact filenames, canvas and frame sizes, frame order, anchors, alpha, layer, dependencies and delivery status. [Old Garage](docs/workshops/old-garage.json) and [Grand Prix](docs/workshops/pit-lane.json) are proposed production configurations validated against the [workshop schema](docs/workshops/workshop.schema.json). Asset references in those files are manifest IDs; map paths are repository-relative. Existing prototype PNG dimensions are measured in the inventory.
+
+Deliver a north-up orthographic 16px grid. Show south-facing furniture surfaces with a common light direction. Old Garage uses a coupe at the lift with Chief northeast, Wrench west, Polish east and Scout by the entry. Grand Prix uses a north pit lane, a nose-up open-wheel car and a pit-wall desk. Keep service positions clear around the vehicle. Provide layered source files with matching stems under `art-source/<theme>/`, original source/licence details and native transparent PNGs at the paths in the manifest. No baked UI, labels, ground shadows in character sheets or embedded crew in background art.
+
+**First art batch.** Supply Old Garage floor/wall tiles, desk, workbench, 64?112 closed coupe, and Chief/Wrench sheets. The proposed 40?24 grid is 640?384. Each 832?48 crew strip holds 26 unpadded 32?48 frames, feet at (16,44). Approve silhouette, alignment, hit targets, foot position and clearance before producing remaining states. Use the same geometry in Grand Prix. Deliver an ICO with 16, 32, 48 and 256px frames. Future specialists and optional audio can wait for an implemented capability. Export previews from the built room.
+
+**Acceptance.** Match frame and atlas boundaries at 1? and 2? nearest neighbor. Keep car overlays on the identical canvas. Check each home-to-service route, unique service slots, and occlusion on both sides of a prop. Drive work, waiting, verification and completion poses from recorded states. Keep incoming assets outside the runtime registry until reviewed.
+
+## Existing artwork
+
 All runtime assets are in `public/art/`. Coordinates below use the top-left as origin. Nearest-neighbor scaling preserves the sprite edges.
 
 | Asset | PNG dimensions | Use |

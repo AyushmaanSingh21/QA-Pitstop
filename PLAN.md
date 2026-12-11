@@ -1,5 +1,32 @@
 # PitStop QA implementation plan
 
+## Active roadmap ? 11 December 2026
+
+The [master specification](docs/PitStop-QA-Master-Plan.md) governs current delivery. The earlier V2 and backend sequences below describe the engineering baseline. The original PRD's hosted architecture and Phaser choice are historical. Local desktop execution and PixiJS 8.23.0 are the launch path.
+
+| Area | Audit and decision |
+|---|---|
+| Room | `src/garage/scene.ts` already loads PixiJS textures, caches tile layers, depth-sorts furniture and animates selectable actors. `floorMap.ts` routes over the Tiled collision layer. Both shipped maps are 32?18 at 16px. Keep these runnable through production art review. The 960?540 painted room and 32?40 sheets in the old asset guide describe earlier art. |
+| Shell | React owns floor lifecycle, theme preference, crew board and reports. The window still uses the existing layout and modal inspector. The desktop playground preview opens the recorded visit. Production intake pairs a loopback target. A persisted garage-first workspace, sidebar and dock are outstanding. |
+| Events | SQLite, authenticated REST/WebSocket replay and independent verification already exist. Scene activity currently consults first assignment/completion and whether working ever occurred. Add stable check/attempt associations and project latest observations for successive checks before adding work effects. Preserve old ledgers. |
+| Crew | Display Crew Chief while retaining stored ID foreman. Role presets and proposed scopes in the permission plan require actual server-side plan filtering and review. A costume change affects presentation only. |
+| Engine | Preserve declared actions, bounded route discovery, product and typed oracles, issue drift history and portable oracle reproductions. Hosted prioritization is optional. Semantic state discovery, broader planner evaluation and opt-in redacted project context remain open. |
+| Distribution | Existing 0.2.2 installer verification predates the PixiJS checkout. Keep Electron sandbox, token IPC, loopback restriction, request limits and PyInstaller resources. Requalify the new binary before describing it as shipped. |
+
+### Delivery gates
+
+1. **Audit and artist handoff (M0).** Use [design tokens](DESIGN-SYSTEM.md), [customer flow](UX-FLOW.md), [art direction](ASSETS.md), [production inventory](docs/workshops/asset-manifest.json) and [workshop schema](docs/workshops/workshop.schema.json). The two JSON theme files are handoff specifications. Existing assets remain under their existing paths.
+2. **Two-bay proof (M1).** Record the same sample check and evidence in both current rooms. Test a tile edit against walkability, visual alignment, occlusion and slot collisions. Approve scale at laptop size before requesting the full asset batch.
+3. **Light shell (M2).** Build a window-sized workspace, collapsible navigation and one accessible context dock. Verify keyboard, narrow viewport, graphics failure and reduced motion.
+4. **Renderer parity (M3).** Extend the existing loader to consume approved manifests, validate geometry and anchors, handle successive attempts, cancel and reconnect. Confirm identical ticket, checks, evidence and verdict after a mid-check theme switch.
+5. **Projects and setup (M4).** Follow the seven stages in UX-FLOW.md. Persist drafts and preferences separately. Qualify real seeded sample and repaired retest on a fresh installation.
+6. **Mechanics (M5).** Recruit and configure only implemented checks. Verify roster changes affect future approved tickets and preserve historic ownership.
+7. **Parallel engine work (M6?7).** Ground new assertions in approved requirements, record reset conditions and classify uncertain results. Check precision, stale issues and replay on held-out variants before expanding autonomy.
+8. **Art integration (M8).** Integrate approved Old Garage first, then Grand Prix. Require layered editable sources, permission records and screenshots in idle, active and evidence states.
+9. **Release and qualification (M9?10).** Verify Windows install, launch, local target, evidence, export, corrected build, relaunch and uninstall. Compare planner modes and report actual costs only on measured runs.
+
+The reference renderer separates tile layers from collision and named spawn metadata. Its theme registry and office floor provide examples of keeping scenery separate from agent state. PitStop uses its existing Pixi host and Tiled loader for these responsibilities. The 14 screenshots map setup, template selection and the worker panel to concrete interactions in [the screen-by-screen review](DESKTOP-EXPERIENCE-PLAN.md). [Reference renderer](https://github.com/HarnessMD/munder-difflin/blob/2108cc7d71778a271b466b8ba57615445a145263/src/renderer/src/scene/office/TiledMapRenderer.ts) ? [Reference routing](https://github.com/HarnessMD/munder-difflin/blob/2108cc7d71778a271b466b8ba57615445a145263/src/renderer/src/scene/office/pathfinding.ts) ? [First-hour flow](https://munderdiffl.in/blog/your-first-hour-with-munder-difflin/)
+
 ## V2 audit and release sequence
 
 Desktop and QA-engine milestones have independent acceptance gates. V2 takes precedence over the historical cloud roadmap below.

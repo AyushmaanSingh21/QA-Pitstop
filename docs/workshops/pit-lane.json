@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "pit-lane",
+  "name": "Grand Prix Pit Lane",
+  "map": "public/art/production/pit-lane/workshop.tmj",
+  "grid": {
+    "columns": 40,
+    "rows": 24,
+    "tileSize": 16
+  },
+  "capacity": 4,
+  "tilesets": [
+    "pit-lane/pit-lane-floor-tiles",
+    "pit-lane/pit-garage-wall-tiles"
+  ],
+  "preview": "pit-lane/grand-prix-preview",
+  "vehicle": "pit-lane/formula-car",
+  "layers": {
+    "ground": "Ground",
+    "markings": "Markings",
+    "furniture": "Furniture",
+    "collision": "Collision",
+    "anchors": "Anchors",
+    "foreground": "Foreground",
+    "lighting": "Lighting"
+  },
+  "anchors": {
+    "entry": "entry",
+    "service": "car",
+    "exit": "exit",
+    "handoff": "handoff",
+    "report": "report"
+  },
+  "crew": {
+    "foreman": {
+      "home": "foreman.home",
+      "work": "foreman.home",
+      "sheet": "pit-lane/foreman-crew",
+      "portrait": "pit-lane/foreman-portrait"
+    },
+    "wrench": {
+      "home": "wrench.home",
+      "work": "wrench.work",
+      "sheet": "pit-lane/wrench-crew",
+      "portrait": "pit-lane/wrench-portrait"
+    },
+    "polish": {
+      "home": "polish.home",
+      "work": "polish.work",
+      "sheet": "pit-lane/polish-crew",
+      "portrait": "pit-lane/polish-portrait"
+    },
+    "scout": {
+      "home": "scout.home",
+      "work": "scout.work",
+      "sheet": "pit-lane/scout-crew",
+      "portrait": "pit-lane/scout-portrait"
+    }
+  },
+  "palette": [
+    "#323A43",
+    "#EBE4CB",
+    "#B54238"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "old-garage",
+  "name": "Old Garage",
+  "map": "public/art/production/old-garage/workshop.tmj",
+  "grid": {
+    "columns": 40,
+    "rows": 24,
+    "tileSize": 16
+  },
+  "capacity": 4,
+  "tilesets": [
+    "old-garage/classic-floor-tiles",
+    "old-garage/classic-wall-tiles"
+  ],
+  "preview": "old-garage/classic-preview",
+  "vehicle": "old-garage/classic-car-closed",
+  "layers": {
+    "ground": "Ground",
+    "markings": "Markings",
+    "furniture": "Furniture",
+    "collision": "Collision",
+    "anchors": "Anchors",
+    "foreground": "Foreground",
+    "lighting": "Lighting"
+  },
+  "anchors": {
+    "entry": "entry",
+    "service": "car",
+    "exit": "exit",
+    "handoff": "handoff",
+    "report": "report"
+  },
+  "crew": {
+    "foreman": {
+      "home": "foreman.home",
+      "work": "foreman.home",
+      "sheet": "old-garage/foreman-crew",
+      "portrait": "old-garage/foreman-portrait"
+    },
+    "wrench": {
+      "home": "wrench.home",
+      "work": "wrench.work",
+      "sheet": "old-garage/wrench-crew",
+      "portrait": "old-garage/wrench-portrait"
+    },
+    "polish": {
+      "home": "polish.home",
+      "work": "polish.work",
+      "sheet": "old-garage/polish-crew",
+      "portrait": "old-garage/polish-portrait"
+    },
+    "scout": {
+      "home": "scout.home",
+      "work": "scout.work",
+      "sheet": "old-garage/scout-crew",
+      "portrait": "old-garage/scout-portrait"
+    }
+  },
+  "palette": [
+    "#7A5943",
+    "#427D74",
+    "#E9D9AE"
+  ]
+}
