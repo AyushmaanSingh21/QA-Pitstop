@@ -37,7 +37,8 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
   const response = await fetch(root + theme + '.tmj', { signal })
   if (!response.ok) throw Error('Unable to load playground map')
   const map: FloorMap = await response.json()
-  const urls = [...map.tilesets.map(set => root + set.image), config.car, ...roles.map(id => '/art/' + id + '.png')]
+  const backdrops = map.layers.flatMap(layer => layer.visible && layer.image ? [root + layer.image] : [])
+  const urls = [...backdrops, ...map.tilesets.map(set => root + set.image), config.car, ...roles.map(id => '/art/' + id + '.png')]
   Assets.setPreferences({ preferWorkers: false })
   const absolute = (path: string) => new URL(path, document.baseURI).href
   const textures = await Assets.load<Texture>(urls.map(absolute))
@@ -77,7 +78,11 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
     }
     for (const layer of map.layers) {
       if (!layer.visible) continue
-      if (layer.type === 'tilelayer') {
+      if (layer.type === 'imagelayer' && layer.image) {
+        const room = app.stage.addChild(new Sprite(sheets[root + layer.image]))
+        room.setSize(width,height)
+        room.eventMode = 'none'
+      } else if (layer.type === 'tilelayer') {
         const plane = app.stage.addChild(new Container())
         plane.eventMode = 'none'
         layer.data?.forEach((gid, i) => {
@@ -120,6 +125,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
     })
     let sample = -1, sampledAt = 0, jobId = ''
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const reduced = () => motion.matches || localStorage.getItem('pitstop.low-resource') === 'true'
     function draw() {
       const run = getRun()
       const now = performance.now()
@@ -133,22 +139,23 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
       const start = events.find(e => e.type === 'job.started')
       const end = events.find(e => e.type === 'job.completed')
       const interrupted = run.cancelled || run.live?.status === 'failed'
-      const arrival = start ? (motion.matches ? 1 : clamp((t - start.at) / 2)) : 0
-      const departure = end ? (motion.matches ? 1 : clamp((t - end.at) / 3)) : 0
+      const arrival = start ? (reduced() ? 1 : clamp((t - start.at) / 2)) : 0
+      const departure = end ? (reduced() ? 1 : clamp((t - end.at) / 3)) : 0
       const parked = arrival * (1 - departure)
       car.visible = !!start && departure < 1
       car.position.set(entry.x + (bay.x - entry.x) * parked, entry.y + (bay.y - entry.y) * parked)
       car.zIndex = car.y + config.carHeight / 2
+      const latest = [...events].reverse()
       for (const { role, path, actor, sprite, strip, tag, alert } of actors) {
-        const assigned = events.find(e => e.type === 'agent.assigned' && e.role === role)
-        const completed = events.find(e => e.type === 'agent.completed' && e.role === role)
-        const working = events.some(e => e.type === 'agent.working' && e.role === role)
+        const assigned = latest.find(e => e.type === 'agent.assigned' && e.role === role)
+        const completed = latest.find(e => e.type === 'agent.completed' && e.role === role && e.seq > (assigned?.seq ?? 0))
+        const working = latest.find(e => (e.type === 'agent.working' && e.role === role) || (e.type === 'check.completed' && e.check.owner === role))?.type === 'agent.working'
         const travel = Math.max(0.3, (path.length - 1) / 4)
         const fraction = interrupted || !assigned ? 0 : completed
-          ? 1 - (motion.matches ? 1 : clamp((t - completed.at) / travel))
-          : motion.matches ? 1 : clamp((t - assigned.at) / travel)
+          ? 1 - (reduced() ? 1 : clamp((t - completed.at) / travel))
+          : reduced() ? 1 : clamp((t - assigned.at) / travel)
         const point = along(path, fraction, !!completed)
-        const step = motion.matches || interrupted ? 0 : Math.floor(t * 4) % 2
+        const step = reduced() || interrupted ? 0 : Math.floor(t * 4) % 2
         const onTask = role === 'foreman' ? !!start && !end : working && !completed && fraction === 1
         const frame = fraction > 0 && fraction < 1 ? point.frame + step : onTask && !interrupted ? 9 + step : completed ? 11 : 0
         actor.position.set(Math.round(point.x), Math.round(point.y))
@@ -159,7 +166,7 @@ export async function createGarage(host: HTMLElement, theme: Playground, select:
       }
     }
     draw()
-    app.ticker.maxFPS = 24
+    app.ticker.maxFPS = reduced() ? 8 : 24
     app.ticker.add(draw)
     host.appendChild(app.canvas)
     app.start()

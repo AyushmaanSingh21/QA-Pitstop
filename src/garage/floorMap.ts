@@ -1,6 +1,6 @@
 export const playgrounds = {
-  'old-garage': { name: 'Old Garage', car: '/art/car.png', carWidth: 53, carHeight: 84 },
-  'pit-lane': { name: 'Grand Prix Pit Lane', car: '/art/floors/single-seater.png', carWidth: 56, carHeight: 92 },
+  'old-garage': { name: 'Old Garage', car: '/art/car.png', carWidth: 112, carHeight: 152 },
+  'pit-lane': { name: 'Grand Prix Pit Lane', car: '/art/floors/single-seater.png', carWidth: 112, carHeight: 150 },
 } as const
 export type Playground = keyof typeof playgrounds
 export type Point = { x: number; y: number }
@@ -11,7 +11,7 @@ export type FloorMap = {
   tilewidth: number
   tileheight: number
   tilesets: { image: string; firstgid: number; tilecount: number; columns: number; tilewidth: number; tileheight: number }[]
-  layers: { name: string; type: string; visible: boolean; data?: number[]; objects?: MapObject[] }[]
+  layers: { name: string; type: string; visible: boolean; image?: string; data?: number[]; objects?: MapObject[] }[]
 }
 
 /** Find an orthogonal route between two named Tiled points, in world pixels. */
