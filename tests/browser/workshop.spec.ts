@@ -13,13 +13,14 @@ test('the car and specialist sprites open their corresponding inspectors', async
     await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
   }
-  await selectSprite(514, 309, 'Job summary')
-  await selectSprite(497, 142, 'Wrench')
+  // Positions follow the painted-room anchors (480 x 288 world, drawn into a 960 x 540 frame).
+  await selectSprite(480, 345, 'Job summary')
+  await selectSprite(464, 425, 'Wrench')
   const picker = page.getByRole('combobox', { name: 'Playground' })
   await picker.selectOption('pit-lane')
   await expect(canvas).toBeVisible()
-  await selectSprite(514, 309, 'Job summary')
-  await selectSprite(497, 142, 'Wrench')
+  await selectSprite(480, 290, 'Job summary')
+  await selectSprite(496, 400, 'Wrench')
   await expect(page.getByRole('button', { name: /Checkout button unresponsive/ })).toBeVisible()
   await page.reload()
   await expect(picker).toHaveValue('pit-lane')

@@ -1,6 +1,24 @@
 export const playgrounds = {
-  'old-garage': { name: 'Old Garage', car: '/art/car.png', carWidth: 112, carHeight: 152 },
-  'pit-lane': { name: 'Grand Prix Pit Lane', car: '/art/floors/single-seater.png', carWidth: 112, carHeight: 150 },
+  'old-garage': {
+    name: 'Classic Garage',
+    blurb: 'A brick service bay for a friendly, versatile crew.',
+    preview: '/art/v2/rooms/classic-preview.webp',
+    car: '/art/v2/cars/coupe.png',
+    carOpen: '/art/v2/cars/coupe-open.png',
+    carGlow: '/art/v2/cars/coupe-glow.png',
+    carWidth: 62,
+    carHeight: 95,
+  },
+  'pit-lane': {
+    name: 'Grand Prix Pit Lane',
+    blurb: 'A race-ready pit box built for speed.',
+    preview: '/art/v2/rooms/grand-prix-preview.webp',
+    car: '/art/v2/cars/formula.png',
+    carOpen: '/art/v2/cars/formula-open.png',
+    carGlow: '/art/v2/cars/formula-glow.png',
+    carWidth: 60,
+    carHeight: 99,
+  },
 } as const
 export type Playground = keyof typeof playgrounds
 export type Point = { x: number; y: number }
