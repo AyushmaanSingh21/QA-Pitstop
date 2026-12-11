@@ -1716,6 +1716,7 @@ button.record-line:hover {
 .tile {
   display: grid;
   grid-template-rows: auto 1fr auto;
+  align-content: start;
   gap: 12px;
   padding: 18px;
   border-radius: var(--radius);
@@ -1748,6 +1749,54 @@ button.record-line:hover {
 }
 .tile-head .chip {
   margin-left: auto;
+  align-self: flex-start;
+}
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--amber-wash);
+  border: 1px solid var(--amber-line);
+  color: var(--amber-ink);
+  flex-shrink: 0;
+}
+.tile-body {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.tile-body p,
+.tile > p {
+  color: var(--ink-2);
+}
+.tile dl {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+  font-size: 14px;
+}
+.tile dt {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tile dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.pixel-name {
+  font: 400 11px var(--pixel) !important;
+  letter-spacing: 0.02em;
+}
+.chief-tile {
+  background: linear-gradient(180deg, var(--amber-wash), var(--surface) 70%);
+  border-color: var(--amber-line);
 }
 .tile > p {
   color: var(--ink-2);

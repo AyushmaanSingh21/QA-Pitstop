@@ -21,7 +21,7 @@ import type { RecordEntry } from '../inspection/store'
 import { inspect } from '../ui/context'
 import { Summary } from '../ui/Details'
 import { Dialog } from '../ui/Dialog'
-import { BayPicker, CrewPicker, Diagnostics, ProviderSettings } from './Setup'
+import { BayPicker, Diagnostics, ProviderSettings } from './Setup'
 import { duties, localTarget, type Profile, type Project } from './profile'
 import { portrait } from '../ui/art'
 
@@ -142,37 +142,56 @@ function Projects({ profile, update, intake }: Pick<Props, 'profile' | 'update' 
       </label>
       {!rows.length && (
         <div className="paper empty-project">
-          <img src="/art/car.png" alt="" />
+          <img src="/art/v2/cars/coupe.png" alt="" />
           <h2>{query ? 'No matching projects' : 'Bring your first car into the bay'}</h2>
           <p>
             {query
               ? 'Try another name or local address.'
               : 'Save a running local website, then approve its checks at service intake.'}
           </p>
+          {!query && (
+            <button className="primary" onClick={() => start()}>
+              <Plus size={16} />
+              Add project
+            </button>
+          )}
         </div>
       )}
-      {rows.map((p) => (
-        <article className="paper record-line" key={p.id}>
-          <FolderOpen />
-          <div>
-            <h3>{p.name}</h3>
-            <code>{p.url}</code>
-            <p>{p.goal}</p>
-          </div>
-          <button className="secondary" onClick={() => start(p)}>
-            Edit
-          </button>
-          <button
-            className="primary"
-            onClick={() => {
-              update({ selected: p.id })
-              intake(p)
-            }}
-          >
-            Service intake
-          </button>
-        </article>
-      ))}
+      {!!rows.length && (
+        <div className="card-grid">
+          {rows.map((p) => (
+            <article className="tile" key={p.id}>
+              <div className="tile-head">
+                <span className="tile-icon">
+                  <FolderOpen size={20} />
+                </span>
+                <div>
+                  <h3>{p.name}</h3>
+                  <small>
+                    <code>{p.url}</code>
+                  </small>
+                </div>
+                {profile.selected === p.id && <span className="chip amber">selected</span>}
+              </div>
+              <p>{p.goal}</p>
+              <div className="tile-actions">
+                <button
+                  className="primary"
+                  onClick={() => {
+                    update({ selected: p.id })
+                    intake(p)
+                  }}
+                >
+                  Service intake
+                </button>
+                <button className="ghost" onClick={() => start(p)}>
+                  Edit
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
       {edit && (
         <Dialog title={edit.id ? 'Edit project' : 'Add project'} close={() => setEdit(null)}>
           <form
@@ -235,54 +254,48 @@ export function StationPages(props: Props) {
   const current = records.find((r) => r.job.id === which) ?? record
   const view = inspect(current)
   if (page === 'projects') return <Projects {...props} />
-  if (page === 'crew')
-    return (
-      <>
-        <Heading
-          title="Inspection crew"
-          hint="Recruit mechanics for future service tickets. Active assignments keep their original owners."
-        />
-        <div className="chief-card">
-          <img src={portrait('foreman')} alt="" />
-          <div>
-            <h2>{profile.chief}</h2>
-            <p>Required · service lead and plan coordination</p>
-          </div>
-        </div>
-        <CrewPicker roles={profile.roles} change={(roles) => update({ roles })} />
-        {!profile.roles.length && (
-          <p role="status">Recruit a mechanic before starting another ticket.</p>
-        )}
-        <h3>Planned mechanics</h3>
-        <p>Turbo · Inspector · Circuit · Shield · Replay</p>
-      </>
-    )
+  if (page === 'crew') return <CrewPage profile={profile} update={update} />
   if (page === 'capabilities')
     return (
       <>
         <Heading
           title="Capabilities"
-          hint="Tools installed with the local runner and inputs each mechanic needs."
+          hint="What each mechanic can reach: the tools installed with the local runner and the inputs each check needs."
         />
-        <div className="cap-grid">
+        <div className="card-grid">
           {specialists.map((id) => (
-            <article className="paper capability" key={id}>
-              <img src={portrait(id)} alt="" />
-              <small>{crew[id].name}</small>
-              <h2>{crew[id].role}</h2>
-              <code>{duties[id].tool}</code>
-              <p>{duties[id].checks}</p>
-              <h4>Required inputs</h4>
-              <p>{duties[id].needs}</p>
-              <button
-                className="secondary"
-                onClick={() => {
-                  update({ roles: [id] })
-                  props.intake()
-                }}
-              >
-                Prepare inspection <ArrowRight size={14} />
-              </button>
+            <article className="tile" key={id}>
+              <div className="tile-head">
+                <img src={portrait(id)} alt="" />
+                <div>
+                  <h3>{crew[id].role}</h3>
+                  <small className="pixel-name">{crew[id].name}</small>
+                </div>
+                <span className="chip">Built in</span>
+              </div>
+              <div className="tile-body">
+                <p>{duties[id].checks}</p>
+                <dl>
+                  <dt>Needs</dt>
+                  <dd>{duties[id].needs}</dd>
+                </dl>
+                <div className="tile-tags">
+                  {duties[id].tool.split(' · ').map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="tile-actions">
+                <button
+                  className="primary"
+                  onClick={() => {
+                    update({ roles: [id] })
+                    props.intake()
+                  }}
+                >
+                  Prepare inspection <ArrowRight size={14} />
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -483,6 +496,105 @@ export function StationPages(props: Props) {
           </p>
         )}
       </div>
+    </>
+  )
+}
+
+const planned = [
+  ['turbo', 'Turbo', 'Performance', 'Load-time budgets and long tasks on the pages you approve.'],
+  ['inspector', 'Inspector', 'Accessibility', 'Full axe-core audits, focus order and contrast across viewports.'],
+  ['circuit', 'Circuit', 'Network & APIs', 'Failed requests, slow endpoints and console errors behind each journey.'],
+  ['shield', 'Shield', 'Security', 'Headers, mixed content and exposed secrets on local builds.'],
+  ['replay', 'Replay', 'Session playback', 'Recorded traces you can scrub beside each finding.'],
+] as const
+function CrewPage({ profile, update }: Pick<Props, 'profile' | 'update'>) {
+  const [tab, setTab] = useState<'roster' | 'planned'>('roster')
+  return (
+    <>
+      <Heading
+        title="Crew"
+        hint="Who works your tickets. Recruits join future service tickets; active tickets keep their owners."
+      />
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'roster'} onClick={() => setTab('roster')}>
+          On the roster <span>{profile.roles.length + 1}</span>
+        </button>
+        <button role="tab" aria-selected={tab === 'planned'} onClick={() => setTab('planned')}>
+          Joining later <span>{planned.length}</span>
+        </button>
+      </div>
+      {tab === 'roster' ? (
+        <div className="card-grid">
+          <article className="tile chief-tile">
+            <div className="tile-head">
+              <img src={portrait('foreman')} alt="" />
+              <div>
+                <h3>{profile.chief}</h3>
+                <small>Service lead</small>
+              </div>
+              <span className="chip amber">chief</span>
+            </div>
+            <p>Assigns approved checks, keeps the task board, replays failures and files the service report.</p>
+            <div className="tile-tags">
+              <span>Required</span>
+              <span>Deterministic planning</span>
+            </div>
+          </article>
+          {specialists.map((id) => {
+            const on = profile.roles.includes(id)
+            return (
+              <article className={'tile' + (on ? '' : ' muted')} key={id}>
+                <div className="tile-head">
+                  <img src={portrait(id)} alt="" />
+                  <div>
+                    <h3>{crew[id].name}</h3>
+                    <small>{crew[id].role}</small>
+                  </div>
+                  <span className={'chip' + (on ? ' amber' : '')}>{on ? 'recruited' : 'benched'}</span>
+                </div>
+                <p>{duties[id].checks}</p>
+                <div className="tile-actions">
+                  <button
+                    className={on ? 'secondary' : 'primary'}
+                    aria-pressed={on}
+                    aria-label={(on ? 'Bench ' : 'Recruit ') + crew[id].name}
+                    disabled={on && profile.roles.length === 1}
+                    onClick={() =>
+                      update({ roles: on ? profile.roles.filter((r) => r !== id) : [...profile.roles, id] })
+                    }
+                  >
+                    {on ? (
+                      <>
+                        <Check size={15} /> Recruited
+                      </>
+                    ) : (
+                      <>
+                        <Plus size={15} /> Recruit
+                      </>
+                    )}
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="card-grid">
+          {planned.map(([id, name, role, text]) => (
+            <article className="tile muted" key={id}>
+              <div className="tile-head">
+                <img src={portrait(id)} alt="" />
+                <div>
+                  <h3>{name}</h3>
+                  <small>{role}</small>
+                </div>
+                <span className="chip">planned</span>
+              </div>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      )}
     </>
   )
 }
