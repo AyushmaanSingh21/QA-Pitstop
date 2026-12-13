@@ -18,9 +18,37 @@
         <label for="target">Local website address</label>
         <input id="target" type="url" required placeholder="http://localhost:5173/" spellcheck="false" aria-describedby="hint">
         <small id="hint">Include the port shown by your development server.</small>
-        <label class="provider"><input type="checkbox" id="ai"><span><b>Use hosted Foreman</b><small>Optional. Sends check IDs and control counts to your configured model and saves your configured OpenAI key with Windows encryption.</small></span></label>
-        <button>Connect local runner</button>
-        <p role="status" aria-live="polite"></p>
+        <label class="provider"><input type="checkbox" id="full" checked><span><b>Full check-up</b><small>About 40 security, reliability, accessibility and performance checks made for AI-built apps. Turn off for the quick layout check only.</small></span></label>
+        <fieldset class="project">
+          <legend>Project folder <small>Optional. PitStop only reads it.</small></legend>
+          <div class="row"><output id="project-path">None chosen</output><button type="button" id="pick" class="ghost">Choose…</button><button type="button" id="clear" class="ghost" hidden>Clear</button></div>
+          <small>Adds code checks: keys in source and git history, .env files, database rules, webhooks and SQL.</small>
+        </fieldset>
+        <details id="crew-settings">
+          <summary>AI crew settings · bring your own key</summary>
+          <label for="provider">Provider</label>
+          <select id="provider">
+            <option value="gemini">Google Gemini (free key from AI Studio)</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Ollama on this computer (no key)</option>
+            <option value="openai_compatible">Other OpenAI-compatible server</option>
+          </select>
+          <label for="model">Model</label>
+          <input id="model" list="models" spellcheck="false" autocomplete="off">
+          <datalist id="models"></datalist>
+          <label for="key">API key</label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false">
+          <small id="key-hint"></small>
+          <label for="base">Base URL <small>Only for Ollama or other servers. Leave blank for the default.</small></label>
+          <input id="base" type="text" inputmode="url" spellcheck="false" autocomplete="off">
+          <div class="row"><button type="button" id="save" class="ghost">Save settings</button><button type="button" id="test" class="ghost">Test connection</button><button type="button" id="forget" class="ghost" hidden>Forget key</button></div>
+          <p id="crew-status" role="status" aria-live="polite"></p>
+        </details>
+        <label class="provider"><input type="checkbox" id="crew"><span><b>Use the AI crew</b><small>The crew plans, explores with Playwright screenshots and proposes extra checks using your key. Page text is sent with secrets redacted; the browser engine still decides every result.</small></span></label>
+        <button id="connect">Connect local runner</button>
+        <p id="status" role="status" aria-live="polite"></p>
       </form>
       <button type="button" id="preview">Try the sample playground</button>
     </section>

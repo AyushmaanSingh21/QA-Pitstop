@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, net, protocol, session, safeStorage } = require('electron')
+const { app, BrowserWindow, dialog, ipcMain, net, protocol, session, safeStorage } = require('electron')
 if (require('electron-squirrel-startup')) return
 const fs = require('node:fs')
 const { spawn } = require('node:child_process')
@@ -44,22 +44,112 @@ ipcMain.handle('service-intake', event => {
   if (event.sender !== win?.webContents || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url.split('#')[0] !== preview) throw Error('Unavailable')
   return win.loadURL(setup)
 })
-ipcMain.handle('start-local', async (event, raw, ai) => {
+// Bring-your-own-key crew settings. Keys live only in Windows-encrypted files under userData and are
+// handed to the runner through its environment; they never reach the renderer again.
+const PROVIDERS = ['gemini', 'openai', 'anthropic', 'openrouter', 'ollama', 'openai_compatible']
+const KEYLESS = new Set(['ollama', 'openai_compatible'])
+const KEY_VARIABLES = ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY',
+  'PITSTOP_API_KEY', 'PITSTOP_PROVIDER', 'PITSTOP_MODEL', 'PITSTOP_CHIEF_MODEL', 'PITSTOP_BASE_URL']
+const defaults = { provider: 'gemini', model: 'gemini-2.5-flash', baseUrl: '', project: '', crew: false, full: true }
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json')
+const keyFile = provider => path.join(app.getPath('userData'), 'keys', provider + '.bin')
+function validSettings(raw) {
+  const value = { ...defaults, ...(raw && typeof raw === 'object' ? raw : {}) }
+  if (!PROVIDERS.includes(value.provider)) throw Error('Unknown provider')
+  if (typeof value.model !== 'string' || !/^[\w.:/@+-]{0,120}$/.test(value.model)) throw Error('Invalid model name')
+  if (typeof value.baseUrl !== 'string' || value.baseUrl.length > 300) throw Error('Invalid base URL')
+  if (value.baseUrl) {
+    const url = new URL(value.baseUrl)
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw Error('Invalid base URL')
+  }
+  if (typeof value.project !== 'string' || (value.project && !(path.isAbsolute(value.project) && fs.existsSync(value.project) && fs.statSync(value.project).isDirectory()))) throw Error('Project folder not found')
+  return { provider: value.provider, model: value.model, baseUrl: value.baseUrl.replace(/\/+$/, ''), project: value.project, crew: value.crew === true, full: value.full !== false }
+}
+function readSettings() {
+  try { return validSettings(JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))) } catch { return { ...defaults } }
+}
+function readKey(provider) {
+  try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(fs.readFileSync(keyFile(provider))) : '' } catch { return '' }
+}
+function runnerPath() {
+  const runtime = app.isPackaged ? path.join(process.resourcesPath, 'runtime') : path.join(__dirname, 'runtime')
+  return { runtime, executable: path.join(runtime, 'pitstop-runner', 'pitstop-runner.exe') }
+}
+function runnerEnvironment(settings, crew) {
+  const environment = { ...process.env }
+  for (const name of KEY_VARIABLES) delete environment[name]
+  if (!crew) return environment
+  if (!settings.model) throw Error('Choose a model for the AI crew')
+  const key = readKey(settings.provider)
+  if (!key && !KEYLESS.has(settings.provider)) throw Error('Save an API key for ' + settings.provider + ' first')
+  if (settings.provider === 'openai_compatible' && !settings.baseUrl) throw Error('Enter the base URL of your OpenAI-compatible server')
+  return { ...environment, PITSTOP_PROVIDER: settings.provider, PITSTOP_MODEL: settings.model,
+    ...(key ? { PITSTOP_API_KEY: key } : {}), ...(settings.baseUrl ? { PITSTOP_BASE_URL: settings.baseUrl } : {}) }
+}
+ipcMain.handle('settings-get', event => {
+  if (!trusted(event, setup)) throw Error('Unavailable')
+  return { ...readSettings(), encryption: safeStorage.isEncryptionAvailable(),
+    savedKeys: Object.fromEntries(PROVIDERS.map(provider => [provider, fs.existsSync(keyFile(provider))])) }
+})
+ipcMain.handle('settings-save', (event, raw, key) => {
+  if (!trusted(event, setup)) throw Error('Unavailable')
+  const settings = validSettings(raw)
+  fs.mkdirSync(app.getPath('userData'), { recursive: true })
+  fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2))
+  if (typeof key === 'string' && key.trim()) {
+    if (!safeStorage.isEncryptionAvailable()) throw Error('Windows credential encryption is unavailable')
+    if (key.trim().length > 400 || /\s/.test(key.trim())) throw Error('That does not look like an API key')
+    fs.mkdirSync(path.dirname(keyFile(settings.provider)), { recursive: true })
+    fs.writeFileSync(keyFile(settings.provider), safeStorage.encryptString(key.trim()))
+  }
+  return true
+})
+ipcMain.handle('settings-forget-key', (event, provider) => {
+  if (!trusted(event, setup) || !PROVIDERS.includes(provider)) throw Error('Unavailable')
+  fs.rmSync(keyFile(provider), { force: true })
+  return true
+})
+ipcMain.handle('pick-project', async event => {
+  if (!trusted(event, setup)) throw Error('Unavailable')
+  const result = await dialog.showOpenDialog(win, { title: 'Choose your project folder (PitStop only reads it)', properties: ['openDirectory'] })
+  return result.canceled ? '' : result.filePaths[0]
+})
+ipcMain.handle('test-crew', async event => {
+  if (!trusted(event, setup)) throw Error('Unavailable')
+  const settings = readSettings()
+  let environment
+  try { environment = runnerEnvironment(settings, true) } catch (error) { return { ok: false, error: error.message } }
+  const { runtime, executable } = runnerPath()
+  return await new Promise(resolve => {
+    const check = spawn(executable, ['crew-check'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...environment, PLAYWRIGHT_BROWSERS_PATH: path.join(runtime, 'browsers') } })
+    let output = ''
+    const timer = setTimeout(() => { check.kill(); resolve({ ok: false, error: 'The provider did not answer within 60 seconds' }) }, 60000)
+    check.stdout.on('data', chunk => { output += chunk })
+    check.once('error', () => { clearTimeout(timer); resolve({ ok: false, error: 'The bundled runner is unavailable' }) })
+    check.once('close', () => {
+      clearTimeout(timer)
+      try {
+        const result = JSON.parse(output.trim().split('\n').pop())
+        resolve({ ok: result.ok === true, error: typeof result.error === 'string' ? result.error : undefined,
+          tool_calling: result.tool_calling === true, provider: result.provider, model: result.model })
+      } catch { resolve({ ok: false, error: 'The runner returned no answer' }) }
+    })
+  })
+})
+ipcMain.handle('start-local', async (event, raw, options) => {
   if (!trusted(event, setup) || child) throw Error('Unavailable')
   const target = new URL(raw)
   if (target.protocol !== 'http:' || !['localhost','127.0.0.1','[::1]'].includes(target.hostname) || target.username || target.password || target.search || target.hash) throw Error('Invalid target')
-  const runtime = app.isPackaged ? path.join(process.resourcesPath,'runtime') : path.join(__dirname,'runtime')
-  const environment = {...process.env}
-  delete environment.OPENAI_API_KEY
-  if (ai === true) {
-    if (!safeStorage.isEncryptionAvailable() || !environment.PITSTOP_MODEL) throw Error('Configure a model and OS credential storage')
-    const vault = path.join(app.getPath('userData'),'provider-key.bin')
-    if(process.env.OPENAI_API_KEY) fs.writeFileSync(vault,safeStorage.encryptString(process.env.OPENAI_API_KEY))
-    environment.OPENAI_API_KEY = safeStorage.decryptString(fs.readFileSync(vault))
-  }
+  const { runtime, executable } = runnerPath()
+  const settings = readSettings()
+  const crew = options?.crew === true, full = crew || options?.full === true
+  const project = options?.project === true && settings.project ? settings.project : ''
+  const environment = runnerEnvironment(settings, crew)
   token = randomBytes(32).toString('hex')
-  const worker = spawn(path.join(runtime,'pitstop-runner','pitstop-runner.exe'),
-    ['serve','--desktop-parent','--port','0','--url',target.href,'--authorize-origin',target.origin,'--data',path.join(app.getPath('userData'),'runner'),...(ai===true?['--ai']:[])],
+  const worker = spawn(executable,
+    ['serve','--desktop-parent','--port','0','--url',target.href,'--authorize-origin',target.origin,'--data',path.join(app.getPath('userData'),'runner'),
+      ...(full?['--full']:[]),...(crew?['--crew']:[]),...(project?['--project',project]:[])],
     {windowsHide:true, stdio:['pipe','pipe','ignore'],env:{...environment,PITSTOP_TOKEN:token,PLAYWRIGHT_BROWSERS_PATH:path.join(runtime,'browsers')}})
   child = worker
   worker.once('close', () => {

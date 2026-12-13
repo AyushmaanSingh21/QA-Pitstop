@@ -27,3 +27,16 @@ button:disabled { opacity: .65; cursor: progress }
   .bay { height: 180px }
   .bay img { height: 75%; width: auto }
 }
+input[type=password], input[type=text], select { width: 100%; padding: 10px 13px; margin: 6px 0; border-radius: 6px; font: inherit; background: #15171b; color: inherit; border: 1px solid #80776a }
+fieldset.project { border: 1px solid #48444a; border-radius: 8px; padding: 10px 14px 12px; margin: 4px 0 14px }
+fieldset.project legend { font-weight: 600; padding: 0 6px }
+fieldset.project legend small { display: inline; margin-left: 6px }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 }
+.row output { flex: 1 1 12rem; font: .85rem Consolas, monospace; color: #e5dccb; overflow-wrap: anywhere }
+button.ghost { width: auto; padding: 8px 12px; background: #303638; color: #fff0da; font-weight: 600 }
+button.ghost:hover { background: #3c4446 }
+details#crew-settings { border: 1px solid #48444a; border-radius: 8px; padding: 10px 14px; margin: 4px 0 }
+details#crew-settings summary { cursor: pointer; font-weight: 600 }
+details#crew-settings label { display: block; margin-top: 10px }
+details#crew-settings label small { display: inline; margin-left: 4px }
+#crew-status:empty, #status:empty { margin: 0 }

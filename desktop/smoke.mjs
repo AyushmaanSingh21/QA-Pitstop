@@ -26,6 +26,8 @@ try {
     args:[...args,'--hidden-smoke','--user-data-dir='+profile]})
   const page = await application.firstWindow()
   await page.locator('input[type=url]').fill('http://127.0.0.1:'+fixture.address().port+'/')
+  // The basic suite keeps this smoke test fast; the full check-up has its own backend tests.
+  await page.getByLabel(/Full check-up/).uncheck()
   await page.getByRole('button',{name:'Connect local runner'}).click()
   await page.getByLabel('Check an in-page button').check({timeout:60000})
   await page.getByLabel('Button name').fill('Show sizes')
