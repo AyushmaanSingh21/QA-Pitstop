@@ -45,6 +45,49 @@ uv run python -m pitstop inspect --url http://localhost:5173/ --authorize-origin
 - Deterministic planning runs without an API key. To enable hosted prioritization, set `OPENAI_API_KEY` and `PITSTOP_MODEL` in your environment, then run `uv run --extra ai python -m pitstop serve ... --ai` using the same suite and origin arguments. Foreman sends fixed check IDs and aggregate control counts in a single Responses API request. Tool results, page text, screenshots and credentials stay local. The SDK has a 512-token output limit and tracing is disabled. If prioritization fails, an event records the fallback to the declared plan.
 - To run the backend tests, build the frontend, install Chromium, then run `uv run --locked python -m pytest -q -s`. This includes the integrated production garage against a real fixture server.
 
+## Full check-up for AI-built apps
+
+The full check-up adds about 40 checks drawn from the usual "before you deploy" lists. They cover leaked keys, served `.env` and `.git` files, source maps, security headers, CORS, cookies, CSRF, private pages, XSS and SQL injection probes, sign-in rate limits, API failures and loading states, console errors, mobile layout, full axe-core accessibility and load speed. Every browser finding is replayed in a fresh context before it is reported as confirmed. No model or key is needed for any of it.
+
+```sh
+uv run python -m pitstop serve --url http://localhost:5173/ --authorize-origin http://localhost:5173 --full --project ../my-app
+```
+
+- `--project` grants read-only access to your project folder. It enables code checks: keys in source and in the last 300 commits, committed `.env` files, browser-exposed `NEXT_PUBLIC_`/`VITE_` secrets, Supabase RLS and Firestore rules, unsigned webhooks, string-built SQL, raw-HTML rendering, debug flags, error monitoring and rate limiting. The folder can only be granted on the command line, never through the API.
+- The permission level is chosen in the garage. Levels are 0 (observe), 1 (interact, the default), 2 (submit forms with test data) and 3 (also send injection markers and 12 rapid sign-in attempts). Use levels 2 and 3 only against local or staging data. Pages that must require sign-in can be listed so the access check gives a firm answer.
+- To see every row fire, run `uv run python -m pitstop fixture` and inspect `http://127.0.0.1:8766/vibe/broken/` (one defect per check), then `/vibe/corrected/` (all clean).
+
+### The report
+
+The report opens with **Ready to deploy? Ready to ship / Not yet / Couldn't tell**. Failed checks are listed most serious first, each with what was seen, where, why it matters and how to fix it. Each finding also carries a confidence label: **Confirmed twice**, **Found in code**, **Seen once**, **Needs your review** or **Couldn't test**. A checklist covers what cannot be seen from localhost, such as HTTPS, spending caps, backups and dependency audits.
+
+The report ends with a **prompt for your AI coding assistant**. Paste it into Claude Code, Cursor, Codex, Lovable or Bolt. It lists every problem in order, with evidence and the fix, and it contains no secret values (keys are always shown as `[REDACTED OpenAI API key sk-p… #fingerprint]`). Use **Copy prompt**, **Download prompt** or **Export Markdown**.
+
+### AI crew: bring your own key
+
+With a model key, the Crew Chief plans up to six exploration cards. Wrench, Scout, Polish and Locksmith then explore with Playwright: page snapshots, screenshots, clicks and typing within the permission level, plus code search when a project is granted. They can propose up to three extra checks each in the oracle DSL. **Models propose and the engine decides.** A proposal counts only after the engine runs it twice in fresh browser contexts. The Crew Chief also writes a plain-language summary, which is labelled and never changes a result.
+
+```sh
+set PITSTOP_PROVIDER=gemini
+set PITSTOP_MODEL=gemini-2.5-flash
+set GEMINI_API_KEY=your-key
+uv run python -m pitstop crew-check
+uv run python -m pitstop serve --url http://localhost:5173/ --authorize-origin http://localhost:5173 --crew --project ../my-app
+```
+
+| Provider | `PITSTOP_PROVIDER` | Key variable |
+| --- | --- | --- |
+| Google Gemini (recommended to start: free key from [AI Studio](https://aistudio.google.com/apikey)) | `gemini` | `GEMINI_API_KEY` |
+| OpenAI | `openai` | `OPENAI_API_KEY` |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
+| Ollama (local, no key) | `ollama` | none |
+| Any OpenAI-compatible server | `openai_compatible` plus `PITSTOP_BASE_URL` | `PITSTOP_API_KEY` |
+
+`PITSTOP_API_KEY` overrides the provider-specific variable. `PITSTOP_CHIEF_MODEL` can give the Crew Chief a stronger model. `PITSTOP_VISION=0` stops screenshots being sent, and `PITSTOP_TOKEN_BUDGET` caps tokens per run (default 600,000). Consumer subscriptions such as ChatGPT Plus or Google AI Pro do not include API access; create an API key on the provider's developer console. The desktop app stores the key with Windows encryption and has a **Test connection** button.
+
+What leaves your computer: page text and code excerpts with secrets redacted, screenshots (unless vision is off), and the check titles. The key goes only to the endpoint you configured. Everything else stays in `.pitstop/`.
+
 ## Run the standalone demo
 
 ![PitStop QA garage with the crew inspecting a teal car and two simulated findings](docs/garage-preview.webp)

@@ -1,5 +1,43 @@
 # PitStop QA progress
 
+## Full check-up, project scan, BYOK crew and fix prompt · December 13, 2026
+
+The plan is in [docs/agent-orchestration-plan.md](docs/agent-orchestration-plan.md), which also tracks milestone status. This increment adds:
+
+- **Full check-up catalogue.** 18 browser checks and 11 project checks, defined in `pitstop/catalogue.py` and `pitstop/projectscan.py`.
+- **Permission tiers.** Levels 0 to 3.
+- **Read-only project grant.** Given with `--project`.
+- **Secret redaction everywhere.** Covers the ledger, the report, the fix prompt and model input.
+- **Locksmith.** A fourth specialist with its own sprite and floor anchors.
+- **BYOK crew.** Gemini, OpenAI, Anthropic, OpenRouter, Ollama and OpenAI-compatible providers, using the standard library only. It has a versioned prompt per role, a tool gate, a loop guard and a circuit breaker. Agents explore with Playwright and take screenshots.
+- **Engine-verified proposals.** Agent-proposed oracles count only after the engine has run them twice.
+- **Report v2.** Readiness, confidence labels, why and how to fix, a manual checklist and a copyable prompt for the user's AI coding assistant.
+- **Desktop setup.** Provider, model, encrypted key, Test connection and a project picker.
+
+Vibe Shop results, measured by `backend_tests/test_catalogue.py` at tier 3 with the project granted:
+
+| Fixture | Failed | Inconclusive | Passed | Readiness | Time |
+| --- | --- | --- | --- | --- | --- |
+| `/vibe/broken/` | 25 (16 browser, all confirmed twice; 9 found in code) | 2 (raw HTML sink, rate-limit library: both need human judgement) | 3 | Not yet | 96 s |
+| `/vibe/corrected/` | 0 | 0 | 30 | Ready to ship | 52 s |
+
+Every seeded defect was found, and the corrected twin had no false failures. No raw fixture key appears in either report or fix prompt.
+
+`backend_tests/test_crew.py` drives the whole crew against a scripted OpenAI-compatible model. It checks that the Chief's invalid cards and off-site paths are dropped and that the specialist's off-site navigation is refused. It checks that the specialist's attempt to self-approve a business rule is refused, that its valid proposal is run twice by the engine and confirmed, and that its code search reaches the model only in redacted form. The key reaches only the configured endpoint. The run takes 49 s. These are mechanism tests. Agent quality on a real provider has not been measured yet.
+
+Two bugs were found and fixed while measuring:
+
+- **Form-submit race.** The form-probe helper read the old page before a navigating submit landed. Probes now wait for the document to change.
+- **Redirects and the closed proxy.** A same-origin redirect handed back to Chromium escaped to the closed safety proxy, so discovery lost every page after an auth redirect. Redirects are now followed inside the route, and off-site redirects get a neutral stop page.
+
+Verification on this machine:
+
+- Python: 50 of 52 tests passed in 7.5 min. The 2 failures are the integrated-garage tests (`test_repro.py::test_garage_reviews_oracle_and_downloads_its_reproduction`, `test_service.py::test_garage_uses_private_live_evidence`). They time out waiting for **View report** because headless Chromium renders the PixiJS floor in software and starves the inspection browser on this machine. With the garage page closed, the same job finishes in 13 s. Both fail the same way on the previous commit (`f7c2b3f`), so this predates the increment. It still needs a fix, for example pausing the floor ticker in tests or when hidden.
+- Lint, typecheck and production build passed.
+- 4 frontend model tests passed.
+- 5 Chromium UI tests passed with one worker (1.1 min). With default parallel workers, two of them timed out on this machine under load and passed when rerun alone.
+- The packaged Windows runtime and installer were not rebuilt in this increment (M7).
+
 ## Crew task board and Windows 0.2.2 verification
 
 A run now has a floor view and a crew task board. The board groups approved checks by specialist and joins each assignment to its recorded result. A completed finding opens its existing evidence, including the independent replay when available. Demo mode uses its labeled example timeline.
