@@ -16,7 +16,7 @@ from pydantic import (
     model_validator,
 )
 
-Role = Literal["wrench", "polish", "scout"]
+Role = Literal["wrench", "polish", "scout", "locksmith"]
 EventKind = Literal[
     "job.started",
     "job.completed",
@@ -29,6 +29,10 @@ EventKind = Literal[
     "browser.action",
     "check.completed",
     "finding.created",
+    "tool.called",
+    "agent.note",
+    "question.asked",
+    "report.summary",
 ]
 Label = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)
@@ -99,7 +103,26 @@ class Suite(Contract):
     replay_state: Literal["unknown", "stateless_fixture"] = "unknown"
     product_oracle: ProductOracle | None = None
     oracles: list[OracleSpec] = Field(default_factory=list, max_length=8)
+    # Oracles the AI crew proposed during a run, kept so exports replay exactly what was verified.
+    proposed: list[OracleSpec] = Field(default_factory=list, max_length=24)
     revision: Label | None = None
+    # "full" adds the security, reliability, accessibility and performance catalogue.
+    catalogue: Literal["basic", "full"] = "basic"
+    # 0 observe, 1 interact, 2 submit test data, 3 active security probes.
+    tier: int = Field(1, ge=0, le=3)
+    # Read the project folder granted when the runner started (never a path from the API).
+    use_project: bool = False
+    # Let the configured AI crew plan and explore. Findings still come only from the engine.
+    agents: bool = False
+    protected_paths: list[Annotated[str, StringConstraints(pattern=r"^/[^?#\\]*$", max_length=250)]] = Field(
+        default_factory=list, max_length=10)
+
+    @field_validator("protected_paths")
+    @classmethod
+    def local_paths(cls, paths: list[str]) -> list[str]:
+        if any(p.startswith("//") for p in paths):
+            raise ValueError("Protected pages must be local paths")
+        return paths
 
     @field_validator("oracles")
     @classmethod
@@ -130,11 +153,19 @@ class Check(Contract):
     severity: Literal["High", "Medium", "Low"] = "Medium"
     # Changes application state, so replay needs a declared equivalent start state.
     stateful: bool = False
+    category: str | None = None
+    # browser: Chromium against the app; project: read-only scan of the granted folder.
+    surface: Literal["browser", "project"] = "browser"
+    # The Crew Chief or a specialist proposed this check (engine-verified like any other).
+    proposed_by: str | None = None
 
 
 class Observation(Contract):
-    status: Literal["passed", "failed", "blocked", "inconclusive"]
+    status: Literal["passed", "failed", "blocked", "inconclusive", "not_applicable"]
     actual: str
+    # Evidence lines such as file:line, missing headers or affected pages. Secrets are redacted.
+    details: list[str] = Field(default_factory=list)
+    severity: Literal["High", "Medium", "Low"] | None = None
     # Only the deterministic mismatch identity participates in replay matching.
     signature: str | None = None
     requests: int = 0

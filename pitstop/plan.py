@@ -46,12 +46,25 @@ def make_plan(suite: Suite) -> list[Check]:
         plan.append(check("subtotal-v1", "wrench", "Subtotal consistency",
                           f"{rule.requirement} (subtotal = unit price × quantity)",
                           f"Read visible values from {rule.unit_price}, {rule.quantity} and {rule.subtotal}."))
+    for oracle in suite.proposed:
+        from .agents.crew import oracle_check
+        plan.append(oracle_check(oracle, path, oracle.id.split("-", 1)[0] if oracle.id.split("-", 1)[0] in
+                                 ("wrench", "scout", "polish", "locksmith") else "wrench"))
     for oracle in suite.oracles:
         plan.append(Check(
             id=f"oracle-{oracle.id}", owner="wrench", title=oracle.title, path=path,
             expected=f"{oracle.requirement} [{oracle.source.replace('_', ' ')}, oracle v{oracle.version}]",
             steps=[*common, *map(describe, oracle.steps), *map(describe_assertion, oracle.assertions)],
             severity=oracle.severity, stateful=oracle.mutates))
+    if suite.catalogue == "full":
+        from .catalogue import plan_items, to_check
+        # The catalogue's multi-page layout and full axe checks replace the basic ones.
+        plan += [to_check(item, path) for item in plan_items(suite, suite.use_project)]
+        for index, journey in enumerate(suite.journeys):
+            plan.append(check(f"journey-{index}", "scout", f"{journey.persona} journey",
+                              f"Reach {journey.path} and see the heading “{journey.heading}” within 2 seconds.",
+                              f"Follow the declared link “{journey.link}”."))
+        return plan
     for width in (1440, 375):
         plan.append(
             check(

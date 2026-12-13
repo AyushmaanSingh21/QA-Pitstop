@@ -46,6 +46,7 @@ def main():
     cmds = parser.add_subparsers(dest="command", required=True)
     fixture = cmds.add_parser("fixture")
     fixture.add_argument("--port", type=int, default=8766)
+    cmds.add_parser("crew-check", help="Test the configured model key with one tool-calling request")
     for command in ("inspect", "serve"):
         sub = cmds.add_parser(command)
         source = sub.add_mutually_exclusive_group(required=True)
@@ -70,12 +71,27 @@ def main():
             action="store_true",
             help="Send aggregate control counts and check IDs to the configured hosted model",
         )
+        sub.add_argument("--project", type=Path, help="Grant read-only access to this project folder")
+        sub.add_argument("--crew", action="store_true",
+                         help="Enable the AI crew using PITSTOP_PROVIDER, PITSTOP_MODEL and PITSTOP_API_KEY")
+        sub.add_argument("--full", action="store_true", help="Run the full vibe-coder check-up catalogue")
         if command == "serve":
             sub.add_argument("--port", type=int, default=8765)
             sub.add_argument("--desktop-parent", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.command == "fixture":
         uvicorn.run(fixture_app(), host="127.0.0.1", port=args.port, access_log=False)
+        return
+    if args.command == "crew-check":
+        from .agents.providers import CrewConfig, ProviderError, check_connection
+        try:
+            config = CrewConfig.from_env()
+            if config is None:
+                raise ValueError("Set PITSTOP_PROVIDER and PITSTOP_MODEL")
+            print(json.dumps(asyncio.run(check_connection(config))), flush=True)
+        except (ValueError, ProviderError) as error:
+            print(json.dumps({"ok": False, "error": str(error)}), flush=True)
+            raise SystemExit(1) from None
         return
     if args.suite:
         data = json.loads(args.suite.read_bytes())
@@ -87,6 +103,25 @@ def main():
         }
     if args.goal:
         data["goal"] = args.goal
+    if args.full:
+        data["catalogue"] = "full"
+    project = None
+    if args.project:
+        project = args.project.resolve()
+        if not project.is_dir():
+            parser.error("--project must be an existing folder")
+        data.setdefault("use_project", True)
+    crew = None
+    if args.crew:
+        from .agents.providers import CrewConfig
+        try:
+            crew = CrewConfig.from_env()
+        except ValueError as error:
+            parser.error(str(error))
+        if crew is None:
+            parser.error("--crew requires PITSTOP_PROVIDER and PITSTOP_MODEL (and a key for hosted providers)")
+        data.setdefault("agents", True)
+        data["catalogue"] = "full"
     suite = Suite.model_validate(data)
     if local_origin(suite.url) != local_origin(args.authorize_origin):
         parser.error("The suite URL must match the approved origin")
@@ -100,7 +135,7 @@ def main():
             ledger.recover()
             key = ledger.create(suite, make_plan(suite))
             try:
-                asyncio.run(run(ledger, key, suite, prioritize if args.ai else None))
+                asyncio.run(run(ledger, key, suite, prioritize if args.ai else None, crew=crew, project=project))
             finally:
                 print(json.dumps(ledger.report(key), indent=2, ensure_ascii=True))
         else:
@@ -115,7 +150,7 @@ def main():
                 print(f"Garage: http://127.0.0.1:{port}/local", flush=True)
                 if not os.environ.get("PITSTOP_TOKEN"):
                     print(f"Local pairing token: {token}", flush=True)
-                app = local_service(ledger, suite, token, hosted_ai=args.ai)
+                app = local_service(ledger, suite, token, hosted_ai=args.ai, crew=crew, project=project)
                 server = uvicorn.Server(uvicorn.Config(app, access_log=False))
                 if args.desktop_parent:
                     import sys

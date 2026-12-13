@@ -33,7 +33,8 @@ class NewJob(Contract):
     authorized: Literal[True]
 
 
-def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=False):
+def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=False, crew=None,
+                  project: Path | None = None):
     scope = local_origin(template.url)
     tasks: dict[str, asyncio.Task] = {}
 
@@ -68,17 +69,22 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
 
     @app.get("/api/config", dependencies=private)
     async def config():
-        return {"suite": template.model_dump(), "origin": scope, "hosted_ai": hosted_ai}
+        return {"suite": template.model_dump(), "origin": scope, "hosted_ai": hosted_ai,
+                "crew": crew.public() if crew else None, "project": project.name if project else None}
 
     @app.post("/api/jobs", dependencies=private, status_code=201)
     async def create(body: NewJob):
         if local_origin(body.suite.url) != scope:
             raise HTTPException(403, "Target outside approved origin")
+        if body.suite.use_project and project is None:
+            raise HTTPException(400, "No project folder was granted when the runner started")
+        if body.suite.agents and (crew is None or body.suite.catalogue != "full"):
+            raise HTTPException(400, "The AI crew needs a configured model key and the full check-up")
         if any(not task.done() for task in tasks.values()):
             raise HTTPException(409, "The local worker is busy")
         key = ledger.create(body.suite, make_plan(body.suite))
         task = asyncio.create_task(
-            run(ledger, key, body.suite, prioritize if hosted_ai else None)
+            run(ledger, key, body.suite, prioritize if hosted_ai else None, crew=crew, project=project)
         )
         tasks[key] = task
         task.add_done_callback(lambda _: tasks.pop(key, None))
@@ -132,7 +138,7 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
     @app.get("/api/jobs/{key}/reproductions/{oracle_id}", dependencies=private)
     async def reproduction_script(key: UUID, oracle_id: str):
         suite = Suite.model_validate(job(key)["suite"])
-        spec = next((o for o in suite.oracles if o.id == oracle_id), None)
+        spec = next((o for o in [*suite.oracles, *suite.proposed] if o.id == oracle_id), None)
         if spec is None:
             raise HTTPException(404, "Unknown oracle")
         return PlainTextResponse(reproduction(suite, spec), media_type="text/x-python", headers={
@@ -141,18 +147,20 @@ def local_service(ledger: Ledger, template: Suite, token: str, *, hosted_ai=Fals
     @app.get("/api/jobs/{key}/evidence/{name}", dependencies=private)
     async def evidence(key: UUID, name: str):
         job(key)
+        report = ledger.report(key.hex)
         recorded = {
             attempt.get("screenshot")
-            for row in ledger.report(key.hex)["checks"]
+            for row in report["checks"]
             for attempt in row["attempts"]
-        }
+        } | {view["screenshot"] for view in report["agent_views"]}
         if name not in recorded or Path(name).name != name:
             raise HTTPException(404, "Unknown artifact")
         path = ledger.root / key.hex / name
         if not path.is_file():
             raise HTTPException(404, "Missing artifact")
         return FileResponse(
-            path, media_type="image/png", headers={"Cache-Control": "no-store"}
+            path, media_type="image/jpeg" if name.endswith(".jpg") else "image/png",
+            headers={"Cache-Control": "no-store"},
         )
 
     @app.websocket("/ws/jobs/{key}")

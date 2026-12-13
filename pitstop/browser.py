@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+import html
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from time import monotonic
@@ -28,35 +31,80 @@ class Unavailable(Exception):
     """A prerequisite or environment prevented a meaningful assertion."""
 
 
+# Development-server chatter that says nothing about the inspected application.
+DEV_NOISE = re.compile(r"\[vite\]|\[HMR\]|webpack-dev-server|webpack-hmr|Fast Refresh|ERR_BLOCKED_BY_CLIENT|"
+                       r"Download the React DevTools", re.I)
+
+
 class Scope:
     def __init__(self, suite: Suite):
         self.origin = local_origin(suite.url)
+        self.full = suite.catalogue == "full"
+        self.tier = suite.tier
         self.documents = {
             urlsplit(suite.url).path or "/",
             *(j.path for j in suite.journeys),
-            *(path for o in suite.oracles for path in o.paths),
+            *(path for o in [*suite.oracles, *suite.proposed] for path in o.paths),
         }
         self.requests = self.console_errors = self.network_errors = 0
         self.blocked = False
+        self.limit = 800 if self.full else 40
+        self.external: set[str] = set()
+        self.api_calls: list[str] = []
+        self.scripts: list[str] = []
+        self.script_bytes = 0
+        self.errors: list[str] = []
+        self.responses: list[tuple[str, str, int]] = []
+        # Where a redirecting path ended up: a local path, or "external:<host>" for an off-site redirect.
+        self.redirects: dict[str, str] = {}
+        # Set by resilience checks: "fail" answers API calls with 500, "slow" delays them.
+        self.intercept: str | None = None
+
+    def _permitted(self, request, parts) -> bool:
+        same = local_origin(request.url) == self.origin
+        if self.full:
+            if not same:
+                self.external.add(parts.hostname or "")
+                return False
+            return self.requests <= self.limit and (request.method in ("GET", "HEAD") or self.tier >= 2)
+        return (
+            same
+            and request.method == "GET"
+            and self.requests <= 40
+            and request.resource_type in {"document", "script", "stylesheet", "image", "font"}
+            and (request.resource_type != "document" or (parts.path in self.documents and not parts.query))
+        )
 
     async def route(self, route: Route):
         request = route.request
         self.requests += 1
         try:
             parts = urlsplit(request.url)
-            permitted = (
-                local_origin(request.url) == self.origin
-                and request.method == "GET"
-                and self.requests <= 40
-                and request.resource_type
-                in {"document", "script", "stylesheet", "image", "font"}
-                and (
-                    request.resource_type != "document"
-                    or (parts.path in self.documents and not parts.query)
-                )
-            )
+            try:
+                permitted = self._permitted(request, parts)
+            except ValueError:
+                permitted = False
+                if self.full:
+                    self.external.add(parts.hostname or parts.scheme)
             if not permitted:
+                if self.full and parts.hostname and request.resource_type != "document" and (
+                        self.requests <= self.limit and request.method in ("GET", "HEAD")):
+                    # Third-party assets are recorded and skipped without invalidating the check.
+                    await route.abort("blockedbyclient")
+                    return
                 raise Unavailable()
+            api = request.resource_type in ("fetch", "xhr")
+            if api and request.method == "GET":
+                self.api_calls.append(parts.path)
+            if api and self.intercept == "fail":
+                await route.fulfill(status=500, content_type="application/json",
+                                    body='{"error":"PitStop simulated a server failure"}')
+                return
+            if api and self.intercept == "slow":
+                await asyncio.sleep(2.5)
+            if self.full:
+                await self._forward(route, request, parts)
+                return
             # Direct browser traffic has a closed proxy. Fetch approved resources
             # without a redirect chain, browser cookies, or inherited auth headers.
             # Resolve the localhost alias to loopback here, independently of DNS.
@@ -93,10 +141,65 @@ class Scope:
             )
         except (Error, ValueError, Unavailable):
             self.blocked = True
-            await route.abort("blockedbyclient")
+            try:
+                await route.abort("blockedbyclient")
+            except Error:
+                pass
+
+    async def _forward(self, route: Route, request, parts):
+        """Full catalogue: keep cookies and methods, follow same-origin redirects here, never leave the origin.
+
+        The browser runs behind a closed proxy, so a redirect handed back to Chromium would be fetched through
+        that proxy and fail. Redirects are therefore followed in the route and the final response is served.
+        """
+        def loopback(url: str) -> str:
+            bits = urlsplit(url)
+            return bits._replace(netloc=f"127.0.0.1:{bits.port or 80}").geturl() if bits.hostname == "localhost" else url
+
+        headers = {**await request.all_headers(), "host": parts.netloc}
+        response = await route.fetch(url=loopback(request.url), max_redirects=0, timeout=10000, headers=headers)
+        current = request.url
+        for _ in range(5):
+            if not 300 <= response.status < 400:
+                break
+            self.responses.append((request.method, urlsplit(current).path, response.status))
+            location = response.headers.get("location", "")
+            target = urljoin(current, location)
+            try:
+                same = bool(location) and local_origin(target) == self.origin
+            except ValueError:
+                same = False
+            if not same:
+                host = urlsplit(target).hostname or "another site"
+                self.redirects[parts.path] = "external:" + host
+                self.external.add(host)
+                if request.resource_type != "document":
+                    raise Unavailable()
+                await route.fulfill(status=200, content_type="text/html", body=(
+                    "<!doctype html><title>Redirected away</title><p>PitStop stopped a redirect to "
+                    f"{html.escape(host)}. It only inspects the local app.</p>"))
+                return
+            current = target
+            self.redirects[parts.path] = urlsplit(target).path
+            get_headers = {k: v for k, v in headers.items() if not k.startswith("content-")}
+            get_headers["host"] = urlsplit(target).netloc
+            response = await route.fetch(url=loopback(target), method="GET", post_data="", max_redirects=0,
+                                         timeout=10000, headers=get_headers)
+        else:
+            raise Unavailable()
+        if request.resource_type != "document" and response.status >= 400 and response.status not in (401, 403, 404):
+            self.network_errors += 1
+        if request.resource_type == "script":
+            self.scripts.append(parts.path)
+            self.script_bytes += len(await response.body())
+        self.responses.append((request.method, urlsplit(current).path, response.status))
+        await route.fulfill(response=response)
 
     def console(self, message):
-        self.console_errors += int(message.type == "error")
+        if message.type == "error" and not DEV_NOISE.search(message.text):
+            self.console_errors += 1
+            if len(self.errors) < 8:
+                self.errors.append(message.text[:300])
 
 
 @asynccontextmanager
@@ -114,7 +217,14 @@ async def session(browser: Browser, suite: Suite, width: int = 1440):
         await context.route("**/*", scope.route)
 
         async def close_socket(socket):
-            scope.blocked = True
+            # Development servers open same-origin hot-reload sockets; refusing them is harmless.
+            same = False
+            try:
+                same = local_origin(socket.url.replace("ws://", "http://", 1)) == scope.origin
+            except ValueError:
+                pass
+            if not (scope.full and same):
+                scope.blocked = True
             await socket.close()
 
         await context.route_web_socket("**/*", close_socket)
@@ -125,10 +235,12 @@ async def session(browser: Browser, suite: Suite, width: int = 1440):
             "requestfailed",
             lambda _: setattr(scope, "network_errors", scope.network_errors + 1),
         )
-        page.on(
-            "pageerror",
-            lambda _: setattr(scope, "console_errors", scope.console_errors + 1),
-        )
+        def page_error(error):
+            scope.console_errors += 1
+            if len(scope.errors) < 8:
+                scope.errors.append(("Uncaught " + str(error))[:300])
+
+        page.on("pageerror", page_error)
         yield page, scope
     finally:
         await context.close()
@@ -143,27 +255,53 @@ async def open_entry(page: Page, suite: Suite) -> int:
     return response.status
 
 
-async def observed_links(page: Page, approved_paths: set[str]) -> dict:
+PAGE_FACTS = r"""() => {
+  const forms = [...document.forms].slice(0, 8).map((f, index) => ({
+    index, method: (f.getAttribute('method') || 'get').toLowerCase(),
+    action: new URL(f.getAttribute('action') || location.href, location.href).pathname,
+    password: !!f.querySelector('input[type=password]'),
+    file: !!f.querySelector('input[type=file]'),
+    token: [...f.querySelectorAll('input[type=hidden]')].some(i => /csrf|xsrf|token|authenticity/i.test(i.name)),
+    fields: [...f.elements].filter(e => ['INPUT','TEXTAREA','SELECT'].includes(e.tagName) && e.type !== 'hidden').length,
+  }));
+  const html = document.documentElement.outerHTML;
+  const dev = /\/@vite\/client/.test(html) ? 'vite' : /_next\/static\/(development|webpack)|"buildId":"development"/.test(html) ? 'next'
+    : /webpack-dev-server|react-refresh|__webpack_require__\.hmr/.test(html) ? 'webpack' : null;
+  return {forms, dev, title: document.title,
+          viewport_meta: !!document.querySelector('meta[name=viewport]')};
+}"""
+
+
+async def page_facts(page: Page) -> dict:
+    return await page.evaluate(PAGE_FACTS)
+
+
+async def observed_links(page: Page, approved_paths: set[str] | None) -> dict:
     return await page.evaluate("""paths => {
           const links = document.links, limit = Math.min(links.length, 64);
           const destinations = new Set();
           let outsidePlan = 0;
           for (let i = 0; i < limit; i++) {
             const link = links[i];
-            if (link.origin === location.origin && !link.search && !link.hash && paths.includes(link.pathname))
+            if (link.origin === location.origin && !link.search && !link.hash && (paths === null || paths.includes(link.pathname)))
               destinations.add(link.pathname);
             else outsidePlan++;
           }
           return {entry:location.pathname, linked_paths:[...destinations].sort(),
                   inspected_links:limit, outside_plan:outsidePlan, omitted_links:links.length-limit};
-        }""", sorted(approved_paths))
+        }""", None if approved_paths is None else sorted(approved_paths))
 
 
 async def discovery(browser: Browser, suite: Suite) -> dict:
     async with session(browser, suite) as (page, scope):
         status = await open_entry(page, suite)
-        # Traverse only observed destinations in the configured journey scope.
-        entry = await observed_links(page, scope.documents)
+        approved = None if scope.full else scope.documents
+        if scope.full:
+            await settle(page)
+        # Traverse only observed destinations in the configured journey scope
+        # (full catalogue: any same-origin page, bounded below).
+        entry = await observed_links(page, approved)
+        facts = {entry["entry"]: {**await page_facts(page), "api": sorted(set(scope.api_calls))}}
         summary = {
             "entry_graph": entry,
             "status": status,
@@ -180,17 +318,22 @@ async def discovery(browser: Browser, suite: Suite) -> dict:
         pending = list(entry["linked_paths"])
         attempted = {entry["entry"]}
         unavailable = []
-        while pending:
+        while pending and len(pages) < (10 if scope.full else 64):
             path = pending.pop(0)
             if path in attempted:
                 continue
             attempted.add(path)
+            before = len(scope.api_calls)
             try:
                 response = await page.goto(local_origin(suite.url) + path, wait_until="load", timeout=7000)
                 if (not response or not response.ok or urlsplit(page.url).path != path
+                        or scope.redirects.get(path, path) != path
                         or "text/html" not in response.headers.get("content-type", "")):
                     raise Unavailable()
-                node = await observed_links(page, scope.documents)
+                if scope.full:
+                    await settle(page)
+                node = await observed_links(page, approved)
+                facts[path] = {**await page_facts(page), "api": sorted(set(scope.api_calls[before:]))}
             except (Error, Unavailable):
                 unavailable.append(path)
                 continue
@@ -201,11 +344,25 @@ async def discovery(browser: Browser, suite: Suite) -> dict:
             "unreached": sorted(scope.documents - attempted),
         }
         summary["restricted"] = scope.blocked
+        if scope.full:
+            summary["pages"] = facts
+            summary["dev_server"] = next((f["dev"] for f in facts.values() if f["dev"]), None)
+            summary["scripts"] = sorted(set(scope.scripts))[:40]
+            summary["external_hosts"] = sorted(h for h in scope.external if h)[:20]
+            summary["api_calls"] = sorted(set(scope.api_calls))[:20]
         return summary
 
 
+async def settle(page: Page, timeout: int = 2500):
+    """Let client-rendered apps finish their first data requests."""
+    try:
+        await page.wait_for_load_state("networkidle", timeout=timeout)
+    except Error:
+        pass
+
+
 async def evaluate_check(
-    page: Page, suite: Suite, check: Check, status: int
+    page: Page, suite: Suite, check: Check, status: int, ctx: dict | None = None
 ) -> Observation:
     def compare(ok: bool, actual: str, signature: str) -> Observation:
         return Observation(
@@ -214,6 +371,9 @@ async def evaluate_check(
             signature=None if ok else signature,
         )
 
+    if check.category:
+        from .catalogue import evaluate
+        return await evaluate(page, suite, check, status, ctx or {})
     if check.id == "document":
         return compare(
             200 <= status < 300,
@@ -228,9 +388,9 @@ async def evaluate_check(
         return await observe_product(page, suite.product_oracle)
     if check.id.startswith("oracle-"):
         from .dsl import Blocked, run_oracle
-        spec = next(o for o in suite.oracles if f"oracle-{o.id}" == check.id)
+        spec = next(o for o in [*suite.oracles, *suite.proposed] if f"oracle-{o.id}" == check.id)
         try:
-            ok, actual, signature = await run_oracle(page, spec, local_origin(suite.url))
+            ok, actual, signature = await run_oracle(page, spec, local_origin(suite.url), suite.tier >= 2)
         except Blocked as reason:
             return Observation(status="blocked", actual=f"Oracle prerequisite unavailable: {reason}.")
         return Observation(status="passed" if ok else "failed", actual=actual, signature=signature)
@@ -327,14 +487,15 @@ async def evaluate_check(
 
 
 async def observe(
-    browser: Browser, suite: Suite, check: Check, directory: Path, attempt: int
+    browser: Browser, suite: Suite, check: Check, directory: Path, attempt: int, ctx: dict | None = None
 ):
     start = monotonic()
     width = 375 if check.id == "layout-375" else 1440
     async with session(browser, suite, width) as (page, scope):
+        ctx = {**(ctx or {}), "scope": scope}
         try:
             status = await open_entry(page, suite)
-            result = await evaluate_check(page, suite, check, status)
+            result = await evaluate_check(page, suite, check, status, ctx)
         except (Unavailable, BrowserTimeout, ValueError):
             result = Observation(
                 status="blocked",
@@ -345,7 +506,7 @@ async def observe(
                 status="inconclusive",
                 actual="The browser could not finish this observation.",
             )
-        if scope.blocked or (scope.network_errors and check.id != "document"):
+        if scope.blocked or (scope.network_errors and check.id != "document" and not scope.full):
             result = Observation(
                 status="blocked",
                 actual="A required resource was restricted or unavailable.",

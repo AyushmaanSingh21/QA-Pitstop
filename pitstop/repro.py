@@ -36,11 +36,32 @@ def num(value):
     return Decimal(text.replace(",", ""))
 
 
+def locate(page, target):
+    if isinstance(target, str):
+        return page.get_by_test_id(target)
+    if "role" in target:
+        return page.get_by_role(target["role"], name=target["name"], exact=True)
+    if "label" in target:
+        return page.get_by_label(target["label"], exact=True)
+    return page.get_by_text(target["text"], exact=True)
+
+
 def unique(page, test_id):
-    target = page.get_by_test_id(test_id)
+    target = locate(page, test_id)
     if target.count() != 1 or not target.is_visible():
         raise Blocked(f"{test_id} was missing, duplicated or hidden")
     return target
+
+
+def presence(page, target):
+    found = locate(page, target)
+    try:
+        expect(found.first).to_be_visible(timeout=2000)
+    except AssertionError:
+        return "missing"
+    if found.count() > 1:
+        raise Blocked(f"{target} matched more than one element")
+    return "visible"
 
 
 def read(page, test_id):
@@ -50,11 +71,26 @@ def read(page, test_id):
     return target.inner_text().strip()
 
 
-def click(page, test_id):
+def click(page, test_id, base):
     target = unique(page, test_id)
-    if not target.is_enabled() or not target.evaluate("e => e.tagName === 'BUTTON' && e.type === 'button' && !e.form"):
-        raise Blocked(f"{test_id} is not an enabled non-submitting button")
+    kind = target.evaluate("""e => {
+      if (e.tagName === 'BUTTON' && e.type === 'button' && !e.form) return 'button';
+      if (e.tagName === 'A' && e.href) return 'link:' + e.href;
+      if (e.form || (e.tagName === 'BUTTON' && e.type === 'submit') || (e.tagName === 'INPUT' && ['submit', 'image'].includes(e.type))) return 'submit';
+      return 'control';
+    }""")
+    if kind.startswith('link:') and not kind[5:].startswith(base + '/') and kind[5:] != base:
+        raise Blocked(f"{test_id} leaves the inspected origin")
+    if kind == 'submit' and not ALLOW_SUBMIT:
+        raise Blocked(f"{test_id} submits a form")
+    if not target.is_enabled():
+        raise Blocked(f"{test_id} is disabled")
     target.click()
+    if kind.startswith('link:') or kind == 'submit':
+        try:
+            page.wait_for_load_state('load', timeout=5000)
+        except Exception:
+            pass
 
 
 def holds(operator, actual, expected, tolerance):
@@ -81,15 +117,22 @@ def expr(e) -> str:
     return f"(num({expr(left)}) {symbol} num({expr(right)}))"
 
 
+def target(t) -> str:
+    """A Python literal for a DSL target: a test ID string or a plain dict."""
+    return repr(t if isinstance(t, str) else t.model_dump())
+
+
 def step(s) -> list[str]:
     match s:
+        case Capture() if s.kind == "presence":
+            return [f"v[{s.save_as!r}] = presence(page, {target(s.target)})"]
         case Capture():
-            reader = f"read(page, {s.target!r})"
+            reader = f"read(page, {target(s.target)})"
             return [f"v[{s.save_as!r}] = {'num(' + reader + ')' if s.kind == 'number' else reader}"]
         case Click():
-            return [f"click(page, {s.target!r})"]
+            return [f"click(page, {target(s.target)}, base)"]
         case Fill():
-            return [f"unique(page, {s.target!r}).fill({s.value!r})"]
+            return [f"unique(page, {target(s.target)}).fill({s.value!r})"]
         case Navigate():
             return [f"response = page.goto(base + {s.path!r}, wait_until='load')",
                     "if response is None or not response.ok: raise Blocked('navigation failed')"]
@@ -99,7 +142,7 @@ def step(s) -> list[str]:
         case Resize():
             return [f"page.set_viewport_size({{'width': {s.width}, 'height': 812}})"]
         case WaitFor():
-            return [f"expect(page.get_by_test_id({s.target!r})).to_be_visible(visible={s.state == 'visible'}, timeout=2000)"]
+            return [f"expect(locate(page, {target(s.target)})).to_be_visible(visible={s.state == 'visible'}, timeout=2000)"]
     raise ValueError("Unsupported step")
 
 
@@ -110,6 +153,7 @@ def assertion(index: int, a: Assertion) -> list[str]:
 
 
 def reproduction(suite: Suite, spec: OracleSpec) -> str:
+    allow_submit = suite.tier >= 2
     origin = local_origin(suite.url)
     entry = suite.url[len(origin):] if suite.url.startswith(origin) else "/"
     body = [f"response = page.goto(base + {entry!r}, wait_until='load')",
@@ -131,7 +175,7 @@ def reproduction(suite: Suite, spec: OracleSpec) -> str:
         comment("Exit 0 = holds, 1 = defect reproduced, 2 = prerequisite unavailable."),
         comment("Reset the application to the same starting data before each run."),
     ])
-    lines = [header, RUNTIME, "", "def main():",
+    lines = [header, RUNTIME, f"ALLOW_SUBMIT = {allow_submit!r}", "", "", "def main():",
              f"    base = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else {origin!r}",
              "    sys.stdout.reconfigure(errors='replace')",
              "    v, violations = {}, []",

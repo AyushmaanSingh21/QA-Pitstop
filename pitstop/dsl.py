@@ -25,28 +25,61 @@ Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 
 Name = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,39}$")]
 TestId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.:-]{1,80}$")]
-Kind = Literal["number", "text"]
+# "presence" records "visible" or "missing" instead of blocking, so an expected
+# element that never appears becomes a failed assertion.
+Kind = Literal["number", "text", "presence"]
+AriaRole = Literal["button", "link", "heading", "textbox", "searchbox", "checkbox", "radio", "combobox",
+                   "listbox", "option", "tab", "tabpanel", "menuitem", "dialog", "alert", "status", "img",
+                   "navigation", "main", "region", "row", "cell", "list", "listitem", "switch",
+                   "progressbar", "table", "form", "banner", "contentinfo", "article", "spinbutton"]
 MAX_DEPTH = 4
 NUMBER = re.compile(r"^-?(?:[0-9]{1,14}|[0-9]{1,3}(?:,[0-9]{3}){1,4})(?:\.[0-9]{1,6})?$")
 CURRENCY = "$€£₹¥"
 FILLABLE = {"", "text", "number", "search", "email", "tel", "url"}
 
 
+class RoleTarget(Contract):
+    role: AriaRole
+    name: Annotated[str, StringConstraints(min_length=1, max_length=120)]
+
+
+class LabelTarget(Contract):
+    label: Annotated[str, StringConstraints(min_length=1, max_length=120)]
+
+
+class TextTarget(Contract):
+    text: Annotated[str, StringConstraints(min_length=1, max_length=120)]
+
+
+# A test ID string, or an accessible role and exact name, a form label, or exact visible text.
+Target = Union[TestId, RoleTarget, LabelTarget, TextTarget]
+
+
+def target_text(target) -> str:
+    if isinstance(target, str):
+        return target
+    if isinstance(target, RoleTarget):
+        return f"{target.role} “{target.name}”"
+    if isinstance(target, LabelTarget):
+        return f"field labelled “{target.label}”"
+    return f"text “{target.text}”"
+
+
 class Capture(Contract):
     action: Literal["capture"]
-    target: TestId
+    target: Target
     save_as: Name
     kind: Kind = "number"
 
 
 class Click(Contract):
     action: Literal["click"]
-    target: TestId
+    target: Target
 
 
 class Fill(Contract):
     action: Literal["fill"]
-    target: TestId
+    target: Target
     value: str = Field(max_length=200)
 
 
@@ -66,7 +99,7 @@ class Resize(Contract):
 
 class WaitFor(Contract):
     action: Literal["wait_for"]
-    target: TestId
+    target: Target
     state: Literal["visible", "hidden"] = "visible"
 
 
@@ -117,7 +150,8 @@ class OracleSpec(Contract):
     id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,47}$")]
     title: Label
     requirement: Label
-    source: Literal["approved_business_rule", "specification", "regression_test", "technical_invariant"]
+    source: Literal["approved_business_rule", "specification", "regression_test", "technical_invariant",
+                    "user_goal"]
     severity: Literal["High", "Medium", "Low"] = "Medium"
     steps: list[Step] = Field(min_length=1, max_length=20)
     assertions: list[Assertion] = Field(min_length=1, max_length=10)
@@ -129,7 +163,7 @@ class OracleSpec(Contract):
             if isinstance(step, Capture):
                 if step.save_as in kinds:
                     raise ValueError(f"Variable {step.save_as} is captured twice")
-                kinds[step.save_as] = step.kind
+                kinds[step.save_as] = "text" if step.kind == "presence" else step.kind
         for assertion in self.assertions:
             left, right = expr_kind(assertion.actual, kinds), expr_kind(assertion.expected, kinds)
             if assertion.operator in TEXTUAL:
@@ -186,11 +220,13 @@ def parse_number(text: str) -> Decimal:
 def describe(step) -> str:
     match step:
         case Capture():
-            return f"Read {step.kind} {step.target} as {step.save_as}."
+            if step.kind == "presence":
+                return f"Check whether {target_text(step.target)} is visible, as {step.save_as}."
+            return f"Read {step.kind} {target_text(step.target)} as {step.save_as}."
         case Click():
-            return f"Click {step.target}."
+            return f"Click {target_text(step.target)}."
         case Fill():
-            return f"Enter “{step.value}” into {step.target}."
+            return f"Enter “{step.value}” into {target_text(step.target)}."
         case Navigate():
             return f"Open {step.path}."
         case Reload():
@@ -198,7 +234,7 @@ def describe(step) -> str:
         case Resize():
             return f"Resize the viewport to {step.width}px."
         case WaitFor():
-            return f"Wait until {step.target} is {step.state}."
+            return f"Wait until {target_text(step.target)} is {step.state}."
 
 
 def describe_expr(expr) -> str:
@@ -216,38 +252,82 @@ def describe_assertion(a: Assertion) -> str:
     return text + (f" within {a.tolerance}." if a.tolerance else ".")
 
 
-async def unique(page: Page, test_id: str) -> Locator:
-    target = page.get_by_test_id(test_id)
-    if await target.count() != 1 or not await target.is_visible():
-        raise Blocked(f"{test_id} was missing, duplicated or hidden")
-    return target
+def locate(page: Page, target) -> Locator:
+    if isinstance(target, str):
+        return page.get_by_test_id(target)
+    if isinstance(target, RoleTarget):
+        return page.get_by_role(target.role, name=target.name, exact=True)
+    if isinstance(target, LabelTarget):
+        return page.get_by_label(target.label, exact=True)
+    return page.get_by_text(target.text, exact=True)
 
 
-async def read(page: Page, test_id: str) -> str:
+async def unique(page: Page, target) -> Locator:
+    found = locate(page, target)
+    if await found.count() != 1 or not await found.is_visible():
+        raise Blocked(f"{target_text(target)} was missing, duplicated or hidden")
+    return found
+
+
+CLICK_KIND = """e => {
+  const role = e.getAttribute('role');
+  if (e.tagName === 'BUTTON' && e.type === 'button' && !e.form) return 'button';
+  if (e.tagName === 'A' && e.href) return 'link:' + e.href;
+  if (e.form || (e.tagName === 'BUTTON' && e.type === 'submit') || (e.tagName === 'INPUT' && ['submit', 'image'].includes(e.type))) return 'submit';
+  return 'control';
+}"""
+
+
+async def read(page: Page, test_id) -> str:
     target = await unique(page, test_id)
     if await target.evaluate("e => e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement"):
         return await target.input_value()
     return (await target.inner_text()).strip()
 
 
-async def perform(page: Page, step, origin: str, variables: dict):
+async def perform(page: Page, step, origin: str, variables: dict, allow_submit: bool = False):
     match step:
+        case Capture() if step.kind == "presence":
+            found = locate(page, step.target)
+            try:
+                await expect(found.first).to_be_visible(timeout=2000)
+            except AssertionError:
+                variables[step.save_as] = "missing"
+                return
+            if await found.count() > 1:
+                raise Blocked(f"{target_text(step.target)} matched more than one element")
+            variables[step.save_as] = "visible"
         case Capture():
             text = await read(page, step.target)
             variables[step.save_as] = parse_number(text) if step.kind == "number" else text
         case Click():
             target = await unique(page, step.target)
-            # Same safety contract as declared actions: never submit forms or follow links.
-            if not await target.is_enabled() or not await target.evaluate(
-                    "e => e.tagName === 'BUTTON' && e.type === 'button' && !e.form"):
-                raise Blocked(f"{step.target} is not an enabled non-submitting button")
+            kind = await target.evaluate(CLICK_KIND)
+            # Submitting forms needs the "submit test data" grant; links must stay on the approved origin.
+            if kind.startswith("link:"):
+                from .contracts import local_origin
+                try:
+                    same = local_origin(kind[5:]) == origin
+                except ValueError:
+                    same = False
+                if not same:
+                    raise Blocked(f"{target_text(step.target)} leaves the approved origin")
+            elif kind == "submit" and not allow_submit:
+                raise Blocked(f"{target_text(step.target)} submits a form, which this inspection does not allow")
+            if not await target.is_enabled():
+                raise Blocked(f"{target_text(step.target)} is disabled")
             await target.click()
+            if kind.startswith("link:") or kind == "submit":
+                try:
+                    await page.wait_for_load_state("load", timeout=5000)
+                except Exception:  # noqa: BLE001 — client-side navigation may not load a document
+                    pass
         case Fill():
             target = await unique(page, step.target)
             if not await target.is_editable() or not await target.evaluate(
                     "(e, ok) => e instanceof HTMLTextAreaElement || (e instanceof HTMLInputElement && ok.includes(e.getAttribute('type') ?? ''))",
                     sorted(FILLABLE)):
-                raise Blocked(f"{step.target} is not an editable plain text field")
+                raise Blocked(f"{target_text(step.target)} is not an editable plain text field")
             await target.fill(step.value)
         case Navigate():
             response = await page.goto(origin + step.path, wait_until="load", timeout=7000)
@@ -261,10 +341,10 @@ async def perform(page: Page, step, origin: str, variables: dict):
             await page.set_viewport_size({"width": step.width, "height": 812})
         case WaitFor():
             try:
-                await expect(page.get_by_test_id(step.target)).to_be_visible(
+                await expect(locate(page, step.target)).to_be_visible(
                     visible=step.state == "visible", timeout=2000)
             except AssertionError as error:
-                raise Blocked(f"{step.target} did not become {step.state}") from error
+                raise Blocked(f"{target_text(step.target)} did not become {step.state}") from error
 
 
 def evaluate(expr, variables: dict):
@@ -309,11 +389,11 @@ def holds(a: Assertion, actual, expected) -> bool:
     }[a.operator]()
 
 
-async def run_oracle(page: Page, spec: OracleSpec, origin: str):
+async def run_oracle(page: Page, spec: OracleSpec, origin: str, allow_submit: bool = False):
     """Return (passed, actual, signature). Raises Blocked when no verdict is possible."""
     variables: dict = {}
     for step in spec.steps:
-        await perform(page, step, origin, variables)
+        await perform(page, step, origin, variables, allow_submit)
     failures, notes = [], []
     for index, assertion in enumerate(spec.assertions):
         actual, expected = evaluate(assertion.actual, variables), evaluate(assertion.expected, variables)

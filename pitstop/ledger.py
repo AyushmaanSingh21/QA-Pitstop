@@ -100,6 +100,17 @@ class Ledger:
             records.append(("finding.created", check["issue"], role, {"check": check}))
         self._append(job_id, records)
 
+    def extend_plan(self, job_id: str, checks: list[Check], suite: dict | None = None):
+        """Add engine-validated checks proposed during the run. Report rows follow the plan."""
+        with self.db.begin() as conn:
+            row = conn.execute(select(jobs).where(jobs.c.id == job_id)).mappings().one()
+            if row["status"] != "running":
+                return
+            values = {"plan": [*row["plan"], *(c.model_dump() for c in checks)]}
+            if suite is not None:
+                values["suite"] = suite
+            conn.execute(update(jobs).where(jobs.c.id == job_id).values(**values))
+
     def _append(self, job_id: str, records):
         now = datetime.now(UTC)
         with self.db.begin() as conn:
@@ -181,17 +192,20 @@ class Ledger:
         ]
         counts = {
             key: sum(c["result"] == key for c in rows)
-            for key in ("passed", "failed", "blocked", "inconclusive", "untested")
+            for key in ("passed", "failed", "blocked", "inconclusive", "not_applicable", "untested")
         }
         mandatory = [c["result"] for c in rows if c["mandatory"]]
+        # The full catalogue reports undecidable items separately instead of withholding the verdict.
+        settled = {"passed", "not_applicable"} | (
+            {"inconclusive"} if job["suite"].get("catalogue") == "full" else set())
         verdict = "Roadworthy"
         if job["status"] != "completed":
             verdict = "Incomplete"
         elif "failed" in mandatory:
             verdict = "Needs repair"
-        elif any(s != "passed" for s in mandatory):
+        elif any(s not in settled for s in mandatory):
             verdict = "Incomplete"
-        return {
+        report = {
             "job_id": job_id,
             "scope": job["suite"]["url"],
             "goal": job["suite"]["goal"],
@@ -208,6 +222,8 @@ class Ledger:
             "duration_seconds": round(stream[-1]["at"], 3) if stream else 0,
             "model_usage": [e["usage"] for e in stream if "usage" in e],
         }
+        from .report import enrich
+        return enrich(report, stream)
 
     def issues(self, job_id: str):
         current = self.job(job_id)
