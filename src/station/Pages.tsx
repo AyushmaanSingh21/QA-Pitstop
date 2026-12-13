@@ -171,7 +171,7 @@ function Projects({ profile, update, intake }: Pick<Props, 'profile' | 'update' 
                     <code>{p.url}</code>
                   </small>
                 </div>
-                {profile.selected === p.id && <span className="chip amber">selected</span>}
+                {profile.selected === p.id && <span className="chip brand">selected</span>}
               </div>
               <p>{p.goal}</p>
               <div className="tile-actions">
@@ -531,7 +531,7 @@ function CrewPage({ profile, update }: Pick<Props, 'profile' | 'update'>) {
                 <h3>{profile.chief}</h3>
                 <small>Service lead</small>
               </div>
-              <span className="chip amber">chief</span>
+              <span className="chip brand">chief</span>
             </div>
             <p>Assigns approved checks, keeps the task board, replays failures and files the service report.</p>
             <div className="tile-tags">
@@ -549,7 +549,7 @@ function CrewPage({ profile, update }: Pick<Props, 'profile' | 'update'>) {
                     <h3>{crew[id].name}</h3>
                     <small>{crew[id].role}</small>
                   </div>
-                  <span className={'chip' + (on ? ' amber' : '')}>{on ? 'recruited' : 'benched'}</span>
+                  <span className={'chip' + (on ? ' brand' : '')}>{on ? 'recruited' : 'benched'}</span>
                 </div>
                 <p>{duties[id].checks}</p>
                 <div className="tile-actions">

@@ -30,7 +30,7 @@ try {
   await page.getByRole('button',{name:'Open workshop'}).click()
   await page.locator('.garage-canvas[aria-busy="false"] canvas').waitFor()
   await page.getByRole('button', {name:'Service intake'}).click()
-  await page.locator('input[type=url]').fill('http://127.0.0.1:'+fixture.address().port+'/')
+  await page.locator('#target').fill('http://127.0.0.1:'+fixture.address().port+'/')
   // The basic suite keeps this smoke test fast; the full check-up has its own backend tests.
   await page.getByLabel(/Full check-up/).uncheck()
   await page.getByRole('button',{name:'Connect local runner'}).click()
@@ -45,7 +45,7 @@ try {
   await page.getByLabel('I authorize').check()
   await page.getByRole('button',{name:'Start local inspection'}).click()
   await page.getByRole('button',{name:'View report'}).click({timeout:120000})
-  assert.match(await page.getByRole('dialog').innerText(), /Needs repair/)
+  assert.match(await page.getByRole('region', {name:'Service report'}).innerText(), /Needs repair/)
   async function download(button, filename) {
     const destination = path.join(profile, filename)
     await application.evaluate(({session}, file) => {
@@ -83,7 +83,7 @@ try {
     assert.equal(replay.checks.find(check => check.id === id)?.result, 'passed')
   }
   assert.deepEqual(replay.findings.map(f => [f.id, f.verification]), [['layout-375', 'confirmed']])
-  await page.keyboard.press('Escape')
+  await page.getByRole('button', {name:'Back to floor'}).click()
   await page.getByRole('button', {name:'Crew tasks', exact:true}).click()
   const visualChecks = page.getByRole('region', {name:'Polish assignments'})
   const overflow = visualChecks.locator('details').filter({hasText:'Layout at 375px'})

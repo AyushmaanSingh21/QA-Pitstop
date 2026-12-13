@@ -69,7 +69,7 @@ def test_garage_reviews_oracle_and_downloads_its_reproduction(tmp_path):
                 page.get_by_role("button", name="Start local inspection").click()
                 page.get_by_role("button", name="View report").wait_for(timeout=65000)
                 page.get_by_role("button", name="View report").click()
-                expect(page.get_by_role("dialog")).to_contain_text("Needs repair")
+                expect(page.get_by_role("region", name="Service report")).to_contain_text("Needs repair")
                 with page.expect_download() as info:
                     page.get_by_role("button", name="Export reproduction: Cart quantity consistency").click()
                 download = info.value

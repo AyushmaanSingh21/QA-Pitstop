@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Flag, History, Play, Warehouse } from 'lucide-react'
+import { ArrowRight, Flag, History, Play, Warehouse } from 'lucide-react'
 import { desktop, selectTheme } from '../station/profile'
 import { LocalFindings } from '../station/LocalFindings'
 import { CrewPicker } from '../station/Setup'
+import { portrait } from './art'
 import { crew, specialists, type Specialist, type Check, type Role } from '../inspection/model'
 import {
   liveRecord,
@@ -14,7 +15,7 @@ import {
   type Row,
   type Suite,
 } from '../inspection/local'
-import { ReportView } from './Report'
+import { ReportPage } from './Report'
 import { Workspace } from './Workspace'
 import { Evidence, WorkerDetails } from './Details'
 import { Dialog } from './Dialog'
@@ -22,7 +23,7 @@ import { inspect } from './context'
 
 const windowDesktopDefaults = () => desktop?.defaults()
 
-type Detail = Role | 'report' | 'cancel' | Check | null
+type Detail = Role | 'cancel' | Check | null
 function message(e: unknown) {
   return e instanceof Error ? e.message : 'The local runner could not complete the request.'
 }
@@ -52,6 +53,8 @@ export default function LocalGarage() {
   const [agentsChoice, setAgentsChoice] = useState<boolean>()
   const [tier, setTier] = useState<number>()
   const [rerunSuite, setRerunSuite] = useState<Suite>()
+  const [draft, setDraft] = useState({ key: '', url: '' })
+  const [reportPage, setReportPage] = useState(false)
   const template = rerunSuite ?? config?.suite
   const agents = !!config?.crew && service !== 'quick' && (agentsChoice ?? !!template?.agents)
   const fullCheckup =
@@ -192,10 +195,11 @@ export default function LocalGarage() {
     return () => window.clearInterval(timer)
   }, [snap])
 
-  function open(id: string, selected: Detail = null) {
+  function open(id: string, selected: Detail | 'report' = null) {
     setActive(id)
     setForm(false)
-    setDetail(selected)
+    setReportPage(selected === 'report')
+    setDetail(selected === 'report' ? null : selected)
     setError('')
   }
   async function start(event: FormEvent<HTMLFormElement>) {
@@ -346,19 +350,33 @@ export default function LocalGarage() {
               ))}
               {active && (
                 <button
+                  aria-current={!form && !reportPage ? 'page' : undefined}
                   onClick={() => {
                     setForm(false)
+                    setReportPage(false)
                     setDetail(null)
                   }}
                 >
                   Workshop
                 </button>
               )}
+              {active && (
+                <button
+                  aria-current={!form && reportPage ? 'page' : undefined}
+                  onClick={() => {
+                    setForm(false)
+                    setReportPage(true)
+                    setDetail(null)
+                  }}
+                >
+                  Report
+                </button>
+              )}
               {desktop && <button onClick={() => void desktop?.home()}>Workspace home</button>}
             </nav>
           </aside>
         )}
-        <main className={'station-page ' + (!form ? 'floor-page' : '')}>
+        <main className={'station-page ' + (!form && !reportPage ? 'floor-page' : '')}>
           <div className="page-title">
             <div>
               <h1>
@@ -460,7 +478,17 @@ export default function LocalGarage() {
             </section>
           ) : form && template ? (
             <>
-              <form key={JSON.stringify(template)} className="panel job-form" onSubmit={start}>
+              <div className="intake-layout">
+              <form
+                id="local-intake"
+                key={JSON.stringify(template)}
+                className="panel job-form"
+                onSubmit={start}
+                onInput={(e) => {
+                  const field = e.target as HTMLInputElement
+                  if (field.name === 'url') setDraft({ key: JSON.stringify(template), url: field.value })
+                }}
+              >
                 <h2>New local inspection</h2>
                 <label>
                   Service package
@@ -770,39 +798,114 @@ export default function LocalGarage() {
                   <input type="checkbox" name="screenshots" defaultChecked={template.screenshots} />
                   Save local failure and replay screenshots
                 </label>
-                <label className="checkrow">
-                  <input required type="checkbox" name="authorized" />I authorize this local
-                  inspection.
-                </label>
-                <button className="primary" disabled={busy}>
-                  <Play size={15} />
-                  Start local inspection
-                </button>
               </form>
-              <section className="panel history">
-                <header className="panel-head">
-                  <div>
-                    <History />
-                    <h2>Local job history</h2>
-                  </div>
-                </header>
-                {rows.map((row) => (
-                  <button className="history-row" key={row.id} onClick={() => open(row.id)}>
-                    <strong>{row.suite.name}</strong>
-                    <span>{row.status}</span>
-                    <span>{new Date(row.started * 1000).toLocaleString()}</span>
+              <aside className="intake-aside" aria-label="Ticket preview">
+                <section className="panel ticket-preview">
+                  <h2>Ticket preview</h2>
+                  <dl>
+                    <div>
+                      <dt>Website</dt>
+                      <dd className="mono">
+                        {draft.key === JSON.stringify(template) ? draft.url || 'Not entered' : template.url}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Crew</dt>
+                      <dd className="crew-faces">
+                        {roles.map((role) => (
+                          <img key={role} src={portrait(role)} alt={crew[role].name} title={crew[role].name} />
+                        ))}
+                        <span>{roles.length} of {specialists.length}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Checks</dt>
+                      <dd>{fullCheckup ? 'Full check-up · about 40' : service === 'quick' ? 'Quick baseline' : 'Declared checks'}</dd>
+                    </div>
+                    {fullCheckup && (
+                      <div>
+                        <dt>Permission</dt>
+                        <dd>
+                          Level {chosenTier} · {tiers[chosenTier].label}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Project folder</dt>
+                      <dd className={config.project ? '' : 'off'}>
+                        {config.project ? config.project.split(/[\\/]/).filter(Boolean).pop() + ' · read only' : 'Not granted'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>AI crew</dt>
+                      <dd className={agents ? '' : 'off'}>
+                        {agents && config.crew ? config.crew.provider + ' · ' + config.crew.model : 'Off'}
+                      </dd>
+                    </div>
+                  </dl>
+                  <label className="checkrow">
+                    <input form="local-intake" required type="checkbox" name="authorized" />I authorize this local
+                    inspection.
+                  </label>
+                  <button form="local-intake" className="primary" disabled={busy}>
+                    <Play size={15} />
+                    Start local inspection
                   </button>
-                ))}
-              </section>
+                </section>
+                <section className="panel recent-runs">
+                  <header>
+                    <h2>
+                      <History size={16} />
+                      Recent runs
+                    </h2>
+                    {rows.length > 0 && (
+                      <button className="link-button" onClick={() => setRegister('runs')}>
+                        All runs <ArrowRight size={14} />
+                      </button>
+                    )}
+                  </header>
+                  {rows.slice(0, 5).map((row) => (
+                    <button className="history-row" key={row.id} onClick={() => open(row.id)}>
+                      <strong>{row.suite.name}</strong>
+                      <span className={'run-state ' + row.status}>{row.status}</span>
+                      <small>{new Date(row.started * 1000).toLocaleString()}</small>
+                    </button>
+                  ))}
+                  {!rows.length && (
+                    <p className="empty-runs">
+                      No runs yet. Your first inspection lands here with its verdict and report.
+                    </p>
+                  )}
+                </section>
+              </aside>
+              </div>
+            </>
+          ) : record && view && snap && reportPage ? (
+            <>
+              <ReportPage
+                report={snap.report}
+                terminal={view.terminal}
+                open={setDetail}
+                reproduce={(id) => void client.reproduction(snap.id, id).catch((e) => setError(message(e)))}
+                back={() => setReportPage(false)}
+              />
+              {detail && typeof detail === 'object' && (
+                <Dialog title={detail.issue ?? detail.title} close={() => setDetail(null)}>
+                  <Evidence check={detail} loadEvidence={loadEvidence} />
+                </Dialog>
+              )}
             </>
           ) : record && view && snap ? (
             <>
               <Workspace
                 r={record}
                 v={view}
-                pick={(who) => setDetail(who === 'car' ? 'report' : who)}
+                pick={(who) => (who === 'car' ? setReportPage(true) : setDetail(who))}
                 finding={setDetail}
-                report={() => setDetail('report')}
+                report={() => {
+                  setDetail(null)
+                  setReportPage(true)
+                }}
                 rerun={() => {
                   setAgentsChoice(!!snap.suite.agents)
                   setFull(undefined)
@@ -823,9 +926,7 @@ export default function LocalGarage() {
                   title={
                     typeof detail === 'object'
                       ? (detail.issue ?? detail.title)
-                      : detail === 'report'
-                        ? 'Local service report'
-                        : detail === 'cancel'
+                      : detail === 'cancel'
                           ? 'Cancel local inspection?'
                           : crew[detail].name
                   }
@@ -833,13 +934,6 @@ export default function LocalGarage() {
                 >
                   {typeof detail === 'object' ? (
                     <Evidence check={detail} loadEvidence={loadEvidence} />
-                  ) : detail === 'report' ? (
-                    <ReportView
-                      report={snap.report}
-                      terminal={view.terminal}
-                      open={setDetail}
-                      reproduce={(id) => void client.reproduction(snap.id, id).catch((e) => setError(message(e)))}
-                    />
                   ) : detail === 'cancel' ? (
                     <div className="details">
                       <p>Completed observations will be retained.</p>

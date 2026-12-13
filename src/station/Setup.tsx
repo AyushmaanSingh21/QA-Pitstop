@@ -336,7 +336,7 @@ export function Setup({ profile: p, update, finish }: Props) {
                 <img src={portrait('foreman')} alt="Crew Chief" />
                 <div>
                   <strong>
-                    {p.chief || 'Crew Chief'} <em className="chip amber">chief</em>
+                    {p.chief || 'Crew Chief'} <em className="chip brand">chief</em>
                   </strong>
                   <p>Assigns approved checks, keeps the task board and files the service report.</p>
                 </div>

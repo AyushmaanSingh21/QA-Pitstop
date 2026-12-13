@@ -3,62 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
   <title>PitStop QA | Service intake</title>
   <link rel="stylesheet" href="setup.css">
 </head>
 <body>
-  <header><span class="mark" aria-hidden="true">&#9873;</span><strong>PitStop <em>QA</em></strong><span>Desktop garage</span></header>
+  <header class="top">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <strong>PitStop <em>QA</em></strong>
+    <span class="chip">desktop runner</span>
+    <button type="button" id="preview" class="link">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to workshop
+    </button>
+  </header>
   <main>
-    <div class="bay" aria-hidden="true"><img src="art/coupe.png" alt=""></div>
-    <section aria-labelledby="title">
-      <h1 id="title">Service intake</h1>
-      <p>Start the website on your computer, then enter the address that opens it in your browser.</p>
-      <form>
-        <label for="target">Local website address</label>
-        <input id="target" type="url" required placeholder="http://localhost:5173/" spellcheck="false" aria-describedby="hint">
-        <small id="hint">Include the port shown by your development server.</small>
-        <label class="provider"><input type="checkbox" id="full" checked><span><b>Full check-up</b><small>About 40 security, reliability, accessibility and performance checks made for AI-built apps. Turn off for the quick layout check only.</small></span></label>
-        <fieldset class="project">
-          <legend>Project folder <small>Optional. PitStop only reads it.</small></legend>
-          <div class="row"><output id="project-path">None chosen</output><button type="button" id="pick" class="ghost">Choose…</button><button type="button" id="clear" class="ghost" hidden>Clear</button></div>
-          <small>Adds code checks: keys in source and git history, .env files, database rules, webhooks and SQL.</small>
-        </fieldset>
-        <details id="crew-settings">
-          <summary>AI crew settings · bring your own key</summary>
-          <label for="provider">Provider</label>
-          <select id="provider">
-            <option value="gemini">Google Gemini (free key from AI Studio)</option>
-            <option value="openai">OpenAI</option>
-            <option value="anthropic">Anthropic Claude</option>
-            <option value="openrouter">OpenRouter</option>
-            <option value="ollama">Ollama on this computer (no key)</option>
-            <option value="openai_compatible">Other OpenAI-compatible server</option>
-          </select>
-          <label for="model">Model</label>
-          <input id="model" list="models" spellcheck="false" autocomplete="off">
-          <datalist id="models"></datalist>
-          <label for="key">API key</label>
-          <input id="key" type="password" autocomplete="off" spellcheck="false">
-          <small id="key-hint"></small>
-          <label for="base">Base URL <small>Only for Ollama or other servers. Leave blank for the default.</small></label>
-          <input id="base" type="text" inputmode="url" spellcheck="false" autocomplete="off">
-          <div class="row"><button type="button" id="save" class="ghost">Save settings</button><button type="button" id="test" class="ghost">Test connection</button><button type="button" id="forget" class="ghost" hidden>Forget key</button></div>
-          <p id="crew-status" role="status" aria-live="polite"></p>
+    <div class="intro">
+      <h1 id="title">Service intake<span class="dot">.</span></h1>
+      <p>Start your website on this computer, then tell the crew where to find it and how deep to look.</p>
+    </div>
+    <div class="layout">
+      <form id="intake" aria-labelledby="title">
+        <section class="block">
+          <h2>Your website</h2>
+          <label for="target">Local address</label>
+          <input id="target" type="url" required placeholder="http://localhost:5173/" spellcheck="false" aria-describedby="hint">
+          <small id="hint">The address your development server prints, including the port.</small>
+        </section>
+
+        <section class="block">
+          <h2>What to check</h2>
+          <label class="option"><input type="checkbox" id="full" checked><span><b>Full check-up</b><small>About 40 security, reliability, accessibility and performance checks made for AI-built apps. Turn off for the quick layout check.</small></span></label>
+          <fieldset class="project">
+            <legend>Project folder <small>Optional · read only</small></legend>
+            <div class="row"><output id="project-path">None chosen</output><button type="button" id="pick" class="ghost">Choose folder</button><button type="button" id="clear" class="ghost" hidden>Clear</button></div>
+            <small>Adds code checks: keys in source and git history, .env files, database rules, webhooks and SQL.</small>
+          </fieldset>
+        </section>
+
+        <section class="block">
+          <h2>AI crew</h2>
+          <label class="option"><input type="checkbox" id="crew"><span><b>Use the AI crew</b><small>The crew plans, explores with screenshots and proposes extra checks with your own key. Secrets are redacted before anything is sent, and the browser engine still decides every result.</small></span></label>
+          <details id="crew-settings">
+            <summary>Provider, model and key</summary>
+            <div class="grid">
+              <label for="provider">Provider</label>
+              <select id="provider">
+                <option value="gemini">Google Gemini (free key from AI Studio)</option>
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic Claude</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="ollama">Ollama on this computer (no key)</option>
+                <option value="openai_compatible">Other OpenAI-compatible server</option>
+              </select>
+              <label for="model">Model</label>
+              <input id="model" list="models" spellcheck="false" autocomplete="off">
+              <datalist id="models"></datalist>
+              <label for="key">API key</label>
+              <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-hint">
+              <small id="key-hint"></small>
+              <label for="base">Base URL <small>Only for Ollama or other servers</small></label>
+              <input id="base" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="Leave blank for the default">
+            </div>
+            <div class="row"><button type="button" id="save" class="ghost">Save settings</button><button type="button" id="test" class="ghost">Test connection</button><button type="button" id="forget" class="ghost danger" hidden>Forget key</button></div>
+            <p id="crew-status" role="status" aria-live="polite"></p>
+          </details>
+        </section>
+
+        <details class="block planner">
+          <summary>Hosted planning for the Crew Chief <small>OpenAI · optional</small></summary>
+          <label class="option"><input type="checkbox" id="ai"><span><b>Use hosted planning</b><small>Sends check IDs and control counts to your OpenAI model and saves that key with Windows encryption.</small></span></label>
+          <fieldset id="provider-settings" hidden disabled>
+            <legend>OpenAI configuration</legend>
+            <label>Model ID<input id="planner-model" maxlength="120" placeholder="Use configured model"></label>
+            <label>API key<input id="planner-key" type="password" maxlength="2048" autocomplete="off" placeholder="Use saved or configured key"></label>
+            <label>Output token limit<input id="planner-budget" type="number" min="64" max="512" value="512"></label>
+            <button type="button" id="test-provider" class="ghost">Check model access</button>
+          </fieldset>
         </details>
-        <label class="provider"><input type="checkbox" id="crew"><span><b>Use the AI crew</b><small>The crew plans, explores with Playwright screenshots and proposes extra checks using your key. Page text is sent with secrets redacted; the browser engine still decides every result.</small></span></label>
-        <label class="provider"><input type="checkbox" id="ai"><span><b>Use hosted planning for the Crew Chief</b><small>Optional. Sends check IDs and control counts to your configured model and saves your configured OpenAI key with Windows encryption.</small></span></label>
-        <fieldset id="provider-settings" hidden><legend>OpenAI configuration</legend>
-          <label>Model ID<input id="planner-model" maxlength="120" placeholder="Use configured model"></label>
-          <label>API key<input id="planner-key" type="password" maxlength="2048" autocomplete="off" placeholder="Use saved or configured key"></label>
-          <label>Output token limit<input id="planner-budget" type="number" min="64" max="512" value="512"></label>
-          <button type="button" id="test-provider">Check model access</button>
-        </fieldset>
-        <button type="submit" id="connect">Connect local runner</button>
-        <p id="status" role="status" aria-live="polite"></p>
       </form>
-      <button type="button" id="preview">Try the sample playground</button>
-    </section>
+
+      <aside class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">This connection</h2>
+        <dl>
+          <div><dt>Website</dt><dd id="sum-target">Not entered</dd></div>
+          <div><dt>Checks</dt><dd id="sum-checks">Full check-up</dd></div>
+          <div><dt>Project folder</dt><dd id="sum-project">None</dd></div>
+          <div><dt>AI crew</dt><dd id="sum-crew">Off</dd></div>
+        </dl>
+        <button type="submit" id="connect" form="intake" class="primary">Connect local runner</button>
+        <p id="status" role="status" aria-live="polite"></p>
+        <p class="fine">Inspections run in a local Chromium. You approve every check before it starts, and keys stay encrypted on this PC.</p>
+      </aside>
+    </div>
   </main>
   <script src="setup.js"></script>
 </body>

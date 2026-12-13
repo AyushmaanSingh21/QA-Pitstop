@@ -119,9 +119,10 @@ def test_garage_uses_private_live_evidence(tmp_path, suite):
             expect(page.get_by_text("Recorded browser events")).to_be_visible()
             page.get_by_role("button", name="View report").wait_for(timeout=65000)
             page.get_by_role("button", name="View report").click()
-            expect(page.get_by_role("dialog")).to_contain_text("Needs repair")
-            expect(page.get_by_role("dialog")).to_contain_text("3 failed")
-            page.keyboard.press("Escape")
+            report = page.get_by_role("region", name="Service report")
+            expect(report).to_contain_text("Needs repair")
+            expect(report).to_contain_text("3 failed")
+            page.get_by_role("button", name="Back to floor").click()
             page.get_by_role(
                 "button", name="Activate Show delivery options", exact=False
             ).click()

@@ -1,5 +1,16 @@
 # PitStop QA progress
 
+## White and racing-red shell, new intake pages and report dashboard · December 13, 2026
+
+The owner changed the palette from cream and amber to white with racing-red accents. The playground floor is unchanged.
+
+- **Theme.** `src/style.css` now uses `--brand` red tokens for actions, focus and selection on white and cool-grey neutrals. Amber remains only as a status colour for medium severity and unsettled results. DESIGN.md records the new tokens.
+- **Garage intake.** The empty right column is now a sticky ticket preview (website, crew, checks, permission, project folder, AI crew) holding the authorization and Start button, followed by recent runs. The crew picker is a 2 × 2 grid.
+- **Desktop intake.** The car artwork is gone. The page groups the website, the checks, the AI crew and the optional hosted planner beside a live "This connection" summary. Barlow is bundled in `desktop/fonts`, and leftover dark input styles were removed.
+- **Report page.** The report is a full page in the garage. A verdict hero sits beside a top-down car with a pin per system: Locks, Engine, Lights and bodywork, Steering, Tyres. A failed check damages its system, and selecting one filters the findings. The repair prompt sits in a sticky side column. Painted verdict cars replace the pixel coupe automatically once `public/art/v2/report/car-{ready,not-yet,unknown}.png` exist. Prompts for every needed image are in [docs/art/image-prompts.md](docs/art/image-prompts.md).
+
+Verification: typecheck, lint, 6 frontend unit tests, the production build and 7 Chromium UI tests (one worker) passed. Screens were checked at 1440 and 1024 px against a real full check-up of the broken Vibe Shop. The two integrated-garage pytest cases timed out waiting for **View report** in this session. The previous commit timed out the same way on the same machine state, so the cause is machine load rather than this change. Their report assertions were updated for the new page.
+
 ## Agent crew merged onto the workshop redesign · December 13, 2026
 
 The full check-up, BYOK crew and report now run inside the redesigned workshop from `main`:

@@ -20,7 +20,7 @@ export function CrewRoster({ record, view, chief, open }: { record: RecordEntry;
               <span className="roster-copy">
                 <span className="roster-name">
                   <b>{name}</b>
-                  {role === 'foreman' && <em className="chip amber">chief</em>}
+                  {role === 'foreman' && <em className="chip brand">chief</em>}
                 </span>
                 <small className="roster-role">
                   {role === 'foreman' ? 'Service lead' : crew[role].role}

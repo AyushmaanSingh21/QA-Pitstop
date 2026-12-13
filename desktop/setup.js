@@ -29,7 +29,27 @@ function render() {
   $('#forget').hidden = !saved
   $('#project-path').textContent = state.project || 'None chosen'
   $('#clear').hidden = !state.project
+  summarize()
 }
+// The side panel restates what Connect will do, so nothing about this connection is hidden in a closed section.
+function summarize() {
+  const set = (id, text, off, mono) => {
+    const cell = $(id)
+    cell.textContent = text
+    cell.className = (off ? 'off' : '') + (mono ? ' mono' : '')
+  }
+  const target = $('#target').value.trim()
+  set('#sum-target', target || 'Not entered', !target, !!target)
+  set('#sum-checks', $('#crew').checked || $('#full').checked ? 'Full check-up · about 40 checks' : 'Quick layout check', false)
+  set('#sum-project', state.project ? state.project.split(/[\\/]/).filter(Boolean).pop() + ' · read only' : 'None', !state.project)
+  const model = $('#model').value.trim() || MODELS[$('#provider').value][0] || ''
+  const keyed = state.savedKeys[$('#provider').value] || KEYLESS.has($('#provider').value) || $('#key').value.trim()
+  set('#sum-crew', $('#crew').checked ? $('#provider').selectedOptions[0].textContent.split(' (')[0] + ' · ' + model + (keyed ? '' : ' · key needed') : 'Off', !$('#crew').checked)
+}
+const KEYLESS = new Set(['ollama', 'openai_compatible'])
+for (const id of ['#target', '#model', '#key']) $(id).addEventListener('input', summarize)
+for (const id of ['#full', '#crew']) $(id).addEventListener('change', summarize)
+$('#crew').addEventListener('change', () => { if ($('#crew').checked && !state.savedKeys[$('#provider').value] && !KEYLESS.has($('#provider').value)) $('#crew-settings').open = true })
 function current() {
   return { provider: $('#provider').value, model: $('#model').value.trim(), baseUrl: $('#base').value.trim(),
     project: state.project, crew: $('#crew').checked, full: $('#full').checked }
@@ -115,7 +135,7 @@ document.querySelector('form').addEventListener('submit', async event => {
 // Load saved settings first, then the workshop's site address and folder for this connection.
 void load().catch(() => { $('#crew-status').textContent = 'Settings could not be loaded.' })
   .then(() => desktop.defaults()).then(defaults => {
-    if (defaults?.project?.url) $('#target').value = defaults.project.url
+    if (defaults?.project?.url) { $('#target').value = defaults.project.url; summarize() }
     // Offer the workshop's folder; it is granted only if the owner leaves it chosen and connects.
     if (!state.project && typeof defaults?.folder === 'string' && defaults.folder) { state.project = defaults.folder; render() }
   }).catch(() => {})

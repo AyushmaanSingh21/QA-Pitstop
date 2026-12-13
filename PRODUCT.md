@@ -20,7 +20,7 @@ The garage is the interface. Every animation on the floor comes from a recorded 
 
 ## Capabilities and Constraints
 
-- Crew: Crew Chief (stored role ID `foreman`), plus Wrench (functional), Polish (visual and accessibility) and Scout (journeys). Turbo, Inspector, Circuit, Shield and Replay are planned and must be labelled planned.
+- Crew: Crew Chief (stored role ID `foreman`), plus Wrench (functional), Polish (visual and accessibility), Scout (journeys) and Locksmith (security, wearing the pack's Shield portrait). Turbo, Inspector, Circuit and Replay are planned and must be labelled planned.
 - Two playgrounds, Classic Garage and Grand Prix Pit Lane, run the same inspections.
 - The recorded sample is labelled as a sample. Live runs require authorization per job.
 - Hosted planning is optional and off by default. Deterministic mode makes no model requests.
@@ -29,7 +29,7 @@ The garage is the interface. Every animation on the floor comes from a recorded 
 
 - Munder Difflin's desktop UI is the reference for the level of finish: a calm paper shell around a framed pixel world, a crew roster with presence, modal-card onboarding and a docked worker inspector. Borrow those relationships, not its assets.
 - Use the supplied asset pack (`public/assets/assets`). Painted rooms sit over Tiled walk grids, helmeted mechanics walk the floor, and human portraits appear in avatars and cards.
-- Palette direction chosen by the owner: warm cream and amber.
+- Palette direction chosen by the owner: white with racing-red accents (changed from warm cream and amber on 13 December 2026).
 
 ## Evidence on Hand
 

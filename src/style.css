@@ -1,35 +1,39 @@
 @import 'tailwindcss';
 
-/* PitStop QA · Workshop paper
-   Warm paper ground, ink type, one amber accent for action and selection.
-   Red, green and blue appear only as status. Pixel type names the crew. */
+/* PitStop QA · Racing white
+   White ground, ink type, one racing-red accent for action and selection.
+   Green, blue and amber appear only as status. Pixel type names the crew. */
 :root {
   color-scheme: light;
-  --ground: #f6f3ec;
-  --surface: #fffdf8;
-  --sunk: #efe9dd;
-  --rail: #f2ede3;
-  --line: #e4dccb;
-  --line-2: #d2c7b1;
-  --ink: #1d1b17;
-  --ink-2: #4c473d;
-  --ink-3: #6f6759;
-  --amber: #f4b52f;
-  --amber-hover: #e9a71a;
-  --amber-ink: #7d5205;
-  --amber-wash: #fdf0cf;
-  --amber-line: #ecc96f;
-  --red: #b23b27;
-  --red-wash: #fbe7e1;
-  --green: #2c7549;
-  --green-wash: #e2f0e5;
-  --blue: #2d5ba3;
-  --blue-wash: #e3ebf7;
+  --ground: #f7f7f8;
+  --surface: #ffffff;
+  --sunk: #f1f1f3;
+  --rail: #fbfbfc;
+  --line: #e5e5e9;
+  --line-2: #d1d1d7;
+  --ink: #16161a;
+  --ink-2: #44444c;
+  --ink-3: #64646d;
+  --brand: #d71f2b;
+  --brand-hover: #b8141f;
+  --brand-ink: #a3121c;
+  --brand-wash: #fff1f1;
+  --brand-line: #f4c3c6;
+  --amber: #e9a11a;
+  --amber-ink: #7a4d00;
+  --amber-wash: #fff5df;
+  --amber-line: #f0d28f;
+  --red: #b3141f;
+  --red-wash: #fde8e9;
+  --green: #1f7a46;
+  --green-wash: #e3f3e9;
+  --blue: #2457a6;
+  --blue-wash: #e6eefa;
   --stage: #221f1b;
   --radius: 12px;
   --radius-s: 8px;
-  --shadow: 0 1px 2px rgb(70 52 22 / 0.06), 0 10px 28px -16px rgb(70 52 22 / 0.28);
-  --shadow-lift: 0 2px 4px rgb(70 52 22 / 0.08), 0 22px 48px -20px rgb(70 52 22 / 0.4);
+  --shadow: 0 1px 2px rgb(22 22 34 / 0.06), 0 10px 28px -16px rgb(22 22 34 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(22 22 34 / 0.08), 0 22px 48px -20px rgb(22 22 34 / 0.4);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --sans: Barlow, 'Segoe UI', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -40,7 +44,7 @@
   --border: var(--line);
   --text: var(--ink);
   --muted: var(--ink-3);
-  --accent: var(--amber-ink);
+  --accent: var(--brand-ink);
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.45;
@@ -101,16 +105,16 @@ span svg {
   flex-shrink: 0;
 }
 :focus-visible {
-  outline: 2px solid var(--amber-ink);
+  outline: 2px solid var(--brand-ink);
   outline-offset: 2px;
   border-radius: 6px;
 }
 ::selection {
-  background: var(--amber-wash);
+  background: var(--brand-wash);
   color: var(--ink);
 }
 a {
-  color: var(--amber-ink);
+  color: var(--brand-ink);
   text-underline-offset: 3px;
 }
 code,
@@ -126,7 +130,7 @@ kbd {
 }
 input,
 textarea {
-  caret-color: var(--amber-ink);
+  caret-color: var(--brand-ink);
 }
 
 /* ── Controls ───────────────────────────────────────────── */
@@ -144,15 +148,15 @@ textarea {
   white-space: nowrap;
 }
 .primary {
-  background: var(--amber);
-  color: var(--ink);
-  border: 1px solid #dca129;
+  background: var(--brand);
+  color: #fff;
+  border: 1px solid var(--brand-hover);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.45),
-    0 1px 2px rgb(125 82 5 / 0.18);
+    0 1px 2px rgb(120 10 18 / 0.22);
 }
 .primary:hover:not(:disabled) {
-  background: var(--amber-hover);
+  background: var(--brand-hover);
 }
 .primary:active:not(:disabled) {
   transform: translateY(1px);
@@ -164,7 +168,7 @@ textarea {
 }
 .secondary:hover:not(:disabled) {
   background: var(--sunk);
-  border-color: #c3b69c;
+  border-color: #b9b9c1;
 }
 .ghost {
   color: var(--ink-2);
@@ -203,19 +207,19 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #8a8172;
+  color: #70707a;
 }
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: #bfb196;
+  border-color: #b9b9c1;
 }
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--amber-ink);
-  box-shadow: 0 0 0 3px rgb(244 181 47 / 0.32);
+  border-color: var(--brand-ink);
+  box-shadow: 0 0 0 3px rgb(215 31 43 / 0.22);
 }
 input[type='checkbox'],
 input[type='radio'] {
@@ -223,7 +227,7 @@ input[type='radio'] {
   height: 17px;
   min-height: 0;
   padding: 0;
-  accent-color: var(--amber-ink);
+  accent-color: var(--brand-ink);
   flex-shrink: 0;
 }
 textarea {
@@ -272,11 +276,11 @@ progress::-webkit-progress-bar {
   background: var(--sunk);
 }
 progress::-webkit-progress-value {
-  background: var(--amber);
+  background: var(--brand);
   border-radius: 99px;
 }
 progress::-moz-progress-bar {
-  background: var(--amber);
+  background: var(--brand);
 }
 
 /* ── Small parts ────────────────────────────────────────── */
@@ -296,12 +300,12 @@ progress::-moz-progress-bar {
   color: var(--ink-2);
   border: 1px solid var(--line);
 }
-.chip.amber,
+.chip.brand,
 .sample-badge,
 .demo-tag {
-  background: var(--amber-wash);
-  color: var(--amber-ink);
-  border-color: var(--amber-line);
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  border-color: var(--brand-line);
 }
 em.chip {
   font-style: normal;
@@ -342,7 +346,7 @@ em.chip {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #b8ad97;
+  background: #b4b4bc;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -362,7 +366,7 @@ em.chip {
 }
 .accent,
 .title-dot {
-  color: var(--amber-ink);
+  color: var(--brand-ink);
 }
 .medium {
   color: var(--amber-ink);
@@ -382,9 +386,9 @@ em.chip {
 .notice {
   padding: 10px 14px;
   border-radius: var(--radius-s);
-  background: var(--amber-wash);
-  border: 1px solid var(--amber-line);
-  color: #5e3e05;
+  background: var(--brand-wash);
+  border: 1px solid var(--brand-line);
+  color: var(--brand-ink);
   font-size: 14px;
 }
 .notice button {
@@ -443,7 +447,7 @@ em.chip {
 }
 .brand > span:last-child {
   font: 400 15px var(--pixel);
-  color: var(--amber-ink);
+  color: var(--brand-ink);
   letter-spacing: 0;
 }
 .brand-mark {
@@ -452,9 +456,9 @@ em.chip {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--amber);
-  color: var(--ink);
-  border: 1px solid #dca129;
+  background: var(--brand);
+  color: #fff;
+  border: 1px solid var(--brand-hover);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 .top-spacer {
@@ -490,8 +494,8 @@ em.chip {
   height: 40px;
   border-radius: 10px;
   object-fit: cover;
-  background: var(--amber-wash);
-  border: 1px solid var(--amber-line);
+  background: var(--brand-wash);
+  border: 1px solid var(--brand-line);
 }
 .rail-workspace b {
   display: block;
@@ -519,17 +523,17 @@ em.chip {
   text-align: left;
 }
 .station-nav button:hover {
-  background: rgb(29 27 23 / 0.05);
+  background: rgb(22 22 26 / 0.05);
   color: var(--ink);
 }
 .station-nav button[aria-current] {
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  box-shadow: 0 1px 2px rgb(70 52 22 / 0.1), 0 0 0 1px var(--line);
+  box-shadow: 0 1px 2px rgb(22 22 34 / 0.1), 0 0 0 1px var(--line);
 }
 .station-nav button[aria-current] svg {
-  color: var(--amber-ink);
+  color: var(--brand-ink);
 }
 .station-rail > .station-nav:last-child {
   margin-top: auto;
@@ -548,14 +552,14 @@ em.chip {
 }
 .rail-crew header button {
   font: 600 12px var(--sans);
-  color: var(--amber-ink);
+  color: var(--brand-ink);
   letter-spacing: 0;
   text-transform: none;
   padding: 2px 6px;
   border-radius: 6px;
 }
 .rail-crew header button:hover {
-  background: var(--amber-wash);
+  background: var(--brand-wash);
 }
 .rail-roster {
   list-style: none;
@@ -574,7 +578,7 @@ em.chip {
   text-align: left;
 }
 .rail-roster button:hover {
-  background: rgb(29 27 23 / 0.05);
+  background: rgb(22 22 26 / 0.05);
 }
 .rail-roster img {
   width: 36px;
@@ -633,7 +637,7 @@ em.chip {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1.5px solid #a69b85;
+  border: 1.5px solid #a2a2aa;
 }
 .presence.working {
   color: var(--green);
@@ -692,8 +696,7 @@ em.chip {
 }
 .ticket-heading h1 span,
 .page-title .title-dot {
-  color: var(--amber);
-  -webkit-text-stroke: 0.6px var(--amber-ink);
+  color: var(--brand);
 }
 .ticket-meta {
   display: flex;
@@ -794,7 +797,7 @@ em.chip {
   letter-spacing: 0.02em;
 }
 .bay-head > div:first-child svg {
-  color: var(--amber-ink);
+  color: var(--brand-ink);
 }
 .workbench-switch,
 .feed-tabs {
@@ -817,7 +820,7 @@ em.chip {
 .feed-tabs button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgb(70 52 22 / 0.16);
+  box-shadow: 0 1px 2px rgb(22 22 34 / 0.16);
 }
 .feed-toggle {
   margin-left: auto;
@@ -850,7 +853,7 @@ em.chip {
   border-radius: 10px;
   font: 400 10px var(--pixel);
   color: var(--ink-2);
-  background: rgb(255 253 248 / 0.94);
+  background: rgb(255 255 255 / 0.94);
   border: 1px solid var(--stage);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.3);
 }
@@ -916,7 +919,7 @@ em.chip {
   color: var(--surface);
 }
 .player-button:hover {
-  background: #36322b;
+  background: #2c2c33;
 }
 .speed {
   min-width: 38px;
@@ -1170,8 +1173,8 @@ dialog.docked-inspector[open] {
   height: 100%;
 }
 .docked-inspector .dialog-head {
-  background: var(--amber-wash);
-  border-bottom: 1px solid var(--amber-line);
+  background: var(--brand-wash);
+  border-bottom: 1px solid var(--brand-line);
 }
 .docked-inspector .dialog-head h2 {
   font: 400 14px/1.3 var(--pixel);
@@ -1206,8 +1209,8 @@ dialog.docked-inspector[open] {
   height: 100%;
   padding: 8px 12px;
   border-radius: var(--radius);
-  background: var(--amber-wash);
-  border: 1px solid var(--amber-line);
+  background: var(--brand-wash);
+  border: 1px solid var(--brand-line);
   font-weight: 700;
   font-size: 14px;
   color: var(--ink);
@@ -1220,7 +1223,7 @@ dialog.docked-inspector[open] {
   object-fit: cover;
 }
 .foreman-link:hover {
-  border-color: var(--amber-ink);
+  border-color: var(--brand-ink);
 }
 .crew-toggle {
   display: inline-grid;
@@ -1383,7 +1386,7 @@ dialog.docked-inspector[open] {
   background: var(--surface);
 }
 .task-slip[open] {
-  background: #fffaf0;
+  background: #fffafa;
 }
 .task-slip summary {
   display: flex;
@@ -1436,7 +1439,7 @@ dialog.docked-inspector[open] {
 }
 .tour-note b {
   font: 400 12px var(--pixel);
-  color: var(--amber);
+  color: #ff8a8f;
 }
 .tour-note span {
   flex: 1;
@@ -1445,8 +1448,8 @@ dialog.docked-inspector[open] {
   padding: 4px 12px;
   border-radius: 7px;
   font-weight: 700;
-  background: var(--amber);
-  color: var(--ink);
+  background: var(--brand);
+  color: #fff;
 }
 .tour-note button[aria-label] {
   background: none;
@@ -1458,7 +1461,7 @@ dialog.docked-inspector[open] {
 .station[data-tour='2'] .crew-card.wrench,
 .station[data-tour='3'] .feed-panel,
 .station[data-tour='4'] .station-nav button[title='Reports'] {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
   position: relative;
   z-index: 2;
@@ -1478,14 +1481,14 @@ dialog.docked-inspector[open] {
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-lift), 0 0 0 100vmax rgb(33 27 18 / 0.28);
+  box-shadow: var(--shadow-lift), 0 0 0 100vmax rgb(16 16 22 / 0.28);
   animation: card-in 0.45s var(--ease) both;
 }
 .welcome-card img {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: var(--amber-wash);
+  background: var(--brand-wash);
 }
 .welcome-card h2 {
   font: 700 22px/1.15 var(--sans);
@@ -1507,7 +1510,7 @@ dialog.docked-inspector[open] {
 }
 .welcome-dots li.on {
   width: 20px;
-  background: var(--amber);
+  background: var(--brand);
 }
 @keyframes card-in {
   from {
@@ -1536,7 +1539,7 @@ dialog:not(.docked-inspector) {
   margin: auto;
 }
 dialog::backdrop {
-  background: rgb(33 27 18 / 0.38);
+  background: rgb(16 16 22 / 0.38);
   backdrop-filter: blur(2px);
 }
 .dialog-inner {
@@ -1688,8 +1691,8 @@ dialog::backdrop {
   color: var(--ink-3);
 }
 .searchbar:focus-within {
-  border-color: var(--amber-ink);
-  box-shadow: 0 0 0 3px rgb(244 181 47 / 0.32);
+  border-color: var(--brand-ink);
+  box-shadow: 0 0 0 3px rgb(215 31 43 / 0.22);
 }
 .searchbar input {
   border: 0;
@@ -1730,7 +1733,7 @@ dialog::backdrop {
   border-bottom: 0;
 }
 button.record-line:hover {
-  background: #fbf7ef;
+  background: #f7f7f9;
 }
 .record-line > svg:first-child {
   color: var(--ink-3);
@@ -1818,9 +1821,9 @@ button.record-line:hover {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--amber-wash);
-  border: 1px solid var(--amber-line);
-  color: var(--amber-ink);
+  background: var(--brand-wash);
+  border: 1px solid var(--brand-line);
+  color: var(--brand-ink);
   flex-shrink: 0;
 }
 .tile-body {
@@ -1856,8 +1859,8 @@ button.record-line:hover {
   letter-spacing: 0.02em;
 }
 .chief-tile {
-  background: linear-gradient(180deg, var(--amber-wash), var(--surface) 70%);
-  border-color: var(--amber-line);
+  background: linear-gradient(180deg, var(--brand-wash), var(--surface) 70%);
+  border-color: var(--brand-line);
 }
 .tile > p {
   color: var(--ink-2);
@@ -1881,7 +1884,7 @@ button.record-line:hover {
   flex-wrap: wrap;
 }
 .tile.muted {
-  background: #faf6ee;
+  background: #f7f7f9;
   box-shadow: none;
 }
 .tile.muted .tile-head img {
@@ -1970,8 +1973,8 @@ button.record-line:hover {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: var(--amber-wash);
-  color: var(--amber-ink);
+  background: var(--brand-wash);
+  color: var(--brand-ink);
   font: 400 12px var(--pixel);
   flex-shrink: 0;
 }
@@ -2059,7 +2062,7 @@ button.record-line:hover {
 /* Crew pickers */
 .mechanics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .mechanics label {
@@ -2082,8 +2085,9 @@ button.record-line:hover {
   border-color: var(--line-2);
 }
 .mechanics label.recruited {
-  background: var(--amber-wash);
-  border-color: var(--amber-line);
+  background: #fffafa;
+  border-color: var(--brand-line);
+  box-shadow: 0 1px 2px rgb(120 10 18 / 0.06);
 }
 .mechanic-picture img {
   width: 52px;
@@ -2121,7 +2125,7 @@ button.record-line:hover {
   height: 64px;
   border-radius: 14px;
   object-fit: cover;
-  background: var(--amber-wash);
+  background: var(--brand-wash);
 }
 .chief-card h2,
 .chief-card strong {
@@ -2154,9 +2158,9 @@ button.record-line:hover {
   box-shadow: var(--shadow);
 }
 .bay-options button[aria-pressed='true'] {
-  background: var(--amber-wash);
-  border-color: var(--amber-line);
-  box-shadow: 0 0 0 3px rgb(244 181 47 / 0.25);
+  background: var(--brand-wash);
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 3px rgb(215 31 43 / 0.18);
 }
 .bay-options img {
   width: 100%;
@@ -2185,8 +2189,8 @@ button.record-line:hover {
   gap: 4px;
   padding: 2px 9px;
   border-radius: 99px;
-  background: var(--amber);
-  color: var(--ink);
+  background: var(--brand);
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
 }
@@ -2225,7 +2229,7 @@ button.record-line:hover {
   }
   .floor-page .dock-divider:hover,
   .floor-page .dock-divider:focus-visible {
-    background: var(--amber-line);
+    background: var(--brand-line);
   }
   .floor-page .feed-closed .workspace-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2431,8 +2435,172 @@ button.record-line:hover {
 .local-station .station-body:not(:has(> .station-rail)) {
   grid-template-columns: minmax(0, 1fr);
 }
-.local-station .job-form {
-  max-width: 920px;
+/* Intake: the form on the left, a sticky ticket preview and recent runs on the right. */
+.intake-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(300px, 380px);
+  gap: 20px;
+  align-items: start;
+}
+.intake-aside {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 16px;
+}
+.ticket-preview,
+.recent-runs {
+  padding: 18px 20px 20px;
+}
+.ticket-preview h2,
+.recent-runs h2 {
+  font: 700 17px/1.25 var(--sans);
+  letter-spacing: -0.01em;
+}
+.ticket-preview dl {
+  margin: 10px 0 16px;
+}
+.ticket-preview dl > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ticket-preview dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.ticket-preview dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ticket-preview dd.mono {
+  font: 500 13px var(--mono);
+}
+.ticket-preview dd.off {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.crew-faces {
+  display: flex;
+  align-items: center;
+}
+.crew-faces img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--sunk);
+  object-fit: cover;
+  margin-left: -6px;
+}
+.crew-faces img:first-child {
+  margin-left: 0;
+}
+.crew-faces span {
+  margin-left: 8px;
+  font: 500 12px var(--mono);
+  color: var(--ink-3);
+}
+.ticket-preview .checkrow {
+  margin-bottom: 12px;
+}
+.ticket-preview .primary {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+.recent-runs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.recent-runs h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recent-runs h2 svg {
+  color: var(--brand);
+}
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--brand-ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.link-button:hover {
+  background: var(--brand-wash);
+}
+.recent-runs .history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  text-align: left;
+  border-radius: 8px;
+  border-top: 1px solid var(--line);
+}
+.recent-runs .history-row:hover {
+  background: var(--sunk);
+}
+.recent-runs .history-row strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-runs .history-row small {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.run-state {
+  font: 600 11px/1.6 var(--mono);
+  text-transform: uppercase;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--sunk);
+  color: var(--ink-2);
+}
+.run-state.completed {
+  background: var(--green-wash);
+  color: var(--green);
+}
+.run-state.failed,
+.run-state.cancelled {
+  background: var(--red-wash);
+  color: var(--red);
+}
+.run-state.running {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.empty-runs {
+  padding: 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: 10px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+@media (max-width: 1180px) {
+  .intake-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intake-aside {
+    position: static;
+  }
 }
 .local-station .station-page > form.job-form:only-of-type {
   max-width: 460px;
@@ -2458,50 +2626,363 @@ button.record-line:hover {
   margin: 2px 0 6px;
 }
 
-/* Full report: readiness, grouped findings and the repair prompt. */
-.readiness {
-  border: 1px solid var(--line);
-  border-left-width: 4px;
-  border-radius: var(--radius-s);
-  padding: 10px 12px;
-  margin: 10px 0;
-  background: var(--surface);
+/* Report page: verdict, the damaged car, then findings beside the repair prompt. */
+.report-page {
+  display: grid;
+  gap: 16px;
+  max-width: 1320px;
 }
-.readiness strong {
-  display: block;
-  font-size: 22px;
-  line-height: 1.2;
+.report-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
-.readiness p {
-  margin: 4px 0 0;
+.report-title {
+  flex: 1;
+  min-width: 0;
 }
-.readiness.ready {
-  border-left-color: var(--green);
-  background: var(--green-wash);
+.report-title h2 {
+  font: 700 22px/1.2 var(--sans);
+  letter-spacing: -0.02em;
 }
-.readiness.not-yet {
-  border-left-color: var(--red);
-  background: var(--red-wash);
+.report-title p {
+  font: 500 13px var(--mono);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
 }
-.readiness.unknown {
-  border-left-color: var(--amber);
-  background: var(--amber-wash);
+.report-top .action-row {
+  margin: 0;
 }
-.report-counts,
-.report .hint,
-.crew-summary small {
-  color: var(--muted);
-  font-size: 13px;
+.report-hero {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(300px, 1.2fr) minmax(260px, 0.9fr);
+  gap: 22px;
+  align-items: center;
+  padding: 22px 24px;
+  border-top: 4px solid var(--line-2);
+}
+.report-hero.ready {
+  border-top-color: var(--green);
+}
+.report-hero.not-yet {
+  border-top-color: var(--brand);
+}
+.report-hero.unknown {
+  border-top-color: var(--amber);
+}
+.verdict {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.verdict-question {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.verdict strong {
+  font: 700 clamp(30px, 3.2vw, 42px)/1 var(--sans);
+  letter-spacing: -0.035em;
+}
+.not-yet .verdict strong {
+  color: var(--brand);
+}
+.ready .verdict strong {
+  color: var(--green);
+}
+.unknown .verdict strong {
+  color: var(--amber-ink);
+}
+.verdict p {
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+.verdict small {
+  color: var(--ink-3);
+}
+.report-counts {
+  font: 500 13px var(--mono);
+  color: var(--ink-2) !important;
 }
 .crew-summary {
-  background: #f1ecfa;
-  border: 1px solid #d8cdf0;
+  margin-top: 8px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
   border-radius: var(--radius-s);
   padding: 10px 12px;
-  margin: 10px 0;
 }
 .crew-summary p {
   margin: 4px 0;
+}
+.crew-summary small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.damage-car {
+  display: grid;
+  place-items: center;
+  padding: 18px 8px;
+  border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgb(22 22 26 / 0.035) 46px 48px),
+    var(--sunk);
+}
+.car-body {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 299 / 195;
+}
+.car-body img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28));
+  transition: filter 0.4s var(--ease);
+}
+.hurt-2 .car-body img {
+  filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28)) saturate(0.75);
+}
+.hurt-3 .car-body img {
+  filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28)) saturate(0.5) brightness(0.92);
+}
+.car-pin {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--ink-3);
+  color: #fff;
+  box-shadow: 0 3px 8px rgb(22 22 34 / 0.3);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s;
+}
+.car-pin:hover,
+.car-pin.focused {
+  transform: scale(1.15);
+}
+.car-pin.focused {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 3px 8px rgb(22 22 34 / 0.3);
+}
+.car-pin.ok {
+  background: var(--green);
+}
+.car-pin.unsure {
+  background: var(--amber);
+  color: var(--ink);
+}
+.car-pin.damaged,
+.car-pin.wrecked {
+  background: var(--brand);
+}
+.car-pin.wrecked::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--brand);
+  animation: pin-alarm 1.6s var(--ease) infinite;
+}
+@keyframes pin-alarm {
+  from {
+    opacity: 0.8;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.smoke {
+  position: absolute;
+  left: 68%;
+  top: 30%;
+  pointer-events: none;
+}
+.smoke i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(90 90 100 / 0.35);
+  filter: blur(4px);
+  animation: smoke-rise 2.8s ease-out infinite;
+}
+.smoke i:nth-child(2) {
+  left: 12px;
+  animation-delay: 0.9s;
+}
+.smoke i:nth-child(3) {
+  left: -10px;
+  animation-delay: 1.8s;
+}
+@keyframes smoke-rise {
+  from {
+    opacity: 0.9;
+    transform: translateY(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.8);
+  }
+}
+.systems {
+  display: grid;
+  gap: 6px;
+}
+.system {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.system:hover {
+  border-color: var(--line-2);
+}
+.system[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.system-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--ink-3);
+}
+.system.ok .system-icon {
+  background: var(--green-wash);
+  color: var(--green);
+}
+.system.unsure .system-icon {
+  background: var(--amber-wash);
+  color: var(--amber-ink);
+}
+.system.damaged .system-icon,
+.system.wrecked .system-icon {
+  background: var(--brand-wash);
+  color: var(--brand);
+}
+.system-name b {
+  display: block;
+  font-size: 14px;
+}
+.system-name small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.system-state {
+  text-align: right;
+  font-weight: 700;
+  font-size: 13px;
+}
+.system.damaged .system-state,
+.system.wrecked .system-state {
+  color: var(--brand-ink);
+}
+.system.ok .system-state {
+  color: var(--green);
+}
+.system-state small {
+  display: block;
+  font: 500 11px var(--mono);
+  color: var(--ink-3);
+}
+.report-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 20px;
+  align-items: start;
+}
+.report-side {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 14px;
+}
+.report-side .panel {
+  padding: 16px 18px;
+}
+.report-side h3,
+.report-group h3 {
+  font: 700 16px/1.3 var(--sans);
+}
+.side-list ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.side-list b {
+  color: var(--ink);
+}
+.filter-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius-s);
+  background: var(--sunk);
+  font-size: 14px;
+}
+.all-clear {
+  padding: 16px;
+  border-radius: var(--radius-s);
+  background: var(--green-wash);
+  color: var(--green);
+  font-weight: 600;
+}
+.report-page .hint {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+@media (max-width: 1240px) {
+  .report-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .report-hero .systems {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .report-hero,
+  .report-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-side {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smoke,
+  .car-pin.wrecked::after {
+    display: none;
+  }
 }
 .report-group {
   margin: 14px 0;
@@ -2568,4 +3049,9 @@ button.record-line:hover {
   border-radius: var(--radius-s);
   padding: 8px;
   font: 12px/1.45 var(--mono);
+}
+@media (max-width: 560px) {
+  .mechanics {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
