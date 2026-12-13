@@ -1,5 +1,7 @@
 # PitStop QA implementation plan
 
+**Current direction (13 December 2026):** [agent orchestration and vibe-coder checks plan](docs/agent-orchestration-plan.md). It covers BYOK models, a gated agent runtime, permission tiers, the security and reliability check catalogue, and milestones M0–M7.
+
 ## V2 audit and release sequence
 
 Desktop and QA-engine milestones have independent acceptance gates. V2 takes precedence over the historical cloud roadmap below.

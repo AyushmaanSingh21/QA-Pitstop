@@ -2,6 +2,8 @@
 
 Planning proposal · 9 December 2026 · Companion to the [garage playground plan](garage-playgrounds-and-journey.md).
 
+> **13 December 2026:** The [agent orchestration and vibe-coder checks plan](agent-orchestration-plan.md) extends this document with BYOK models, the agent runtime (prompts, tools, gates), permission tiers, a security and reliability catalogue, and a new milestone order. The increments below become its M0.
+
 A developer brings in a project with a specific concern, such as “signed-out customers should reach the sign-in page.” One **Crew Chief** owns the service ticket from intake through retest. Wrench, Polish and Scout perform bounded checks. The owner gets reproducible evidence and a repair handoff they can give to a developer or coding assistant. After a change, PitStop runs the same expectation again.
 
 ## What the reference products actually do
