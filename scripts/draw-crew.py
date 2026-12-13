@@ -16,6 +16,7 @@ PALETTES = {
     "polish": ("#80511f", "#ce851d", "#f4ae2b", "#ffe489"),
     "scout": ("#293965", "#3c5e99", "#5589cf", "#9ac8f5"),
     "foreman": ("#734724", "#ad692e", "#da9451", "#f5c883"),
+    "locksmith": ("#3e2a5c", "#6a4295", "#9466cc", "#cfb0f5"),
 }
 
 
@@ -94,6 +95,13 @@ def mechanic(role, frame):
             shape([(17, 25), (25, 23), (28, 29), (19, 32)], "#70878d", INK)
             shape([(19, 26), (24, 25), (25, 28), (20, 30)], "#56c9bd" if role == "scout" else WHITE)
             box((21, 26, 23, 26), "#3e746f")
+        elif role == "locksmith":
+            # Brass padlock held at chest height, shackle lifting on the second work frame.
+            d.arc((20, 18-offset+bob, 26, 25-offset+bob), 180, 360, INK, 2)
+            d.arc((21, 19-offset+bob, 25, 24-offset+bob), 180, 360, STEEL, 1)
+            shape([(19, 22), (27, 22), (27, 29), (19, 29)], "#c99a3a", INK)
+            box((20, 23, 26, 23), "#f2cf72")
+            box((22, 25, 23, 27), INK)
         elif role == "wrench":
             line([(22, 29), (29, 21-offset)], INK)
             line([(22, 28), (28, 21-offset)], STEEL)
@@ -138,7 +146,9 @@ def draw_equipment():
     cart.save(OUT / "diagnostics.png")
 
 
-for name in PALETTES:
+import sys
+
+for name in (sys.argv[1:] or PALETTES):
     sheet = Image.new("RGBA", (384, 40))
     for index in range(12):
         sheet.alpha_composite(mechanic(name, index), (index * 32, 0))
@@ -146,4 +156,5 @@ for name in PALETTES:
     portrait = mechanic(name, 0).crop((0, 0, 32, 32))
     portrait.save(OUT / f"{name}-portrait.png")
 
-draw_equipment()
+if len(sys.argv) == 1:
+    draw_equipment()

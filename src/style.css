@@ -622,7 +622,7 @@ progress::-moz-progress-bar {
 }
 .roster {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 13px;
 }
 .crew-card {
@@ -655,6 +655,10 @@ progress::-moz-progress-bar {
 .scout .portrait {
   background: #26323c;
   border-color: #40576d;
+}
+.locksmith .portrait {
+  background: #2f2640;
+  border-color: #56437a;
 }
 .crew-copy > div {
   display: flex;
@@ -1167,10 +1171,11 @@ fieldset .checkrow {
 .bay-head .workbench-switch { gap: 2px }
 .workbench-switch button { padding: 5px 9px; font-weight: 600; border-radius: 4px; color: #b9b5ae }
 .workbench-switch button[aria-pressed=true] { color: #ffcd83; background: #38322b }
-.crew-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 10px; padding: 14px; min-height: 300px; max-height: 530px; overflow: auto; background: #191b20 }
+.crew-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 10px; padding: 14px; min-height: 300px; max-height: 530px; overflow: auto; background: #191b20 }
 .task-lane { min-width: 0; background: #22252b; border-radius: 7px; padding: 10px; border-top: 3px solid #f48a80 }
 .task-lane.polish { border-color: #f3c560 }
 .task-lane.scout { border-color: #8ebcff }
+.task-lane.locksmith { border-color: #b892ff }
 .lane-heading { display: flex; align-items: center; gap: 8px; text-align: left }
 .lane-heading img { width: 32px; image-rendering: pixelated }
 .lane-heading small,.task-slip strong { display: block }
@@ -1182,5 +1187,34 @@ fieldset .checkrow {
 .task-state.failed { color: #ff9c94 }
 .task-state.passed { color: #a3dfb0 }
 .task-state.blocked,.task-state.inconclusive { color: #ffcf84 }
+.task-state.not_applicable { color: #8f9598 }
 .task-slip p { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere }
+@media (max-width: 1000px) { .crew-board { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @media (max-width: 640px) { .crew-board { grid-template-columns: 1fr } }
+
+/* Full report: readiness, grouped findings and the repair prompt. */
+.readiness { border: 1px solid var(--border); border-left-width: 4px; border-radius: 6px; padding: 10px 12px; margin: 10px 0 }
+.readiness strong { display: block; font-size: 22px; line-height: 1.2 }
+.readiness p { margin: 4px 0 0 }
+.readiness.ready { border-color: #4f7a55; border-left-color: var(--green); background: #1d2a20 }
+.readiness.not-yet { border-color: #6a3f3c; border-left-color: #ff8176; background: #2b1e1e }
+.readiness.unknown { border-color: #5c4d33; border-left-color: #ffcf84; background: #29241b }
+.report-counts { color: var(--muted); font-size: 13px }
+.crew-summary { background: #231f2d; border: 1px solid #45395c; border-radius: 6px; padding: 10px 12px; margin: 10px 0 }
+.crew-summary p { margin: 4px 0 }
+.crew-summary small, .report .hint { color: var(--muted); font-size: 12px }
+.report-group { margin: 14px 0 }
+.report-group > summary { cursor: pointer; font-weight: 600 }
+.report-group .count { font: 11px var(--mono); color: var(--muted); margin-left: 4px }
+.report-finding { background: #191b21; border: 1px solid #3f4246; border-radius: 6px; padding: 8px 10px; margin: 6px 0 }
+.report-finding summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; cursor: pointer }
+.report-finding summary strong { flex: 1 1 12rem; overflow-wrap: anywhere }
+.report-finding .confidence { font: 11px var(--mono); color: #cdb8ff }
+.report-finding p, .report-finding li { font-size: 14px; overflow-wrap: anywhere }
+.report-finding .where { font: 12px var(--mono); color: #d8d3c8; padding-left: 18px }
+.report-finding .crew-explain { color: #ddd0f7 }
+.finding-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted) }
+.fix-prompt textarea { width: 100%; min-height: 180px; resize: vertical; background: #121417; color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: 12px/1.45 var(--mono) }
+.job-form .hint { color: var(--muted); font-size: 13px; margin: 2px 0 6px }
+@media (min-width: 581px) and (max-width: 1100px) { .roster { grid-template-columns: repeat(2, 1fr) } }

@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Download, History, Play, Warehouse } from 'lucide-react'
+import { History, Play, Warehouse } from 'lucide-react'
 import { crew, type Check, type Role } from '../inspection/model'
 import {
-  coverageLines,
-  exportReport,
-  exportSuite,
   liveRecord,
   localClient,
   oracleSummary,
+  tiers,
   type Config,
   type JobSnapshot,
   type Row,
   type Suite,
 } from '../inspection/local'
+import { ReportView } from './Report'
 import { Workspace } from './Workspace'
 import { Evidence, WorkerDetails } from './Details'
 import { Dialog } from './Dialog'
@@ -37,8 +36,14 @@ export default function LocalGarage() {
   const [addJourney, setAddJourney] = useState(false)
   const [addOracle, setAddOracle] = useState(false)
   const [form, setForm] = useState(true)
+  const [full, setFull] = useState<boolean>()
+  const [agentsChoice, setAgentsChoice] = useState<boolean>()
+  const [tier, setTier] = useState<number>()
   const [rerunSuite, setRerunSuite] = useState<Suite>()
   const template = rerunSuite ?? config?.suite
+  const agents = !!config?.crew && (agentsChoice ?? !!template?.agents)
+  const fullCheckup = agents || (full ?? (template?.catalogue === 'full' || !!config?.crew))
+  const chosenTier = tier ?? template?.tier ?? 1
   const client = useMemo(() => localClient(token), [token])
   const loadEvidence = useCallback(
     (name: string) => client.evidence(active, name),
@@ -178,6 +183,13 @@ export default function LocalGarage() {
         version:1, requirement:String(data.get('requirement')), unit_price:String(data.get('unit_price')),
         quantity:String(data.get('quantity')), subtotal:String(data.get('subtotal')),
       } : null,
+      catalogue: fullCheckup ? 'full' : 'basic',
+      tier: chosenTier as Suite['tier'],
+      use_project: fullCheckup && data.has('useProject'),
+      agents: fullCheckup && agents,
+      protected_paths: String(data.get('protected') ?? '').split(/[\s,]+/).filter(path => path.startsWith('/')).slice(0, 10),
+      // A rerun replays the crew's earlier checks, unless the crew is exploring again and may re-propose them.
+      proposed: agents ? [] : (template.proposed ?? []),
     }
     setBusy(true)
     try {
@@ -218,6 +230,9 @@ export default function LocalGarage() {
               className="primary new-job"
               onClick={() => {
                 setRerunSuite(undefined)
+                setAgentsChoice(undefined)
+                setFull(undefined)
+                setTier(undefined)
                 setAddOracle(false)
                 setAddAction(false)
                 setAddJourney(false)
@@ -277,6 +292,8 @@ export default function LocalGarage() {
               </p>
               <details><summary>Review planned checks</summary><ul>
                 <li>Load the entry document, measure overflow at 375px and 1440px, and check image text alternatives.</li>
+                {fullCheckup && <li>Full check-up: leaked keys, exposed files, headers, CORS, cookies, CSRF, private pages, forms, API failures, loading states, console errors, mobile layout, accessibility and load speed{chosenTier >= 3 ? ', plus injection and sign-in rate-limit probes' : ''}.</li>}
+                {agents && <li>The AI crew plans up to six exploration cards and may propose up to three extra checks each; the engine verifies every one twice.</li>}
                 {template.action && <li>Click “{template.action.button}” and expect the heading “{template.action.heading}”. Replay state: {template.replay_state ?? 'unknown'}.</li>}
                 {template.journeys.map(j=><li key={j.persona+j.path}>Follow “{j.link}” to {j.path} and expect “{j.heading}”.</li>)}
                 {template.product_oracle && <li>{template.product_oracle.requirement}: {template.product_oracle.unit_price} × {template.product_oracle.quantity} = {template.product_oracle.subtotal}.</li>}
@@ -309,12 +326,46 @@ export default function LocalGarage() {
                   <p>Use three distinct visible decimal values identified by data-testid on the entry page.</p>
                 </>}
               </fieldset>
+              <fieldset>
+                <legend>Full check-up</legend>
+                <label className="checkrow"><input type="checkbox" name="full" checked={fullCheckup} disabled={agents}
+                  onChange={e => setFull(e.target.checked)} />Check security, reliability, accessibility and performance (about 40 checks)</label>
+                {fullCheckup && <>
+                  <label>Permission level
+                    <select name="tier" value={chosenTier} onChange={e => setTier(Number(e.target.value))}>
+                      {tiers.map(t => <option key={t.value} value={t.value}>{t.value} · {t.label}</option>)}
+                    </select>
+                  </label>
+                  <p className={chosenTier >= 2 ? 'notice' : 'hint'}>{tiers[chosenTier].detail}</p>
+                  <label>Pages only signed-in users should see
+                    <input name="protected" maxLength={500} placeholder="/admin, /dashboard"
+                      defaultValue={template.protected_paths?.join(', ')} />
+                  </label>
+                  {config.project ? (
+                    <label className="checkrow"><input type="checkbox" name="useProject" defaultChecked={template.use_project ?? true} />
+                      Also read the project folder “{config.project}” (read-only: keys, .env, git history, database rules)</label>
+                  ) : (
+                    <p className="hint">Choose a project folder in the desktop setup to add code checks for keys, .env files and database rules.</p>
+                  )}
+                </>}
+              </fieldset>
               {config.hosted_ai && (
                 <p className="notice">
                   Hosted Foreman sends check IDs and aggregate control counts to the configured
                   model.
                 </p>
               )}
+              <fieldset>
+                <legend>AI crew</legend>
+                {config.crew ? <>
+                  <label className="checkrow"><input type="checkbox" name="agents" checked={agents}
+                    onChange={e => setAgentsChoice(e.target.checked)} />Let the crew explore and propose extra checks ({config.crew.provider} · {config.crew.model})</label>
+                  {agents && <p className="notice">
+                    Sends page text with secrets redacted{config.crew.vision ? ', screenshots' : ''}{config.project ? ' and code excerpts' : ''} to {config.crew.provider} using your own key.
+                    Every finding is still decided by the browser engine, never by the model.
+                  </p>}
+                </> : <p className="hint">Add your own model key in the desktop setup (Gemini, OpenAI, Anthropic, OpenRouter or Ollama) to let the crew explore.</p>}
+              </fieldset>
               <label className="checkrow">
                 <input type="checkbox" name="screenshots" defaultChecked={template.screenshots} />
                 Save local failure and replay screenshots
@@ -354,6 +405,9 @@ export default function LocalGarage() {
               report={() => setDetail('report')}
               rerun={() => {
                 setRerunSuite(snap.suite)
+                setAgentsChoice(!!snap.suite.agents)
+                setFull(undefined)
+                setTier(undefined)
                 setAddAction(false)
                 setAddJourney(false)
                 setForm(true)
@@ -366,7 +420,7 @@ export default function LocalGarage() {
                   typeof detail === 'object'
                     ? (detail.issue ?? detail.title)
                     : detail === 'report'
-                      ? 'Local service report'
+                      ? 'Service report'
                       : detail === 'cancel'
                         ? 'Cancel local inspection?'
                         : crew[detail].name
@@ -376,51 +430,8 @@ export default function LocalGarage() {
                 {typeof detail === 'object' ? (
                   <Evidence check={detail} loadEvidence={loadEvidence} />
                 ) : detail === 'report' ? (
-                  <div className="details">
-                    <h3>{snap.suite.name}</h3>
-                    <p>{snap.suite.goal}</p>
-                    <h3>{view.terminal ? snap.report.verdict : 'Inspection in progress'}</h3>
-                    {view.terminal ? (
-                      <>
-                        <p>
-                          {Object.entries(snap.report.counts)
-                            .map(([k, v]) => v + ' ' + k)
-                            .join(' · ')}
-                        </p>
-                        <ul className="logs">
-                          {snap.report.checks.map((c) => (
-                            <li key={c.id}>
-                              {c.title} · {c.result}
-                            </li>
-                          ))}
-                        </ul>
-                        {snap.report.discovery?.page_graph && (
-                          <details>
-                            <summary>Route coverage</summary>
-                            <ul>{coverageLines(snap.report.discovery.page_graph).map(line => <li key={line}>{line}</li>)}</ul>
-                          </details>
-                        )}
-                        <button className="secondary" onClick={() => exportReport(snap.report)}>
-                          <Download size={15} />
-                          Export Markdown
-                        </button>
-                        <button className="secondary" onClick={() => exportSuite(snap.report)}>
-                          <Download size={15} />
-                          Export replay suite
-                        </button>
-                        {snap.report.suite.oracles?.map(o => (
-                          <button key={o.id} className="secondary" onClick={() => client.reproduction(snap.id, o.id).catch(e => setError(message(e)))}>
-                            <Download size={15} />
-                            Export reproduction: {o.title}
-                          </button>
-                        ))}
-                      </>
-                    ) : (
-                      <p>
-                        {view.results.length} of {view.total} checks recorded.
-                      </p>
-                    )}
-                  </div>
+                  <ReportView report={snap.report} terminal={view.terminal} open={setDetail}
+                    reproduce={id => void client.reproduction(snap.id, id).catch(e => setError(message(e)))} />
                 ) : detail === 'cancel' ? (
                   <div className="details">
                     <p>Completed observations will be retained.</p>
@@ -429,7 +440,7 @@ export default function LocalGarage() {
                     </button>
                   </div>
                 ) : (
-                  <WorkerDetails role={detail} record={record} view={view} open={setDetail} />
+                  <WorkerDetails role={detail} record={record} view={view} open={setDetail} loadEvidence={loadEvidence} />
                 )}
               </Dialog>
             )}

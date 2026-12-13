@@ -10,7 +10,7 @@
   "tileheight": 16,
   "infinite": false,
   "nextlayerid": 6,
-  "nextobjectid": 18,
+  "nextobjectid": 20,
   "layers": [
     {
       "id": 1,
@@ -275,6 +275,26 @@
           "point": true,
           "x": 312,
           "y": 184,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 18,
+          "name": "locksmith.home",
+          "type": "",
+          "point": true,
+          "x": 88,
+          "y": 104,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 19,
+          "name": "locksmith.work",
+          "type": "",
+          "point": true,
+          "x": 216,
+          "y": 136,
           "rotation": 0,
           "visible": true
         }

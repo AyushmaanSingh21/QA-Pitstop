@@ -1,6 +1,6 @@
-export type Specialist = 'wrench' | 'polish' | 'scout'
+export type Specialist = 'wrench' | 'polish' | 'scout' | 'locksmith'
 export type Role = Specialist | 'foreman'
-export const specialists: Specialist[] = ['wrench', 'polish', 'scout']
+export const specialists: Specialist[] = ['wrench', 'polish', 'scout', 'locksmith']
 export const crew = {
   wrench: {
     name: 'Wrench',
@@ -19,6 +19,12 @@ export const crew = {
     role: 'User journeys',
     color: '#8ebcff',
     task: 'Walking customer journeys',
+  },
+  locksmith: {
+    name: 'Locksmith',
+    role: 'Security',
+    color: '#b892ff',
+    task: 'Checking keys, locks and headers',
   },
   foreman: {
     name: 'Crew Chief',
@@ -39,8 +45,16 @@ export type Check = {
   severity?: 'High' | 'Medium' | 'Low'
   issue?: string
   mandatory: boolean
-  result?: 'passed' | 'failed' | 'blocked' | 'inconclusive' | 'untested'
-  verification?: 'confirmed' | 'unverified' | 'observed'
+  result?: 'passed' | 'failed' | 'blocked' | 'inconclusive' | 'untested' | 'not_applicable'
+  verification?: 'confirmed' | 'unverified' | 'observed' | 'static'
+  /** Full check-up fields: plain-language reason, fix, and how sure PitStop is. */
+  category?: string
+  surface?: 'browser' | 'project'
+  proposed_by?: Specialist
+  details?: string[]
+  why?: string
+  fix?: string
+  confidence?: string
   attempts?: {
     status: string
     actual: string
@@ -134,6 +148,16 @@ export const checks: Check[] = [
     expected: 'The total updates with the quantity.',
     actual: 'The subtotal reflected two items.',
     steps: ['Add two totes.', 'Read the cart subtotal.'],
+    mandatory: true,
+  },
+  {
+    id: 'secrets',
+    owner: 'locksmith',
+    title: 'Secrets in browser bundle',
+    path: '/',
+    expected: 'No server-only API keys appear in the pages and scripts sent to visitors.',
+    actual: 'Scanned the storefront page and 3 scripts; no server-only keys found.',
+    steps: ['Download the entry page and every same-origin script.', 'Search them for known key formats.'],
     mandatory: true,
   },
   {

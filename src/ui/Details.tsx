@@ -98,12 +98,18 @@ export function WorkerDetails({
   record,
   view,
   open,
+  loadEvidence,
 }: {
   role: Role
   record: RecordEntry
   view: View
   open: (c: Check) => void
+  loadEvidence?: (name: string) => Promise<Blob>
 }) {
+  // The crew's own browser views: what this agent last looked at while exploring.
+  const latest = [...view.observed].reverse().find(
+    (e) => (e as { screenshot?: string }).screenshot && (('role' in e ? e.role : undefined) ?? 'foreman') === role,
+  ) as ({ screenshot: string; message: string } | undefined)
   const logs = view.observed.filter(
     (e) =>
       role === 'foreman' ||
@@ -120,6 +126,12 @@ export function WorkerDetails({
           <h3>{workerTask(role, view, record.job)}</h3>
         </div>
       </div>
+      {latest && loadEvidence && (
+        <figure>
+          <figcaption>Latest view · {latest.message}</figcaption>
+          <Artifact load={loadEvidence} name={latest.screenshot} />
+        </figure>
+      )}
       <h3>Recent actions</h3>
       {logs.length ? (
         <ul className="logs">

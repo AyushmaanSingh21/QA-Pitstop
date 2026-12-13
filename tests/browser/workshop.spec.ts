@@ -50,7 +50,7 @@ test('the garage opens evidence, completes a broken fixture and exports its repo
   await page.clock.fastForward(60000)
   await page.getByRole('button', { name: 'View report' }).click()
   await expect(page.getByRole('dialog')).toContainText('Needs repair')
-  await expect(page.getByRole('dialog')).toContainText('8 of 8 checks executed')
+  await expect(page.getByRole('dialog')).toContainText('9 of 9 checks executed')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export Markdown' }).click()
   expect((await download).suggestedFilename()).toMatch(/demo-report.md$/)

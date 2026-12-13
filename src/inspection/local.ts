@@ -6,7 +6,7 @@ export type Oracle = {
   id: string
   title: string
   requirement: string
-  source: 'approved_business_rule' | 'specification' | 'regression_test' | 'technical_invariant'
+  source: 'approved_business_rule' | 'specification' | 'regression_test' | 'technical_invariant' | 'user_goal'
   severity?: 'High' | 'Medium' | 'Low'
   steps: { action: string }[]
   assertions: unknown[]
@@ -29,8 +29,29 @@ export type Suite = {
   screenshots: boolean
   action: { button: string; heading: string } | null
   journeys: { persona: string; link: string; heading: string; path: string }[]
+  /** "full" adds security, reliability, accessibility and performance checks. */
+  catalogue?: 'basic' | 'full'
+  /** 0 observe, 1 interact, 2 submit test data, 3 active security probes. */
+  tier?: 0 | 1 | 2 | 3
+  use_project?: boolean
+  agents?: boolean
+  protected_paths?: string[]
+  proposed?: Oracle[]
 }
-export type Config = { suite: Suite; origin: string; hosted_ai: boolean }
+export type CrewInfo = { provider: string; model: string; chief_model: string; vision: boolean }
+export type Config = {
+  suite: Suite
+  origin: string
+  hosted_ai: boolean
+  crew?: CrewInfo | null
+  project?: string | null
+}
+export const tiers = [
+  { value: 0, label: 'Observe only', detail: 'Read pages and headers. Never clicks or types.' },
+  { value: 1, label: 'Interact', detail: 'Click buttons and links, type into search boxes. Never submits forms.' },
+  { value: 2, label: 'Submit test data', detail: 'Submit forms with obvious test values. Use a local or staging database.' },
+  { value: 3, label: 'Security probes', detail: 'Also sends quotes and HTML into forms and 12 rapid sign-in attempts. Test data only.' },
+] as const
 type PageGraph = {
   pages: { entry: string; linked_paths: string[] }[]
   unavailable: string[]
@@ -45,16 +66,44 @@ export function coverageLines(graph: PageGraph): string[] {
   ]
 }
 
+export type Readiness = { label: 'Ready to ship' | 'Not yet' | "Couldn't tell"; reason: string; blockers: string[] }
+export type AgentNote = { role: string; title: string; detail: string; kind: string; where: string }
+export type CrewSummary = { headline: string; explanations: { check_id: string; explanation: string }[]; written_by: string }
 export type LiveReport = {
   discovery?: { page_graph?: PageGraph }
   job_id: string
   suite: Suite
   scope: string
   goal: string
+  status?: string
   verdict: string
   counts: Record<string, number>
   checks: Check[]
   duration_seconds: number
+  readiness?: Readiness
+  manual?: { title: string; detail: string }[]
+  notes?: AgentNote[]
+  questions?: { role: string; question: string }[]
+  agent_views?: { role: string; screenshot: string; message: string }[]
+  summary?: CrewSummary | null
+  project?: { name?: string; stack?: string[] } | null
+  model_usage?: Record<string, unknown>[]
+  fix_prompt?: string
+}
+
+const ORDER: Record<string, number> = { High: 0, Medium: 1, Low: 2 }
+/** Group checks the way the report reads: what to fix, what to look at, what was covered. */
+export function groupChecks(checks: Check[]) {
+  const by = (c: Check) => c.confidence ?? (c.result === 'failed' ? 'Confirmed twice' : c.result === 'passed' ? 'Passed' : "Couldn't test")
+  const severity = (a: Check, b: Check) => (ORDER[a.severity ?? 'Medium'] ?? 3) - (ORDER[b.severity ?? 'Medium'] ?? 3)
+  return {
+    fix: checks.filter(c => c.result === 'failed').sort(severity),
+    seenOnce: checks.filter(c => by(c) === 'Seen once'),
+    review: checks.filter(c => by(c) === 'Needs your review'),
+    untested: checks.filter(c => by(c) === "Couldn't test"),
+    passed: checks.filter(c => c.result === 'passed'),
+    notApplicable: checks.filter(c => c.result === 'not_applicable'),
+  }
 }
 export type Row = {
   id: string
@@ -132,42 +181,54 @@ export function liveRecord(s: JobSnapshot, elapsed: number): RecordEntry {
   }
 }
 
-export function exportReport(report: LiveReport) {
-  const lines = [
-    '# Local service report',
-    report.job_id,
-    report.scope,
-    report.goal,
-    '',
-    'Verdict: ' + report.verdict,
-    Object.entries(report.counts)
-      .map(([k, v]) => v + ' ' + k)
-      .join(' · '),
-    '',
-  ]
+export function reportLines(report: LiveReport): string[] {
+  const lines = ['# PitStop QA report: ' + report.suite.name, '', report.scope, 'Goal: ' + report.goal, '']
+  if (report.readiness)
+    lines.push('## Ready to deploy? ' + report.readiness.label, report.readiness.reason, 'Engine verdict: ' + report.verdict, '')
+  else lines.push('Verdict: ' + report.verdict, '')
+  lines.push(Object.entries(report.counts).map(([k, v]) => v + ' ' + k.replace('_', ' ')).join(' · '), '')
+  if (report.summary) {
+    lines.push('## Crew Chief summary', '_Written by ' + report.summary.written_by + '. It explains results; it never changes them._', '',
+      report.summary.headline, '', ...report.summary.explanations.map(e => '- **' + e.check_id + '**: ' + e.explanation), '')
+  }
+  const groups = groupChecks(report.checks)
+  const section = (title: string, list: Check[]) => {
+    if (!list.length) return
+    lines.push('## ' + title, '')
+    for (const check of list) {
+      lines.push('### ' + check.title, [check.severity, check.confidence ?? check.result].filter(Boolean).join(' · '),
+        'Expected: ' + check.expected, 'Observed: ' + check.actual)
+      if (check.details?.length) lines.push('Where:', ...check.details.slice(0, 10).map(d => '- ' + d))
+      if (check.why) lines.push('Why it matters: ' + check.why)
+      if (check.fix) lines.push('How to fix: ' + check.fix)
+      for (const [i, o] of (check.attempts ?? []).entries())
+        lines.push('Attempt ' + (i + 1) + ': ' + o.status + ' — ' + o.actual + (o.screenshot ? ' (artifact ' + o.screenshot + ')' : ''))
+      lines.push('')
+    }
+  }
+  section('Fix these', groups.fix)
+  section('Probably broken (seen once)', groups.seenOnce)
+  section('Needs your review', groups.review)
+  section("Couldn't test", groups.untested)
+  if (groups.passed.length) lines.push('## Passed', ...groups.passed.map(c => '- ' + c.title + ': ' + c.actual), '')
+  if (groups.notApplicable.length)
+    lines.push('## Not applicable', ...groups.notApplicable.map(c => '- ' + c.title + ': ' + c.actual), '')
+  if (report.notes?.length)
+    lines.push('## Crew notes', ...report.notes.map(n => '- ' + n.role + ': **' + n.title + '** ' + n.detail + (n.where ? ' (' + n.where + ')' : '')), '')
+  if (report.questions?.length) lines.push('## Questions for you', ...report.questions.map(q => '- ' + q.question), '')
+  if (report.manual?.length) lines.push('## Before deploying, also check', ...report.manual.map(m => '- [ ] ' + m.title + ': ' + m.detail), '')
   if (report.discovery?.page_graph)
     lines.push('## Route coverage', ...coverageLines(report.discovery.page_graph).map(line => '- ' + line), '')
-  for (const check of report.checks) {
-    lines.push(
-      '## ' + check.title,
-      check.result + ' · ' + check.verification,
-      'Expected: ' + check.expected,
-      'Observed: ' + check.actual,
-      ...check.steps.map((s, i) => i + 1 + '. ' + s),
-    )
-    for (const [i, o] of (check.attempts ?? []).entries())
-      lines.push(
-        'Attempt ' +
-          (i + 1) +
-          ': ' +
-          o.status +
-          ' — ' +
-          o.actual +
-          (o.screenshot ? ' (artifact ' + o.screenshot + ')' : ''),
-      )
-    lines.push('')
-  }
-  download(report.job_id + '-report.md', lines.join('\n'), 'text/markdown')
+  if (report.fix_prompt) lines.push('## Prompt for your AI coding assistant', '', '```text', report.fix_prompt.trimEnd(), '```', '')
+  return lines
+}
+
+export function exportReport(report: LiveReport) {
+  download(report.job_id + '-report.md', reportLines(report).join('\n'), 'text/markdown')
+}
+
+export function exportFixPrompt(report: LiveReport) {
+  if (report.fix_prompt) download(report.job_id + '-fix-prompt.md', report.fix_prompt, 'text/markdown')
 }
 
 export function exportSuite(report: LiveReport) {
