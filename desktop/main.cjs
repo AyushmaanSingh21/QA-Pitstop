@@ -73,7 +73,13 @@ function readKey(provider) {
 }
 function runnerPath() {
   const runtime = app.isPackaged ? path.join(process.resourcesPath, 'runtime') : path.join(__dirname, 'runtime')
-  return { runtime, executable: path.join(runtime, 'pitstop-runner', 'pitstop-runner.exe') }
+  const executable = path.join(runtime, 'pitstop-runner', 'pitstop-runner.exe')
+  const source = path.resolve(__dirname, '..', '.venv', 'Scripts', 'python.exe')
+  // Development checkout without a built runtime: run the runner from source with the project's Python
+  // and the Playwright browsers it already installed.
+  if (!app.isPackaged && !fs.existsSync(executable) && fs.existsSync(source))
+    return { command: source, prefix: ['-m', 'pitstop'], cwd: path.resolve(__dirname, '..'), browsers: {} }
+  return { command: executable, prefix: [], cwd: undefined, browsers: { PLAYWRIGHT_BROWSERS_PATH: path.join(runtime, 'browsers') } }
 }
 function runnerEnvironment(settings, crew) {
   const environment = { ...process.env }
@@ -119,10 +125,10 @@ ipcMain.handle('test-crew', async event => {
   const settings = readSettings()
   let environment
   try { environment = runnerEnvironment(settings, true) } catch (error) { return { ok: false, error: error.message } }
-  const { runtime, executable } = runnerPath()
+  const runner = runnerPath()
   return await new Promise(resolve => {
-    const check = spawn(executable, ['crew-check'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
-      env: { ...environment, PLAYWRIGHT_BROWSERS_PATH: path.join(runtime, 'browsers') } })
+    const check = spawn(runner.command, [...runner.prefix, 'crew-check'], { windowsHide: true, cwd: runner.cwd,
+      stdio: ['ignore', 'pipe', 'ignore'], env: { ...environment, ...runner.browsers } })
     let output = ''
     const timer = setTimeout(() => { check.kill(); resolve({ ok: false, error: 'The provider did not answer within 60 seconds' }) }, 60000)
     check.stdout.on('data', chunk => { output += chunk })
@@ -141,16 +147,16 @@ ipcMain.handle('start-local', async (event, raw, options) => {
   if (!trusted(event, setup) || child) throw Error('Unavailable')
   const target = new URL(raw)
   if (target.protocol !== 'http:' || !['localhost','127.0.0.1','[::1]'].includes(target.hostname) || target.username || target.password || target.search || target.hash) throw Error('Invalid target')
-  const { runtime, executable } = runnerPath()
+  const runner = runnerPath()
   const settings = readSettings()
   const crew = options?.crew === true, full = crew || options?.full === true
   const project = options?.project === true && settings.project ? settings.project : ''
   const environment = runnerEnvironment(settings, crew)
   token = randomBytes(32).toString('hex')
-  const worker = spawn(executable,
-    ['serve','--desktop-parent','--port','0','--url',target.href,'--authorize-origin',target.origin,'--data',path.join(app.getPath('userData'),'runner'),
+  const worker = spawn(runner.command,
+    [...runner.prefix, 'serve','--desktop-parent','--port','0','--url',target.href,'--authorize-origin',target.origin,'--data',path.join(app.getPath('userData'),'runner'),
       ...(full?['--full']:[]),...(crew?['--crew']:[]),...(project?['--project',project]:[])],
-    {windowsHide:true, stdio:['pipe','pipe','ignore'],env:{...environment,PITSTOP_TOKEN:token,PLAYWRIGHT_BROWSERS_PATH:path.join(runtime,'browsers')}})
+    {windowsHide:true, cwd:runner.cwd, stdio:['pipe','pipe','ignore'],env:{...environment,PITSTOP_TOKEN:token,...runner.browsers}})
   child = worker
   worker.once('close', () => {
     if (child === worker) {child = undefined; origin = undefined; token = undefined}
