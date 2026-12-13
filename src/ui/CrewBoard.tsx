@@ -1,6 +1,7 @@
 import { checks, crew, specialists, type Check, type Specialist } from '../inspection/model'
 import type { RecordEntry } from '../inspection/store'
 import type { View } from './context'
+import { portrait } from './art'
 
 type Props = {
   record: RecordEntry
@@ -21,7 +22,7 @@ export function CrewBoard({ record, view, inspectCrew, openEvidence }: Props) {
         return (
           <section key={role} className={'task-lane ' + role} aria-label={crew[role].name + ' assignments'}>
             <button className="lane-heading" onClick={() => inspectCrew(role)}>
-              <img src={'/art/' + role + '-portrait.png'} alt="" />
+              <img src={portrait(role)} alt="" />
               <span><strong>{crew[role].name}</strong><small>{crew[role].role}</small></span>
             </button>
             <p className="lane-count">{tasks.filter(task => results.has(task.id)).length} of {tasks.length} recorded</p>

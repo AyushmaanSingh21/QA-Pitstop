@@ -3,6 +3,7 @@ import { Copy, Download, RotateCcw, Image as ImageIcon } from 'lucide-react'
 import { clock, crew, type Check, type Role } from '../inspection/model'
 import type { RecordEntry } from '../inspection/store'
 import { reportMarkdown, workerTask, type View } from './context'
+import { portrait } from './art'
 
 function Artifact({ name, load }: { name: string; load: (name: string) => Promise<Blob> }) {
   const [url, setUrl] = useState('')
@@ -120,7 +121,7 @@ export function WorkerDetails({
   return (
     <div className="details">
       <div className="worker-intro">
-        <img src={'/art/' + role + '-portrait.png'} alt="" />
+        <img src={portrait(role)} alt="" />
         <div>
           <span className="small-label">{crew[role].role}</span>
           <h3>{workerTask(role, view, record.job)}</h3>

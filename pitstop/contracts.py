@@ -97,6 +97,8 @@ class Suite(Contract):
     name: Label
     url: str = Field(max_length=500)
     goal: Label
+    mechanics: list[Role] = Field(default_factory=lambda: ["wrench", "polish", "scout", "locksmith"], min_length=1,
+                                  max_length=4)
     action: Interaction | None = None
     journeys: list[Journey] = Field(default_factory=list, max_length=2)
     screenshots: bool = False
@@ -123,6 +125,20 @@ class Suite(Contract):
         if any(p.startswith("//") for p in paths):
             raise ValueError("Protected pages must be local paths")
         return paths
+
+    @model_validator(mode="after")
+    def validate_roster(self):
+        if len(set(self.mechanics)) != len(self.mechanics):
+            raise ValueError("Choose each mechanic once")
+        if self.journeys and "scout" not in self.mechanics:
+            raise ValueError("Navigation journeys require Scout")
+        if (self.action or self.oracles or self.product_oracle) and "wrench" not in self.mechanics:
+            raise ValueError("Functional assertions require Wrench")
+        if self.mechanics == ["scout"] and not self.journeys:
+            raise ValueError("Scout needs a declared journey")
+        if self.mechanics == ["locksmith"] and self.catalogue != "full":
+            raise ValueError("Locksmith's security checks need the full check-up")
+        return self
 
     @field_validator("oracles")
     @classmethod

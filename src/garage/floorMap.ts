@@ -1,6 +1,24 @@
 export const playgrounds = {
-  'old-garage': { name: 'Old Garage', car: '/art/car.png', carWidth: 53, carHeight: 84 },
-  'pit-lane': { name: 'Grand Prix Pit Lane', car: '/art/floors/single-seater.png', carWidth: 56, carHeight: 92 },
+  'old-garage': {
+    name: 'Classic Garage',
+    blurb: 'A brick service bay for a friendly, versatile crew.',
+    preview: '/art/v2/rooms/classic-preview.webp',
+    car: '/art/v2/cars/coupe.png',
+    carOpen: '/art/v2/cars/coupe-open.png',
+    carGlow: '/art/v2/cars/coupe-glow.png',
+    carWidth: 62,
+    carHeight: 95,
+  },
+  'pit-lane': {
+    name: 'Grand Prix Pit Lane',
+    blurb: 'A race-ready pit box built for speed.',
+    preview: '/art/v2/rooms/grand-prix-preview.webp',
+    car: '/art/v2/cars/formula.png',
+    carOpen: '/art/v2/cars/formula-open.png',
+    carGlow: '/art/v2/cars/formula-glow.png',
+    carWidth: 60,
+    carHeight: 99,
+  },
 } as const
 export type Playground = keyof typeof playgrounds
 export type Point = { x: number; y: number }
@@ -11,14 +29,20 @@ export type FloorMap = {
   tilewidth: number
   tileheight: number
   tilesets: { image: string; firstgid: number; tilecount: number; columns: number; tilewidth: number; tileheight: number }[]
-  layers: { name: string; type: string; visible: boolean; data?: number[]; objects?: MapObject[] }[]
+  layers: { name: string; type: string; visible: boolean; image?: string; data?: number[]; objects?: MapObject[] }[]
 }
 
 /** Find an orthogonal route between two named Tiled points, in world pixels. */
 export function walkRoute(map: FloorMap, from: Point, to: Point): Point[] {
   const collision = map.layers.find(layer => layer.name === 'Collision')?.data
   if (!collision || collision.length !== map.width * map.height) throw Error('Missing walkability grid')
-  const cell = (p: Point) => Math.floor(p.y / map.tileheight) * map.width + Math.floor(p.x / map.tilewidth)
+  const cell = (p: Point) => {
+    const x = Math.floor(p.x / map.tilewidth)
+    const y = Math.floor(p.y / map.tileheight)
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= map.width || y >= map.height)
+      throw Error('Crew anchor outside map bounds')
+    return y * map.width + x
+  }
   const start = cell(from), goal = cell(to)
   if (collision[start] !== 0 || collision[goal] !== 0) throw Error('Crew anchor outside walkable floor')
   const previous = new Map<number, number>([[start, start]])

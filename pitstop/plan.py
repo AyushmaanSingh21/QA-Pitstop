@@ -64,7 +64,7 @@ def make_plan(suite: Suite) -> list[Check]:
             plan.append(check(f"journey-{index}", "scout", f"{journey.persona} journey",
                               f"Reach {journey.path} and see the heading “{journey.heading}” within 2 seconds.",
                               f"Follow the declared link “{journey.link}”."))
-        return plan
+        return [check for check in plan if check.owner in suite.mechanics]
     for width in (1440, 375):
         plan.append(
             check(
@@ -94,4 +94,4 @@ def make_plan(suite: Suite) -> list[Check]:
                 f"Follow the declared link “{journey.link}”.",
             )
         )
-    return plan
+    return [check for check in plan if check.owner in suite.mechanics]

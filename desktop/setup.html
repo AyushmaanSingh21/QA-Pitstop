@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="setup.css">
 </head>
 <body>
-  <header><strong>PITSTOP QA</strong><span>Desktop garage</span></header>
+  <header><span class="mark" aria-hidden="true">&#9873;</span><strong>PitStop <em>QA</em></strong><span>Desktop garage</span></header>
   <main>
-    <div class="bay" aria-hidden="true"><img src="art/car.png" alt=""></div>
+    <div class="bay" aria-hidden="true"><img src="art/coupe.png" alt=""></div>
     <section aria-labelledby="title">
       <h1 id="title">Service intake</h1>
       <p>Start the website on your computer, then enter the address that opens it in your browser.</p>
@@ -47,7 +47,14 @@
           <p id="crew-status" role="status" aria-live="polite"></p>
         </details>
         <label class="provider"><input type="checkbox" id="crew"><span><b>Use the AI crew</b><small>The crew plans, explores with Playwright screenshots and proposes extra checks using your key. Page text is sent with secrets redacted; the browser engine still decides every result.</small></span></label>
-        <button id="connect">Connect local runner</button>
+        <label class="provider"><input type="checkbox" id="ai"><span><b>Use hosted planning for the Crew Chief</b><small>Optional. Sends check IDs and control counts to your configured model and saves your configured OpenAI key with Windows encryption.</small></span></label>
+        <fieldset id="provider-settings" hidden><legend>OpenAI configuration</legend>
+          <label>Model ID<input id="planner-model" maxlength="120" placeholder="Use configured model"></label>
+          <label>API key<input id="planner-key" type="password" maxlength="2048" autocomplete="off" placeholder="Use saved or configured key"></label>
+          <label>Output token limit<input id="planner-budget" type="number" min="64" max="512" value="512"></label>
+          <button type="button" id="test-provider">Check model access</button>
+        </fieldset>
+        <button type="submit" id="connect">Connect local runner</button>
         <p id="status" role="status" aria-live="polite"></p>
       </form>
       <button type="button" id="preview">Try the sample playground</button>

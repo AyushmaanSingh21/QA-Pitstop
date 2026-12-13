@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   Activity,
   AudioLines,
@@ -25,6 +25,7 @@ import Garage, { type Selection } from '../garage/Garage'
 import { clock, crew, specialists, type Check } from '../inspection/model'
 import { useSession, type RecordEntry } from '../inspection/store'
 import { workerTask, type View } from './context'
+import { portrait } from './art'
 type Props = {
   r: RecordEntry
   v: View
@@ -38,6 +39,9 @@ type Props = {
 export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props) {
   const [tab, setTab] = useState<'findings' | 'activity'>('findings')
   const [mode, setMode] = useState<'floor' | 'board'>('floor')
+  const [compactCrew, setCompactCrew] = useState(false)
+  const [dockWidth, setDockWidth] = useState(300)
+  const [hideFeed, setHideFeed] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const { playing, speed, toggle, tempo } = useSession()
   const findings = [...v.findings].sort(
@@ -45,8 +49,23 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
       ['High', 'Medium', 'Low'].indexOf(a.severity!) -
       ['High', 'Medium', 'Low'].indexOf(b.severity!),
   )
+  function inspectActor(actor: Selection) {
+    setExpanded(false)
+    setHideFeed(false)
+    pick(actor)
+  }
+  function inspectFinding(check: Check) {
+    setExpanded(false)
+    setHideFeed(false)
+    finding(check)
+  }
   return (
-    <>
+    <div
+      className={
+        'workshop-shell' + (compactCrew ? ' compact-crew' : '') + (hideFeed ? ' feed-closed' : '')
+      }
+      style={{ '--dock-width': dockWidth + 'px' } as CSSProperties}
+    >
       <div className="workspace-grid">
         <section
           className={'panel garage-panel' + (expanded ? ' expanded' : '')}
@@ -59,9 +78,20 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
               <Warehouse size={18} />
               <h2>{mode === 'floor' ? 'Garage floor' : 'Crew tasks'}</h2>
             </div>
+            <button
+              className="feed-toggle"
+              aria-expanded={!hideFeed}
+              onClick={() => setHideFeed(!hideFeed)}
+            >
+              {hideFeed ? 'Show inspector' : 'Hide inspector'}
+            </button>
             <div className="workbench-switch" role="group" aria-label="Workspace view">
-              <button aria-pressed={mode === 'floor'} onClick={() => setMode('floor')}>Floor</button>
-              <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}>Crew tasks</button>
+              <button aria-pressed={mode === 'floor'} onClick={() => setMode('floor')}>
+                Floor
+              </button>
+              <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}>
+                Crew tasks
+              </button>
             </div>
             <button
               className="icon-btn"
@@ -72,9 +102,16 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
               {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
           </header>
-          {mode === 'floor'
-            ? <Garage onSelect={pick} record={r.live ? r : undefined} />
-            : <CrewBoard record={r} view={v} inspectCrew={pick} openEvidence={finding} />}
+          {mode === 'floor' ? (
+            <Garage onSelect={inspectActor} record={r.live ? r : undefined} />
+          ) : (
+            <CrewBoard
+              record={r}
+              view={v}
+              inspectCrew={inspectActor}
+              openEvidence={inspectFinding}
+            />
+          )}
           <div className="transport">
             <div className="play-group">
               {(!r.live || v.terminal) && (
@@ -105,11 +142,44 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
             </div>
             <span className="scene-hint">
               <MousePointer2 size={13} />
-              {mode === 'floor' ? 'Select a crew member or car' : 'Select a check to inspect its result'}
+              {mode === 'floor'
+                ? 'Select a crew member or car'
+                : 'Select a check to inspect its result'}
             </span>
           </div>
         </section>
-        <aside className="inspector">
+        <div
+          className="dock-divider"
+          role="separator"
+          aria-label="Inspector width"
+          aria-orientation="vertical"
+          aria-valuemin={240}
+          aria-valuemax={450}
+          aria-valuenow={dockWidth}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault()
+              setDockWidth((w) =>
+                Math.min(450, Math.max(240, w + (e.key === 'ArrowLeft' ? 16 : -16))),
+              )
+            }
+          }}
+          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              setDockWidth(
+                Math.min(
+                  450,
+                  Math.max(
+                    240,
+                    e.currentTarget.parentElement!.getBoundingClientRect().right - e.clientX,
+                  ),
+                ),
+              )
+          }}
+        />
+        <aside id="workshop-inspector" className="inspector">
           <section className="panel feed-panel">
             <header className="panel-head">
               <div>
@@ -219,23 +289,40 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
           </section>
         </aside>
       </div>
-      <section className="crew-section">
+      <section className="crew-section" onClick={() => setHideFeed(false)}>
         <div className="section-title">
           <div>
             <Users size={20} />
             <h2>Inspection crew</h2>
           </div>
           <button className="foreman-link" onClick={() => pick('foreman')}>
-            <img src="/art/foreman-portrait.png" alt="" />
+            <img src={portrait('foreman')} alt="" />
             Inspect Crew Chief
             <ChevronRight size={13} />
           </button>
         </div>
+        <button
+          className="crew-toggle"
+          onClick={() => setCompactCrew(!compactCrew)}
+          aria-expanded={!compactCrew}
+          aria-label={compactCrew ? 'Expand crew sidebar' : 'Collapse crew sidebar'}
+        >
+          <Users size={16} />
+          <span>{compactCrew ? 'Expand' : 'Collapse crew'}</span>
+        </button>
         <div className="roster">
           {specialists.map((role) => (
-            <button key={role} className={'crew-card ' + role} onClick={() => pick(role)}>
+            <button
+              key={role}
+              title={crew[role].name + ' · ' + crew[role].role}
+              aria-label={
+                crew[role].name + ' ' + crew[role].role + ' · ' + workerTask(role, v, r.job)
+              }
+              className={'crew-card ' + role}
+              onClick={() => pick(role)}
+            >
               <span className="portrait">
-                <img src={'/art/' + role + '-portrait.png'} alt="" />
+                <img src={portrait(role)} alt="" />
               </span>
               <div className="crew-copy">
                 <div>
@@ -254,12 +341,13 @@ export function Workspace({ r, v, pick, finding, report, rerun, cancel }: Props)
       </section>
       <footer className="workspace-foot">
         <span>
-          <AudioLines size={14} /> {r.live ? 'Recorded browser events' : 'Simulated event stream'}
+          <AudioLines size={14} /> {r.live ? 'Recorded browser events' : 'Recorded sample'} ·{' '}
+          {v.observed.at(-1)?.message ?? 'Awaiting first event'}
         </span>
         <span>
           <Focus size={14} /> Local workspace
         </span>
       </footer>
-    </>
+    </div>
   )
 }

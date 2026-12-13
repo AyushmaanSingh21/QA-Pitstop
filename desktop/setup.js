@@ -82,6 +82,20 @@ $('#test').addEventListener('click', async () => {
   } catch (error) { status.textContent = message(error) }
 })
 $('#preview').addEventListener('click', () => desktop.preview())
+// Optional hosted planning for the Crew Chief (OpenAI), kept separate from the bring-your-own-key crew.
+function planner() {
+  return { model: $('#planner-model').value.trim(), key: $('#planner-key').value.trim(), budget: $('#planner-budget').valueAsNumber }
+}
+$('#ai').addEventListener('change', event => {
+  const panel = $('#provider-settings')
+  panel.hidden = panel.disabled = !event.target.checked
+})
+$('#test-provider').addEventListener('click', async event => {
+  const button = event.currentTarget
+  button.disabled = true
+  try { $('#status').textContent = await desktop.testProvider(planner()) }
+  finally { button.disabled = false }
+})
 document.querySelector('form').addEventListener('submit', async event => {
   event.preventDefault()
   const button = $('#connect')
@@ -90,11 +104,18 @@ document.querySelector('form').addEventListener('submit', async event => {
   status.textContent = 'Starting local runner…'
   try {
     await save()
-    await desktop.start($('#target').value, { full: $('#full').checked, crew: $('#crew').checked, project: !!state.project })
+    await desktop.start($('#target').value, $('#ai').checked,
+      { ...planner(), full: $('#full').checked, crew: $('#crew').checked, project: !!state.project })
   } catch (error) {
     const reason = message(error)
     status.textContent = reason && reason !== 'Unavailable' && !/^Runner closed|Startup timed out|Health check/.test(reason)
       ? reason : 'Could not open the garage. Check the loopback URL and bundled runtime, then retry.'
   } finally { button.disabled = false }
 })
+// Load saved settings first, then the workshop's site address and folder for this connection.
 void load().catch(() => { $('#crew-status').textContent = 'Settings could not be loaded.' })
+  .then(() => desktop.defaults()).then(defaults => {
+    if (defaults?.project?.url) $('#target').value = defaults.project.url
+    // Offer the workshop's folder; it is granted only if the owner leaves it chosen and connects.
+    if (!state.project && typeof defaults?.folder === 'string' && defaults.folder) { state.project = defaults.folder; render() }
+  }).catch(() => {})

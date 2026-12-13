@@ -2,6 +2,21 @@
 
 A website QA service station with an interactive pixel-art garage. The standalone frontend offers a scripted demo. The local Python runner uses Chromium to inspect an explicitly approved development site, records measurements and optionally captures screenshots, and repeats failed assertions in a fresh context.
 
+## Interface and artwork
+
+The interface follows the workshop design system in [DESIGN.md](DESIGN.md): warm paper, one amber accent, and a framed pixel-art room. Product context for design work is in [PRODUCT.md](PRODUCT.md).
+
+Runtime art is generated from the supplied asset pack in `public/assets/assets`:
+
+```sh
+# Crew portraits, mechanic frame strips, cars and painted rooms -> public/art/v2
+uv run --system-certs --no-project --with pillow --with numpy --with scipy python scripts/cut-art.py
+# Walk grids and anchors for each painted room -> public/art/floors/*.tmj
+python scripts/draw-rooms.py
+```
+
+To change where the crew can walk or stand, edit the blocked rectangles and anchors in `scripts/draw-rooms.py` and rerun it. `npm test` checks that every mechanic can still reach its station.
+
 ## Run a real local inspection
 
 For the Windows x64 desktop candidate, see the [installer build, smoke test and signing notes](desktop/README.md). The [Windows desktop workflow](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/workflows/windows-desktop.yml) packages the garage, Python runner and browser together.
@@ -90,7 +105,7 @@ What leaves your computer: page text and code excerpts with secrets redacted, sc
 
 ## Run the standalone demo
 
-![PitStop QA garage with the crew inspecting a teal car and two simulated findings](docs/garage-preview.webp)
+![PitStop QA desktop sample with the crew sidebar, Old Garage floor and checkout evidence open](docs/verification/light-shell-evidence.png)
 
 Use Node.js 22.12+ or Node.js 24 and npm.
 

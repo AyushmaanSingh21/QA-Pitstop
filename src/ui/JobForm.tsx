@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Play } from 'lucide-react'
 import { crew, specialists, type Job, type Specialist } from '../inspection/model'
 type Draft = Omit<Job, 'id' | 'created'>
-export function JobForm({ submit, initial }: { submit: (job: Draft) => void; initial?: Job }) {
-  const [roles, setRoles] = useState<Specialist[]>(initial?.roles ?? [...specialists])
+export function JobForm({ submit, initial, defaults }: { submit: (job: Draft) => void; initial?: Job; defaults?: Specialist[] }) {
+  const [roles, setRoles] = useState<Specialist[]>(initial?.roles ?? defaults ?? [...specialists])
   const [error, setError] = useState('')
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

@@ -30,7 +30,7 @@ async def prioritize(plan: list[Check], discovery: dict):
             model=OpenAIResponsesModel(model_name, client),
             instructions="Order every supplied check ID exactly once. Prioritize functional and then visual regressions based on the discovery counts. You cannot change scope or outcomes.",
             output_type=Priority,
-            model_settings=ModelSettings(max_tokens=512, store=False),
+            model_settings=ModelSettings(max_tokens=max(64, min(512, int(os.getenv("PITSTOP_OUTPUT_LIMIT", "512")))), store=False),
         )
         safe_counts = {
             k: int(discovery[k])

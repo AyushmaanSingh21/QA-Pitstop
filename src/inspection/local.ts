@@ -20,6 +20,7 @@ export function oracleSummary(oracle: Oracle, replay: Suite['replay_state']): st
 }
 
 export type Suite = {
+  mechanics?: import('./model').Specialist[]
   oracles?: Oracle[]
   product_oracle?: {version:1; requirement:string; unit_price:string; quantity:string; subtotal:string} | null
   replay_state?: 'unknown' | 'stateless_fixture'

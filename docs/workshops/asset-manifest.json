@@ -1,0 +1,2908 @@
+{
+  "version": 1,
+  "grid": 16,
+  "production": [
+    {
+      "id": "old-garage/classic-floor-tiles",
+      "path": "public/art/production/old-garage/classic-floor-tiles.png",
+      "theme": "old-garage",
+      "layer": "tiles",
+      "cell": [
+        16,
+        16
+      ],
+      "native": [
+        256,
+        16
+      ],
+      "frames": 16,
+      "order": "16 consecutive atlas cells; GIDs assigned in TMJ",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-wall-tiles",
+      "path": "public/art/production/old-garage/classic-wall-tiles.png",
+      "theme": "old-garage",
+      "layer": "tiles",
+      "cell": [
+        16,
+        16
+      ],
+      "native": [
+        256,
+        16
+      ],
+      "frames": 16,
+      "order": "16 consecutive atlas cells; GIDs assigned in TMJ",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-background",
+      "path": "public/art/production/old-garage/classic-background.png",
+      "theme": "old-garage",
+      "layer": "background",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "optional composite",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-foreground",
+      "path": "public/art/production/old-garage/classic-foreground.png",
+      "theme": "old-garage",
+      "layer": "foreground",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-lighting",
+      "path": "public/art/production/old-garage/classic-lighting.png",
+      "theme": "old-garage",
+      "layer": "lighting",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-preview",
+      "path": "public/art/production/old-garage/classic-preview.png",
+      "theme": "old-garage",
+      "layer": "preview",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "derive from rendered bay",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-door-spritesheet",
+      "path": "public/art/production/old-garage/classic-door-spritesheet.png",
+      "theme": "old-garage",
+      "layer": "foreground",
+      "cell": [
+        96,
+        64
+      ],
+      "native": [
+        480,
+        64
+      ],
+      "frames": 5,
+      "order": "closed through open",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/mechanic-workstation",
+      "path": "public/art/production/old-garage/mechanic-workstation.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/chief-office-desk",
+      "path": "public/art/production/old-garage/chief-office-desk.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/tool-cabinet",
+      "path": "public/art/production/old-garage/tool-cabinet.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/tire-rack",
+      "path": "public/art/production/old-garage/tire-rack.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/hydraulic-lift",
+      "path": "public/art/production/old-garage/hydraulic-lift.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        192,
+        48
+      ],
+      "frames": 3,
+      "order": "ascending state index",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/cleaning-station",
+      "path": "public/art/production/old-garage/cleaning-station.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/diagnostic-machine",
+      "path": "public/art/production/old-garage/diagnostic-machine.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/parts-shelf",
+      "path": "public/art/production/old-garage/parts-shelf.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/service-board",
+      "path": "public/art/production/old-garage/service-board.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/ceiling-light",
+      "path": "public/art/production/old-garage/ceiling-light.png",
+      "theme": "old-garage",
+      "layer": "foreground",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/oil-drum",
+      "path": "public/art/production/old-garage/oil-drum.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/cardboard-boxes",
+      "path": "public/art/production/old-garage/cardboard-boxes.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/indoor-plant",
+      "path": "public/art/production/old-garage/indoor-plant.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/safety-cone",
+      "path": "public/art/production/old-garage/safety-cone.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/wall-poster",
+      "path": "public/art/production/old-garage/wall-poster.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/floor-stain-decals",
+      "path": "public/art/production/old-garage/floor-stain-decals.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/key-rack",
+      "path": "public/art/production/old-garage/key-rack.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/pegboard",
+      "path": "public/art/production/old-garage/pegboard.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/inspection-lamp",
+      "path": "public/art/production/old-garage/inspection-lamp.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/paper-job-slip",
+      "path": "public/art/production/old-garage/paper-job-slip.png",
+      "theme": "old-garage",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-closed",
+      "path": "public/art/production/old-garage/classic-car-closed.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-bonnet-open",
+      "path": "public/art/production/old-garage/classic-car-bonnet-open.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-door-open",
+      "path": "public/art/production/old-garage/classic-car-door-open.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-wheel",
+      "path": "public/art/production/old-garage/classic-car-wheel.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-headlights",
+      "path": "public/art/production/old-garage/classic-car-headlights.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/classic-car-shadow",
+      "path": "public/art/production/old-garage/classic-car-shadow.png",
+      "theme": "old-garage",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/foreman-portrait",
+      "path": "public/art/production/old-garage/foreman-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/foreman-crew",
+      "path": "public/art/production/old-garage/foreman-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/wrench-portrait",
+      "path": "public/art/production/old-garage/wrench-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/wrench-crew",
+      "path": "public/art/production/old-garage/wrench-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/polish-portrait",
+      "path": "public/art/production/old-garage/polish-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/polish-crew",
+      "path": "public/art/production/old-garage/polish-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/scout-portrait",
+      "path": "public/art/production/old-garage/scout-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/scout-crew",
+      "path": "public/art/production/old-garage/scout-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-lane-floor-tiles",
+      "path": "public/art/production/pit-lane/pit-lane-floor-tiles.png",
+      "theme": "pit-lane",
+      "layer": "tiles",
+      "cell": [
+        16,
+        16
+      ],
+      "native": [
+        256,
+        16
+      ],
+      "frames": 16,
+      "order": "16 consecutive atlas cells; GIDs assigned in TMJ",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-garage-wall-tiles",
+      "path": "public/art/production/pit-lane/pit-garage-wall-tiles.png",
+      "theme": "pit-lane",
+      "layer": "tiles",
+      "cell": [
+        16,
+        16
+      ],
+      "native": [
+        256,
+        16
+      ],
+      "frames": 16,
+      "order": "16 consecutive atlas cells; GIDs assigned in TMJ",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/grand-prix-background",
+      "path": "public/art/production/pit-lane/grand-prix-background.png",
+      "theme": "pit-lane",
+      "layer": "background",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "optional composite",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/grand-prix-foreground",
+      "path": "public/art/production/pit-lane/grand-prix-foreground.png",
+      "theme": "pit-lane",
+      "layer": "foreground",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/grand-prix-lighting",
+      "path": "public/art/production/pit-lane/grand-prix-lighting.png",
+      "theme": "pit-lane",
+      "layer": "lighting",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/grand-prix-preview",
+      "path": "public/art/production/pit-lane/grand-prix-preview.png",
+      "theme": "pit-lane",
+      "layer": "preview",
+      "cell": [
+        640,
+        384
+      ],
+      "native": [
+        640,
+        384
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "top-left",
+      "transparent": false,
+      "status": "derive from rendered bay",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-garage-door-spritesheet",
+      "path": "public/art/production/pit-lane/pit-garage-door-spritesheet.png",
+      "theme": "pit-lane",
+      "layer": "foreground",
+      "cell": [
+        96,
+        64
+      ],
+      "native": [
+        480,
+        64
+      ],
+      "frames": 5,
+      "order": "closed through open",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-wall-desk",
+      "path": "public/art/production/pit-lane/pit-wall-desk.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/telemetry-monitor-spritesheet",
+      "path": "public/art/production/pit-lane/telemetry-monitor-spritesheet.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "ascending state index",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/racing-tool-trolley",
+      "path": "public/art/production/pit-lane/racing-tool-trolley.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/tire-stack",
+      "path": "public/art/production/pit-lane/tire-stack.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/tire-rack-racing",
+      "path": "public/art/production/pit-lane/tire-rack-racing.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/wheel-gun",
+      "path": "public/art/production/pit-lane/wheel-gun.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/front-jack",
+      "path": "public/art/production/pit-lane/front-jack.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/rear-jack",
+      "path": "public/art/production/pit-lane/rear-jack.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/spare-front-wing",
+      "path": "public/art/production/pit-lane/spare-front-wing.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-release-light",
+      "path": "public/art/production/pit-lane/pit-release-light.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        96,
+        32
+      ],
+      "frames": 3,
+      "order": "ascending state index",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/overhead-equipment",
+      "path": "public/art/production/pit-lane/overhead-equipment.png",
+      "theme": "pit-lane",
+      "layer": "foreground",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/racing-team-banner",
+      "path": "public/art/production/pit-lane/racing-team-banner.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/pit-lane-barrier",
+      "path": "public/art/production/pit-lane/pit-lane-barrier.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/trophy-shelf",
+      "path": "public/art/production/pit-lane/trophy-shelf.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        64,
+        48
+      ],
+      "native": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/rolling-inspection-screen",
+      "path": "public/art/production/pit-lane/rolling-inspection-screen.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/telemetry-card",
+      "path": "public/art/production/pit-lane/telemetry-card.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/radio-panel",
+      "path": "public/art/production/pit-lane/radio-panel.png",
+      "theme": "pit-lane",
+      "layer": "props",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        64,
+        32
+      ],
+      "frames": 2,
+      "order": "ascending state index",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-car",
+      "path": "public/art/production/pit-lane/formula-car.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-car-engine-cover-open",
+      "path": "public/art/production/pit-lane/formula-car-engine-cover-open.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-front-wing",
+      "path": "public/art/production/pit-lane/formula-front-wing.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-rear-wing",
+      "path": "public/art/production/pit-lane/formula-rear-wing.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-wheel",
+      "path": "public/art/production/pit-lane/formula-wheel.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-car-shadow",
+      "path": "public/art/production/pit-lane/formula-car-shadow.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/formula-car-highlight",
+      "path": "public/art/production/pit-lane/formula-car-highlight.png",
+      "theme": "pit-lane",
+      "layer": "vehicle",
+      "cell": [
+        64,
+        112
+      ],
+      "native": [
+        64,
+        112
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/foreman-portrait",
+      "path": "public/art/production/pit-lane/foreman-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/foreman-crew",
+      "path": "public/art/production/pit-lane/foreman-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/wrench-portrait",
+      "path": "public/art/production/pit-lane/wrench-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/wrench-crew",
+      "path": "public/art/production/pit-lane/wrench-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/polish-portrait",
+      "path": "public/art/production/pit-lane/polish-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/polish-crew",
+      "path": "public/art/production/pit-lane/polish-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/scout-portrait",
+      "path": "public/art/production/pit-lane/scout-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/scout-crew",
+      "path": "public/art/production/pit-lane/scout-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "0 idle; 1-4 S; 5-8 W; 9-12 E; 13-16 N; 17-20 work; 21 tablet/clipboard; 22 issue; 23 complete; 24-25 wait",
+      "anchor": "feet (16,44)",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/wrench-working",
+      "path": "public/art/production/shared/wrench-working.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/polishing",
+      "path": "public/art/production/shared/polishing.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/cleaning-bubbles",
+      "path": "public/art/production/shared/cleaning-bubbles.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/diagnostic-tablet",
+      "path": "public/art/production/shared/diagnostic-tablet.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/engine-sparks",
+      "path": "public/art/production/shared/engine-sparks.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/inspection-magnifier",
+      "path": "public/art/production/shared/inspection-magnifier.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/clipboard",
+      "path": "public/art/production/shared/clipboard.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/mechanic-toolbag",
+      "path": "public/art/production/shared/mechanic-toolbag.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/wheel-change",
+      "path": "public/art/production/shared/wheel-change.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/monitor-activity",
+      "path": "public/art/production/shared/monitor-activity.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/issue-alert",
+      "path": "public/art/production/shared/issue-alert.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/verification-effect",
+      "path": "public/art/production/shared/verification-effect.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/completion-effect",
+      "path": "public/art/production/shared/completion-effect.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/warning-light",
+      "path": "public/art/production/shared/warning-light.png",
+      "theme": "shared",
+      "layer": "effect",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "order": "0-3 cycle",
+      "anchor": "center",
+      "transparent": true,
+      "status": "pending corresponding recorded activity",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "shared/onboarding-welcome",
+      "path": "public/art/production/shared/onboarding-welcome.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/onboarding-workspace",
+      "path": "public/art/production/shared/onboarding-workspace.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/onboarding-workshop-selection",
+      "path": "public/art/production/shared/onboarding-workshop-selection.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/onboarding-chief",
+      "path": "public/art/production/shared/onboarding-chief.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/onboarding-recruit-crew",
+      "path": "public/art/production/shared/onboarding-recruit-crew.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/onboarding-ready",
+      "path": "public/art/production/shared/onboarding-ready.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/empty-garage",
+      "path": "public/art/production/shared/empty-garage.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/no-findings",
+      "path": "public/art/production/shared/no-findings.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/service-complete",
+      "path": "public/art/production/shared/service-complete.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/service-blocked",
+      "path": "public/art/production/shared/service-blocked.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "shared/launch-ready",
+      "path": "public/art/production/shared/launch-ready.png",
+      "theme": "shared",
+      "layer": "illustration",
+      "cell": [
+        320,
+        192
+      ],
+      "native": [
+        320,
+        192
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "derive from approved scene",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": [
+        "approved bay and crew"
+      ]
+    },
+    {
+      "id": "brand/pitstop-logo.svg",
+      "path": "public/art/production/brand/pitstop-logo.svg",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "brand/wordmark.svg",
+      "path": "public/art/production/brand/wordmark.svg",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        256,
+        64
+      ],
+      "native": [
+        256,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "brand/app-icon-1024.png",
+      "path": "public/art/production/brand/app-icon-1024.png",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        1024,
+        1024
+      ],
+      "native": [
+        1024,
+        1024
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "brand/app-icon.ico",
+      "path": "public/art/production/brand/app-icon.ico",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        256,
+        256
+      ],
+      "native": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "brand/checkered-pattern.svg",
+      "path": "public/art/production/brand/checkered-pattern.svg",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        32,
+        32
+      ],
+      "native": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "brand/racing-stripe.svg",
+      "path": "public/art/production/brand/racing-stripe.svg",
+      "theme": "brand",
+      "layer": "brand",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "center",
+      "transparent": true,
+      "status": "awaiting original",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/turbo-portrait",
+      "path": "public/art/production/old-garage/turbo-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/turbo-crew",
+      "path": "public/art/production/old-garage/turbo-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/inspector-portrait",
+      "path": "public/art/production/old-garage/inspector-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/inspector-crew",
+      "path": "public/art/production/old-garage/inspector-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/circuit-portrait",
+      "path": "public/art/production/old-garage/circuit-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/circuit-crew",
+      "path": "public/art/production/old-garage/circuit-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/shield-portrait",
+      "path": "public/art/production/old-garage/shield-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/shield-crew",
+      "path": "public/art/production/old-garage/shield-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/replay-portrait",
+      "path": "public/art/production/old-garage/replay-portrait.png",
+      "theme": "old-garage",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "old-garage/replay-crew",
+      "path": "public/art/production/old-garage/replay-crew.png",
+      "theme": "old-garage",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/turbo-portrait",
+      "path": "public/art/production/pit-lane/turbo-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/turbo-crew",
+      "path": "public/art/production/pit-lane/turbo-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/inspector-portrait",
+      "path": "public/art/production/pit-lane/inspector-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/inspector-crew",
+      "path": "public/art/production/pit-lane/inspector-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/circuit-portrait",
+      "path": "public/art/production/pit-lane/circuit-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/circuit-crew",
+      "path": "public/art/production/pit-lane/circuit-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/shield-portrait",
+      "path": "public/art/production/pit-lane/shield-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/shield-crew",
+      "path": "public/art/production/pit-lane/shield-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/replay-portrait",
+      "path": "public/art/production/pit-lane/replay-portrait.png",
+      "theme": "pit-lane",
+      "layer": "portrait",
+      "cell": [
+        64,
+        64
+      ],
+      "native": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "order": "static",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    },
+    {
+      "id": "pit-lane/replay-crew",
+      "path": "public/art/production/pit-lane/replay-crew.png",
+      "theme": "pit-lane",
+      "layer": "actor",
+      "cell": [
+        32,
+        48
+      ],
+      "native": [
+        832,
+        48
+      ],
+      "frames": 26,
+      "order": "core crew sequence",
+      "anchor": "bottom-center",
+      "transparent": true,
+      "status": "deferred until capability ships",
+      "source": "User-supplied original; record creator and redistribution permission at receipt",
+      "dependencies": []
+    }
+  ],
+  "existing": [
+    {
+      "path": "public/art/car.png",
+      "native": [
+        104,
+        156
+      ]
+    },
+    {
+      "path": "public/art/diagnostics.png",
+      "native": [
+        30,
+        38
+      ]
+    },
+    {
+      "path": "public/art/floors/old-garage-props.png",
+      "native": [
+        384,
+        96
+      ]
+    },
+    {
+      "path": "public/art/floors/old-garage-tiles.png",
+      "native": [
+        256,
+        16
+      ]
+    },
+    {
+      "path": "public/art/floors/pit-lane-props.png",
+      "native": [
+        384,
+        96
+      ]
+    },
+    {
+      "path": "public/art/floors/pit-lane-tiles.png",
+      "native": [
+        256,
+        16
+      ]
+    },
+    {
+      "path": "public/art/floors/single-seater.png",
+      "native": [
+        56,
+        92
+      ]
+    },
+    {
+      "path": "public/art/foreman-portrait.png",
+      "native": [
+        32,
+        32
+      ]
+    },
+    {
+      "path": "public/art/foreman.png",
+      "native": [
+        384,
+        40
+      ]
+    },
+    {
+      "path": "public/art/garage.png",
+      "native": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "public/art/polish-portrait.png",
+      "native": [
+        32,
+        32
+      ]
+    },
+    {
+      "path": "public/art/polish.png",
+      "native": [
+        384,
+        40
+      ]
+    },
+    {
+      "path": "public/art/scout-portrait.png",
+      "native": [
+        32,
+        32
+      ]
+    },
+    {
+      "path": "public/art/scout.png",
+      "native": [
+        384,
+        40
+      ]
+    },
+    {
+      "path": "public/art/toolbox.png",
+      "native": [
+        36,
+        28
+      ]
+    },
+    {
+      "path": "public/art/wrench-portrait.png",
+      "native": [
+        32,
+        32
+      ]
+    },
+    {
+      "path": "public/art/wrench.png",
+      "native": [
+        384,
+        40
+      ]
+    }
+  ],
+  "optionalAudio": [
+    "public/audio/shutter.ogg",
+    "public/audio/arrival.ogg",
+    "public/audio/tool.ogg",
+    "public/audio/finding.ogg",
+    "public/audio/completion.ogg",
+    "public/audio/ambience.ogg"
+  ]
+}

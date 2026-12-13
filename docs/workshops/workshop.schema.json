@@ -1,0 +1,419 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "enum": [
+        "old-garage",
+        "pit-lane"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "map": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "const": 40
+        },
+        "rows": {
+          "const": 24
+        },
+        "tileSize": {
+          "const": 16
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "tileSize"
+      ]
+    },
+    "capacity": {
+      "const": 4
+    },
+    "tilesets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 2
+    },
+    "preview": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vehicle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ground": {
+          "type": "string",
+          "minLength": 1
+        },
+        "markings": {
+          "type": "string",
+          "minLength": 1
+        },
+        "furniture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchors": {
+          "type": "string",
+          "minLength": 1
+        },
+        "foreground": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lighting": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "ground",
+        "markings",
+        "furniture",
+        "collision",
+        "anchors",
+        "foreground",
+        "lighting"
+      ]
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handoff": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "entry",
+        "service",
+        "exit",
+        "handoff",
+        "report"
+      ]
+    },
+    "crew": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreman": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string",
+              "minLength": 1
+            },
+            "work": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "portrait": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "home",
+            "work",
+            "sheet",
+            "portrait"
+          ]
+        },
+        "wrench": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string",
+              "minLength": 1
+            },
+            "work": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "portrait": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "home",
+            "work",
+            "sheet",
+            "portrait"
+          ]
+        },
+        "polish": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string",
+              "minLength": 1
+            },
+            "work": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "portrait": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "home",
+            "work",
+            "sheet",
+            "portrait"
+          ]
+        },
+        "scout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string",
+              "minLength": 1
+            },
+            "work": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "portrait": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "home",
+            "work",
+            "sheet",
+            "portrait"
+          ]
+        }
+      },
+      "required": [
+        "foreman",
+        "wrench",
+        "polish",
+        "scout"
+      ]
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      },
+      "minItems": 3
+    },
+    "vehicles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "propAnchors": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "lightingAsset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "animations": {
+      "type": "object",
+      "required": [
+        "idle",
+        "walkingSouth",
+        "walkingWest",
+        "walkingEast",
+        "walkingNorth",
+        "working",
+        "documenting",
+        "finding",
+        "completed",
+        "waiting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "idle": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "walkingSouth": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "walkingWest": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "walkingEast": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "walkingNorth": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "working": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "documenting": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "finding": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "completed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "waiting": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "map",
+    "grid",
+    "capacity",
+    "tilesets",
+    "preview",
+    "vehicle",
+    "layers",
+    "anchors",
+    "crew",
+    "palette",
+    "vehicles",
+    "propAnchors",
+    "lightingAsset",
+    "animations"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

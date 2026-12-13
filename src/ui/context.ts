@@ -93,3 +93,22 @@ export function reportMarkdown(r: RecordEntry, v: View) {
   lines.push('', '## Activity', ...v.observed.map((e) => '- ' + clock(e.at) + ' ' + e.message))
   return lines.join('\n')
 }
+/** Checks a crew member owns in this run and how many have a recorded result. */
+export function crewLoad(role: Role, record: RecordEntry, view: View) {
+  if (role === 'foreman') return { done: view.results.length, total: view.total }
+  const assigned = record.live
+    ? record.live.assignments.filter((c) => c.owner === role).length
+    : record.job.roles.includes(role)
+      ? checks.filter((c) => c.owner === role).length
+      : 0
+  return { done: view.results.filter((e) => e.check.owner === role).length, total: assigned }
+}
+/** Short presence word for roster badges, Munder-style. */
+export function presence(role: Role, view: View, job: Job): 'working' | 'idle' | 'done' | 'off' | 'stopped' {
+  const task = workerTask(role, view, job)
+  if (/cancelled|interrupted/i.test(task)) return 'stopped'
+  if (task === 'Off duty') return 'off'
+  if (task === 'Back at station' || task === 'Service report filed') return 'done'
+  if (task === 'Awaiting assignment') return 'idle'
+  return 'working'
+}

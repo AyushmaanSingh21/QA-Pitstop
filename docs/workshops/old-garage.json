@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "id": "old-garage",
+  "name": "Old Garage",
+  "map": "public/art/production/old-garage/workshop.tmj",
+  "grid": {
+    "columns": 40,
+    "rows": 24,
+    "tileSize": 16
+  },
+  "capacity": 4,
+  "tilesets": [
+    "old-garage/classic-floor-tiles",
+    "old-garage/classic-wall-tiles"
+  ],
+  "preview": "old-garage/classic-preview",
+  "vehicle": "old-garage/classic-car-closed",
+  "layers": {
+    "ground": "Ground",
+    "markings": "Markings",
+    "furniture": "Furniture",
+    "collision": "Collision",
+    "anchors": "Anchors",
+    "foreground": "Foreground",
+    "lighting": "Lighting"
+  },
+  "anchors": {
+    "entry": "entry",
+    "service": "car",
+    "exit": "exit",
+    "handoff": "handoff",
+    "report": "report"
+  },
+  "crew": {
+    "foreman": {
+      "home": "foreman.home",
+      "work": "foreman.home",
+      "sheet": "old-garage/foreman-crew",
+      "portrait": "old-garage/foreman-portrait"
+    },
+    "wrench": {
+      "home": "wrench.home",
+      "work": "wrench.work",
+      "sheet": "old-garage/wrench-crew",
+      "portrait": "old-garage/wrench-portrait"
+    },
+    "polish": {
+      "home": "polish.home",
+      "work": "polish.work",
+      "sheet": "old-garage/polish-crew",
+      "portrait": "old-garage/polish-portrait"
+    },
+    "scout": {
+      "home": "scout.home",
+      "work": "scout.work",
+      "sheet": "old-garage/scout-crew",
+      "portrait": "old-garage/scout-portrait"
+    }
+  },
+  "palette": [
+    "#7A5943",
+    "#427D74",
+    "#E9D9AE"
+  ],
+  "vehicles": [
+    "old-garage/classic-car-closed",
+    "old-garage/classic-car-bonnet-open",
+    "old-garage/classic-car-door-open",
+    "old-garage/classic-car-wheel",
+    "old-garage/classic-car-headlights",
+    "old-garage/classic-car-shadow"
+  ],
+  "propAnchors": {
+    "mechanic-workstation": "old-garage/mechanic-workstation",
+    "chief-office-desk": "old-garage/chief-office-desk",
+    "tool-cabinet": "old-garage/tool-cabinet",
+    "tire-rack": "old-garage/tire-rack",
+    "hydraulic-lift": "old-garage/hydraulic-lift",
+    "cleaning-station": "old-garage/cleaning-station",
+    "diagnostic-machine": "old-garage/diagnostic-machine",
+    "parts-shelf": "old-garage/parts-shelf",
+    "service-board": "old-garage/service-board",
+    "oil-drum": "old-garage/oil-drum",
+    "cardboard-boxes": "old-garage/cardboard-boxes",
+    "indoor-plant": "old-garage/indoor-plant",
+    "safety-cone": "old-garage/safety-cone",
+    "wall-poster": "old-garage/wall-poster",
+    "floor-stain-decals": "old-garage/floor-stain-decals",
+    "key-rack": "old-garage/key-rack",
+    "pegboard": "old-garage/pegboard",
+    "inspection-lamp": "old-garage/inspection-lamp",
+    "paper-job-slip": "old-garage/paper-job-slip"
+  },
+  "lightingAsset": "old-garage/classic-lighting",
+  "animations": {
+    "idle": [
+      0
+    ],
+    "walkingSouth": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "walkingWest": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "walkingEast": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "walkingNorth": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "working": [
+      17,
+      18,
+      19,
+      20
+    ],
+    "documenting": [
+      21
+    ],
+    "finding": [
+      22
+    ],
+    "completed": [
+      23
+    ],
+    "waiting": [
+      24,
+      25
+    ]
+  }
+}

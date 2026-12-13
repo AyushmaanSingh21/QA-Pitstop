@@ -126,7 +126,7 @@ class Crew:
         known = set((recon.get("pages") or {}).keys()) | {self.suite.url[len(self.origin):] or "/"}
         per_role: dict[str, int] = {}
         for raw in (call.arguments.get("cards") or [])[:6]:
-            if not isinstance(raw, dict) or raw.get("owner") not in SPECIALISTS:
+            if not isinstance(raw, dict) or raw.get("owner") not in SPECIALISTS or raw["owner"] not in self.suite.mechanics:
                 continue
             path = str(raw.get("start_path") or "/")
             if not re.fullmatch(r"/(?!/)[^\s?#\\]*", path):

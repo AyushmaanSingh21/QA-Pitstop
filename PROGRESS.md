@@ -1,5 +1,16 @@
 # PitStop QA progress
 
+## Agent crew merged onto the workshop redesign · December 13, 2026
+
+The full check-up, BYOK crew and report now run inside the redesigned workshop from `main`:
+
+- **Locksmith on the floor.** The Locksmith joins the default roster in both painted rooms, with home and work anchors written by `scripts/draw-rooms.py`. Its floor sprite is Scout's eight-frame strip recoloured violet by `scripts/cut-art.py`, and it wears the pack's Shield portrait. Shield is no longer listed under "Joining later". The walkability test now covers every specialist.
+- **Roster honoured.** The full check-up runs only the checks owned by the mechanics on the ticket. The AI crew skips plan cards for mechanics who are not on it. A ticket with only the Locksmith needs the full check-up.
+- **Desktop.** Main's workshop-first flow is unchanged. The intake keeps main's prefilled address and adds the full check-up, project folder and AI crew settings. Workshop diagnostics accept a source checkout with no built runtime.
+- **Report.** The report and repair prompt use the light workshop palette.
+
+Verification: typecheck, lint, 6 frontend unit tests, production build and 7 Chromium UI tests with one worker passed.
+
 ## Full check-up, project scan, BYOK crew and fix prompt · December 13, 2026
 
 The plan is in [docs/agent-orchestration-plan.md](docs/agent-orchestration-plan.md), which also tracks milestone status. This increment adds:
@@ -37,6 +48,43 @@ Verification on this machine:
 - 4 frontend model tests passed.
 - 5 Chromium UI tests passed with one worker (1.1 min). With default parallel workers, two of them timed out on this machine under load and passed when rerun alone.
 - The packaged Windows runtime and installer were not rebuilt in this increment (M7).
+
+## Workshop UI redesign · 11 December 2026
+
+The interface now follows the Munder Difflin reference in finish, using the supplied asset pack and a warm cream and amber palette chosen by the owner. See [DESIGN.md](DESIGN.md) and [the review renders](docs/verification/ui-redesign/).
+
+- **Art pipeline.** `scripts/cut-art.py` thresholds the pack's soft alpha and writes nine crew portraits, an eight-frame strip for each helmeted mechanic, the coupe and single-seater variants, and both painted rooms as WebP (500 KB each, down from 2.9 MB PNG). `scripts/draw-rooms.py` writes 30 × 18 Tiled walk grids and anchors over each painting.
+- **Floor.** PixiJS draws the painted room at 3×. Mechanics walk with directional frames and carry Munder-style name tags with live status. Speech bubbles are drawn from recorded events. The bonnet opens while specialists work.
+- **Shell and pages.** One stylesheet replaces the two earlier ones. The sidebar has a crew roster with presence and progress. Onboarding is a single card over the blurred room. Projects, Crew and Capabilities are card catalogs. A welcome card offers the tour after setup. The desktop runner page and the Electron intake page share the system.
+
+**Verification.** 7/7 Chromium UI tests passed after each step, with canvas click coordinates updated for the new anchors. The walkability unit tests passed for both rooms, and the `test_service` and `test_repro` backend suites passed (6 tests). The impeccable detector reported no findings on the changed UI.
+
+A real `pitstop serve` run against the broken storefront confirmed all three seeded defects on the redesigned `/local` page. A source-launched Electron window completed onboarding and rendered the floor with no console errors.
+
+**Not yet re-run.** The packaged installer and the fresh-runner Windows workflow were not re-run for this UI change.
+
+## Desktop garage launch and evidence dock · 11 December 2026
+
+Version 0.2.3 opens directly on the labeled sample garage. The crew sidebar and evidence dock keep the floor interactive while a mechanic or checkout finding is selected. Service intake opens the local runner setup. The [desktop screenshot](docs/verification/light-shell-evidence.png) shows the sample at 1280 × 720. In that window the page measured 773 CSS pixels tall, so reaching the footer requires a short vertical scroll.
+
+The local single-worker Chromium suite passed seven tests in 23.5 seconds, including dock selection with Escape, a 390px reduced-motion viewport, and a failed floor-map request followed by retry with the same evidence still open. An earlier two-worker run timed out on this machine. The release commit passed lint, build, six model tests, six browser tests in 22.3 seconds and 44 Python tests in 77.84 seconds on [GitHub Actions](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48745255230). The seventh browser case was added after that build.
+
+The [Windows candidate workflow](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48745255016) passed both the unpacked app and fresh installer checks. The installed runner inspected the loopback fixture, exported Markdown and a replay suite, independently reconfirmed the seeded 375px overflow on replay, and uninstalled successfully. These results qualify the launch and inspection path. Discovery accuracy and hosted planner performance were not remeasured in this UI increment.
+
+## Master specification audit and two-bay proof ? 11 December 2026
+
+Validated both proposed production configurations against the workshop schema and cross-checked their artwork references against 131 planned manifest entries. The existing prototype remains the visual baseline until the artist delivers the production batch. A [browser recording](docs/verification/two-bay-demo.webm) shows the same recorded sample ticket and its checkout evidence in both current rooms. It covers the browser demo; live desktop qualification with the new renderer is outstanding.
+
+Walkability tests exercise every specialist's home-to-work path and distinct service cells in both shipped maps. They also cover an invalid x coordinate that previously aliased a valid linear tile index. The updated build and lint passed, six TypeScript tests passed and five Chromium interaction tests passed in 20.9 seconds. The backend baseline passed 44 tests in 164.30 seconds.
+
+| Deterministic fixture | Measured result |
+|---|---|
+| Broken storefront | Four passed, three independently confirmed in 10.556 s (button, mobile overflow, image alternative). |
+| Corrected storefront | Seven passed, zero findings in 4.621 s. |
+| Booking quote | Incorrect quote confirmed in 4.270 s, corrected quote passed in 3.207 s, pending operand blocked in 2.927 s. |
+| Cart quantity/subtotal | Correct variant passed in 3.475 s, broken stateless variant failed in 4.024 s, unknown reset state inconclusive in 3.309 s, renamed selector blocked in 3.217 s. |
+
+Each time is one invocation on this Windows development machine. Hosted planner performance, final artwork, an edited production Tiled map and the new Windows installer were outside this verification pass.
 
 ## Crew task board and Windows 0.2.2 verification
 
