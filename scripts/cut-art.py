@@ -70,7 +70,33 @@ def mechanics():
 
 
 def locksmith():
-    """The pack has no security mechanic strip, so the Locksmith wears Scout's frames in violet (#b892ff)."""
+    """The Locksmith's own art: a 512 px portrait and a 1920 x 240 sheet of eight 240 px poses.
+
+    Frames are trimmed, scaled by one shared factor so the standing pose matches Scout's
+    height, and bottom-aligned on the crew baseline in 120 px cells. Without the sheet the
+    Locksmith falls back to Scout's frames recoloured violet."""
+    portrait_src = SRC / "characters/locksmith-portrait.png"
+    if portrait_src.exists():
+        face = trim(clean(Image.open(portrait_src)))
+        side = max(face.size)
+        square = Image.new("RGBA", (side, side))
+        square.paste(face, ((side - face.width) // 2, side - face.height))
+        square.resize((256, 256), Image.LANCZOS).save(OUT / "crew/locksmith.png", optimize=True)
+    sheet_src = SRC / "characters/locksmith-sheet.png"
+    if sheet_src.exists():
+        sheet = clean(Image.open(sheet_src))
+        frames = [trim(sheet.crop((i * 240, 0, i * 240 + 240, 240))) for i in range(8)]
+        scout = Image.open(OUT / "sprites/scout.png").convert("RGBA").crop((0, 0, 120, 120))
+        target = scout.getbbox()[3] - scout.getbbox()[1]
+        scale = target / frames[0].height
+        cell = 120
+        strip = Image.new("RGBA", (cell * 8, cell))
+        for i, frame in enumerate(frames):
+            w, h = max(1, round(frame.width * scale)), max(1, round(frame.height * scale))
+            sprite = frame.resize((w, h), Image.LANCZOS)
+            strip.paste(sprite, (i * cell + (cell - w) // 2, cell - 2 - h), sprite)
+        strip.save(OUT / "sprites/locksmith.png", optimize=True)
+        return
     strip = Image.open(OUT / "sprites/scout.png").convert("RGBA")
     rgba = np.asarray(strip).copy()
     hsv = np.asarray(strip.convert("RGB").convert("HSV")).astype(np.int16)
