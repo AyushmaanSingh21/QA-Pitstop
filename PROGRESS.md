@@ -1,5 +1,11 @@
 # PitStop QA progress
 
+## Hackathon submission validation, 14 December 2026
+
+At fc9b95d, lint, type checking, build, six frontend model tests, seven Chromium UI tests (59.1 s) and 53 backend tests (446.43 s) passed on Windows. Three storefront defects reproduced in 12.471 s; the corrected control passed all seven checks in 5.704 s. The full Vibe Shop fixture produced 25 failures and two inconclusive outcomes in 126.345 s; its corrected twin passed 30 checks in 51.073 s. [Benchmark evidence](docs/BENCHMARKS.md) and [release qualification](docs/RELEASE-NOTES.md).
+
+The locally packaged executable passed desktop/smoke.mjs: it connected to an authorized loopback fixture, exported the Markdown report and replay suite, reproduced the confirmed 375px overflow, and displayed fresh-context evidence. The unsigned installer was generated and hashed. Installation and uninstall on a fresh machine remain unverified for this exact binary.
+
 ## White and racing-red shell, new intake pages and report dashboard · December 13, 2026
 
 The owner changed the palette from cream and amber to white with racing-red accents. The playground floor is unchanged.

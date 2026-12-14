@@ -11,135 +11,69 @@
 <p align="center">
   <img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
-  <img src="https://img.shields.io/badge/PixiJS-E72264?style=flat-square&logo=pixijs&logoColor=white" alt="PixiJS">
+  <img src="https://img.shields.io/badge/PixiJS-E72264?style=flat-square" alt="PixiJS">
   <img src="https://img.shields.io/badge/Electron-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron">
-  <img src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
 </p>
 
 <h3 align="center">
   Everybody is building. Nobody is testing.<br/>
-  <b>PitStop QA rolls your vibe-coded app into a pixel-art garage, where a crew of AI mechanics tests it in a real browser before you ship.</b>
+  <b>A pit crew of AI mechanics that tests your vibe-coded app before you ship.</b>
 </h3>
-
-<p align="center">
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#what-you-get">Features</a> ·
-  <a href="#the-crew">The crew</a> ·
-  <a href="#benchmarks">Benchmarks</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="#built-with-codex">Built with Codex</a>
-</p>
 
 <br/>
 
 ## ▶ Watch the launch video
 
 <p align="center">
-  <a href=".github/readme/launch.mp4">
-    <img src=".github/readme/launch-preview.gif" alt="PitStop QA launch video preview" width="760">
-  </a>
-  <br/>
-  <sub>Silent preview. <b><a href=".github/readme/launch.mp4">Watch the full 24-second video with sound</a></b>. The footage is the real app: a recorded service run, then real reports from the seeded Vibe Shop.</sub>
+  <a href=".github/readme/launch.mp4"><img src=".github/readme/launch-preview.gif" alt="PitStop QA launch video" width="760"></a>
+  <br/><sub><b><a href=".github/readme/launch.mp4">Full video with sound (24 s)</a></b></sub>
 </p>
-
-<br/>
-
-## Why
-
-Vibe-coded apps go live with **leaked API keys, open admin pages and checkouts that don't check out**. Builders move fast and rarely have a QA team. PitStop QA is that team: a local workshop that checks your app the way an attacker or a frustrated shopper would, then tells you exactly what to fix.
-
-Your website becomes the car. Each mechanic owns a set of checks, and every service ticket ties a result to the expectation and observation behind it.
 
 ## What you get
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/readme/classic-floor.jpg" alt="Classic Garage during a live service"></td>
-    <td width="50%"><img src=".github/readme/report-not-yet.png" alt="Report showing a damaged car and findings"></td>
+    <td width="50%"><img src=".github/readme/classic-floor.jpg" alt="Crew testing in the Classic Garage"></td>
+    <td width="50%"><img src=".github/readme/report-not-yet.png" alt="Damaged car report"></td>
   </tr>
   <tr>
-    <td><b>🔧 Watch the crew work.</b> Mechanics walk out, test your app in Chromium and report back in speech bubbles, all driven by recorded browser events.</td>
-    <td><b>🚗 See the damage.</b> Every system on the car (locks, engine, lights, steering, tyres) lights up with what failed and why.</td>
+    <td align="center"><b>🔧 Watch the crew test it</b></td>
+    <td align="center"><b>🚗 See what's broken</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/readme/report-ready.png" alt="Report showing Ready to ship after a retest"></td>
-    <td width="50%"><img src=".github/readme/grand-prix.png" alt="Grand Prix Pit Lane playground"></td>
+    <td><img src=".github/readme/report-ready.png" alt="Ready to ship after retest"></td>
+    <td><img src=".github/readme/grand-prix.png" alt="Grand Prix Pit Lane"></td>
   </tr>
   <tr>
-    <td><b>🏁 Fix, retest, ship.</b> Copy the repair prompt into your coding assistant, rerun the same ticket, and get a straight answer: ready or not.</td>
-    <td><b>🏎️ Two playgrounds.</b> Classic Garage and Grand Prix Pit Lane run the same inspection. Switch any time.</td>
+    <td align="center"><b>🏁 Fix, retest, ship</b></td>
+    <td align="center"><b>🏎️ Two playgrounds</b></td>
   </tr>
 </table>
 
-**Also in the box:**
+- **Real browser, real evidence.** Failures are confirmed twice before they count.
+- **Catches what vibe coders miss.** Leaked keys, open pages, CORS, headers, mobile layout, accessibility.
+- **Local-first.** Runs on your machine. No API key needed; the AI crew is optional.
 
-- **Evidence before verdict.** Eligible failures repeat in a fresh browser context before they count. Results are split into confirmed, seen once, needs review and couldn't test.
-- **Full check-up.** 18 browser checks and 11 read-only project checks for leaked secrets, auth, CORS, headers, mobile layout, accessibility and more.
-- **Bring your own key, or none.** Deterministic inspection needs no API key. The optional AI crew supports Gemini, OpenAI, Anthropic, OpenRouter, Ollama and OpenAI-compatible servers. Keys are encrypted with Windows credential storage.
-- **Stays on your machine.** It tests loopback sites only. SQLite, screenshots and reports live in the app-data folder.
-
-<p align="center">
-  <img src=".github/readme/onboarding.png" alt="Onboarding: pick a playground" width="49%">
-  <img src=".github/readme/crew.png" alt="Crew roster" width="49%">
-</p>
-
-## The crew
-
-| Mechanic | Role | Checks |
-| --- | --- | --- |
-| **Crew Chief** | Service lead | Plans the ticket, routes checks, replays failures and files the report |
-| **Wrench** | Functional QA | Pages load, buttons work, declared business rules hold |
-| **Polish** | Visual QA | Mobile overflow, image text, accessibility |
-| **Scout** | User journeys | Approved links reach the right page and heading |
-| **Locksmith** | Security | Keys shipped to the browser, private files, sign-in walls, CORS, cookies, headers |
-
-## Getting started
-
-From the repository root on Windows, install Node.js 24, npm, Python 3.12 and uv. Start the bundled sample website in one terminal:
+## Quick start
 
 ```powershell
 uv sync --locked --extra ai
-uv run python -m pitstop fixture
-```
-
-In a second terminal, launch the desktop app:
-
-```powershell
-npm.cmd ci
-npm.cmd ci --prefix desktop
+uv run python -m pitstop fixture        # sample site, terminal 1
+npm.cmd ci; npm.cmd ci --prefix desktop
 uv run python -m playwright install chromium --only-shell
-npm.cmd run desktop:preview
+npm.cmd run desktop:preview             # desktop app, terminal 2
 ```
 
-Choose **Try sample** for a recorded walkthrough. For a real inspection, open **Service intake**, enter `http://127.0.0.1:8766/broken/`, review the planned checks and authorize the run. For a repeatable comparison using the fixture's declared button and journey expectations, use the supplied suite:
-
-```powershell
-uv run python -m pitstop inspect --suite fixtures/storefront.json --authorize-origin http://127.0.0.1:8766
-```
-
-The prepared installer bundles the runtime and Chromium. The fixture server is a development convenience; you can also start your own local site. [Development, provider setup and replay commands](RUNBOOK.md)
-
-<details>
-<summary><b>Download</b></summary>
-
-Windows x64 candidate **0.3.0**. Public installer publication is pending. The source quick start above works independently of GitHub artifact access. [Windows distribution notes](desktop/README.md) · [Release preparation](docs/RELEASE-NOTES.md)
-
-</details>
+Choose **Try sample**, or open **Service intake** and enter `http://127.0.0.1:8766/broken/`. More in the [runbook](RUNBOOK.md).
 
 ## Benchmarks
 
-At submission HEAD, the Vibe Shop broken fixture produced 25 failed checks, two inconclusive and three passing. The corrected fixture passed all 30. Sixteen of the failures were independently reproduced in Chromium and nine came from source inspection. This measures coverage on a known fixture. [Timing, methodology and limitations](docs/BENCHMARKS.md)
+Broken Vibe Shop: **25 failures found**. Corrected twin: **30 of 30 passed**. [Details](docs/BENCHMARKS.md)
 
 ## Built with Codex
 
-A product built with Codex that helps developers test the products they build with Codex. The owner used ChatGPT for research, planning and original artwork; Codex helped turn the plans into executable checks, integrate raster sprites, revise the UI from screenshot feedback and drive the packaged application through a regression test. Start with the [eight-stage evidence index](docs/CODEX-EVIDENCE/README.md).
+Built for the GeeksforGeeks × OpenAI Build with Codex Challenge. [Evidence](docs/CODEX-EVIDENCE/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Credits](docs/ASSET-ATTRIBUTION.md)
 
-Built for the GeeksforGeeks × OpenAI Build with Codex Challenge. [Credits and licensing](docs/ASSET-ATTRIBUTION.md) · [Design evolution](docs/DESIGN-JOURNEY.md) · [Limitations and roadmap](PLAN.md)
-
-<br/>
-
-<p align="center"><sub>Every great product deserves a pit stop. Test. Tune. Ship. 🏁</sub></p>
+<p align="center"><sub>Every great product deserves a pit stop. 🏁</sub></p>

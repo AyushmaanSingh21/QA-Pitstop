@@ -14,3 +14,6 @@ desktop/runtime/
 desktop/build/
 desktop/out/
 
+
+brag-output/
+brag-output-*/
