@@ -19,7 +19,7 @@ function previewFiles() {
     const url = new URL(request.url)
     if (request.method !== 'GET' || url.hostname !== 'playground') return new Response(null, {status:404})
     const asset = url.pathname === '/' ? '/index.html' : url.pathname
-    if (!/^\/(?:index\.html|flag\.svg|(?:assets|art|evidence)\/[\w./-]+)$/.test(asset) || asset.split('/').includes('..')) return new Response(null, {status:404})
+    if (!/^\/(?:index\.html|flag\.svg|favicon\.ico|icon-(?:16|32|64|256|512)\.png|(?:assets|art|evidence)\/[\w./-]+)$/.test(asset) || asset.split('/').includes('..')) return new Response(null, {status:404})
     const file = path.join(dist, asset.slice(1))
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return new Response(null, {status:404})
     const response = await net.fetch(pathToFileURL(file).href)
