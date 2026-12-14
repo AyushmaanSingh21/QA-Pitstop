@@ -19,6 +19,7 @@ import {
   groupChecks,
   type LiveReport,
 } from '../inspection/local'
+import { EmptyState } from './EmptyState'
 
 const tone: Record<string, string> = { 'Ready to ship': 'ready', 'Not yet': 'not-yet', "Couldn't tell": 'unknown' }
 
@@ -42,6 +43,16 @@ const systems: {
   { id: 'steering', name: 'Steering', covers: 'Links and journeys reach the right page', icon: Navigation, pin: [42, 50] },
   { id: 'tyres', name: 'Tyres', covers: 'Load speed and page weight', icon: Disc3, pin: [62, 90] },
 ]
+/** Pin positions (left %, top %) per car picture. The painted verdict cars share a canvas but
+ * not a camera: "ready" is top-down, "not-yet" and "unknown" are three-quarter views, so each
+ * pin sits on the part of that picture which shows the system (and its painted damage). */
+type CarArt = 'ready' | 'not-yet' | 'unknown' | 'pixel'
+const pins: Record<CarArt, Record<System, [number, number]>> = {
+  ready: { locks: [38, 50], steering: [52, 50], engine: [74, 50], lights: [91, 31], tyres: [75, 79] },
+  'not-yet': { locks: [45, 80], steering: [57, 47], engine: [79, 37], lights: [89, 32], tyres: [76, 83] },
+  unknown: { locks: [51, 72], steering: [58, 52], engine: [72, 60], lights: [90, 39], tyres: [78, 82] },
+  pixel: Object.fromEntries(systems.map(({ id, pin }) => [id, pin])) as Record<System, [number, number]>,
+}
 function systemOf(check: Check): System {
   const category = (check.category ?? '').toLowerCase()
   if (category === 'performance') return 'tyres'
@@ -126,32 +137,40 @@ function DamagedCar({
   const hurt = Object.values(state).filter((h) => h === 'wrecked' || h === 'damaged').length
   const [missing, setMissing] = useState<string[]>([])
   const art = '/art/v2/report/car-' + mood + '.png'
+  const painted = !missing.includes(art)
+  const layout: CarArt = painted && mood in pins ? (mood as CarArt) : 'pixel'
+  const engine = pins[layout].engine
+  // The painted "not yet" car already smokes; elsewhere smoke rises from the engine pin.
+  const smoking = (state.engine === 'wrecked' || state.engine === 'damaged') && layout !== 'not-yet'
   return (
-    <div className={'damage-car hurt-' + Math.min(hurt, 3)}>
+    <div className={'damage-car hurt-' + Math.min(hurt, 3) + (painted ? ' painted' : '')} data-car={layout}>
       <div className="car-body">
         <img
-          src={missing.includes(art) ? '/art/v2/report/car-top.png' : art}
+          src={painted ? art : '/art/v2/report/car-top.png'}
           onError={() => setMissing((m) => (m.includes(art) ? m : [...m, art]))}
           alt=""
         />
-        {(state.engine === 'wrecked' || state.engine === 'damaged') && (
-          <span className="smoke" aria-hidden="true">
+        {smoking && (
+          <span className="smoke" aria-hidden="true" style={{ left: engine[0] + '%', top: engine[1] - 12 + '%' }}>
             <i />
             <i />
             <i />
           </span>
         )}
-        {systems.map(({ id, name, icon: Icon, pin }) => (
-          <button
-            key={id}
-            className={'car-pin ' + state[id] + (focus === id ? ' focused' : '')}
-            style={{ left: pin[0] + '%', top: pin[1] + '%' }}
-            onClick={() => pick(id)}
-            aria-label={name + ': ' + healthText[state[id]]}
-          >
-            <Icon size={15} strokeWidth={2.4} />
-          </button>
-        ))}
+        {systems.map(({ id, name, icon: Icon }) => {
+          const [left, top] = pins[layout][id]
+          return (
+            <button
+              key={id}
+              className={'car-pin ' + state[id] + (focus === id ? ' focused' : '')}
+              style={{ left: left + '%', top: top + '%' }}
+              onClick={() => pick(id)}
+              aria-label={name + ': ' + healthText[state[id]]}
+            >
+              <Icon size={15} strokeWidth={2.4} />
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -257,8 +276,9 @@ export function ReportPage({
           pick={(s) => setFocus(focus === s ? null : s)}
         />
         <ul className="systems" aria-label="Car systems">
-          {systems.map(({ id, name, covers, icon: Icon }) => {
+          {systems.map(({ id, name, covers }) => {
             const checks = bySystem[id]
+            const broken = state[id] === 'wrecked' || state[id] === 'damaged'
             const failed = checks.filter((c) => c.result === 'failed').length
             return (
               <li key={id}>
@@ -268,7 +288,7 @@ export function ReportPage({
                   onClick={() => setFocus(focus === id ? null : id)}
                 >
                   <span className="system-icon">
-                    <Icon size={16} strokeWidth={2.2} />
+                    <img src={'/art/v2/report/system-' + id + (broken ? '-broken' : '-ok') + '.png'} alt="" />
                   </span>
                   <span className="system-name">
                     <b>{name}</b>
@@ -302,8 +322,18 @@ export function ReportPage({
           )}
           {list('Probably broken', groups.seenOnce, 'Failed once but could not be replayed safely. Check these by hand.')}
           {list('Needs your review', groups.review, 'PitStop found something it cannot judge alone, such as raw HTML that may hold user input.')}
-          {list("Couldn't test", groups.untested, 'A page, permission or resource was unavailable, so these were not settled.')}
-          {!groups.fix.length && terminal && <p className="all-clear">No failed checks. Nothing on this car needs a repair right now.</p>}
+          {terminal
+            ? list("Couldn't test", groups.untested, 'A page, permission or resource was unavailable, so these were not settled.')
+            : (
+              <EmptyState art="in-progress" title="The crew is still under the car">
+                {groups.untested.length} checks are still to run. Findings appear here as each one finishes.
+              </EmptyState>
+            )}
+          {!groups.fix.length && terminal && (
+            <EmptyState art="all-clear" title="No failed checks">
+              Nothing on this car needs a repair right now.
+            </EmptyState>
+          )}
           {!!shown(groups.passed).length && (
             <details className="report-group">
               <summary>

@@ -2739,6 +2739,13 @@ button.record-line:hover {
   filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28));
   transition: filter 0.4s var(--ease);
 }
+.painted .car-body img {
+  image-rendering: auto;
+}
+.damage-car.painted.hurt-2 .car-body img,
+.damage-car.painted.hurt-3 .car-body img {
+  filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28));
+}
 .hurt-2 .car-body img {
   filter: drop-shadow(0 10px 14px rgb(22 22 34 / 0.28)) saturate(0.75);
 }
@@ -2838,7 +2845,7 @@ button.record-line:hover {
 }
 .system {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   width: 100%;
@@ -2860,9 +2867,9 @@ button.record-line:hover {
 .system-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   background: var(--sunk);
   color: var(--ink-3);
 }
@@ -2878,6 +2885,32 @@ button.record-line:hover {
 .system.wrecked .system-icon {
   background: var(--brand-wash);
   color: var(--brand);
+}
+.system-icon img {
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+}
+.system.idle .system-icon img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.system.damaged .system-icon img,
+.system.wrecked .system-icon img {
+  animation: badge-shake 2.4s var(--ease) infinite;
+}
+@keyframes badge-shake {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  90% {
+    rotate: -6deg;
+  }
+  95% {
+    rotate: 5deg;
+  }
 }
 .system-name b {
   display: block;
@@ -3054,4 +3087,56 @@ button.record-line:hover {
   .mechanics {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Illustrated empty and waiting states (public/art/v2/states). */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 16px 20px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-2);
+  background: var(--surface);
+  text-align: center;
+}
+.empty-state img {
+  width: min(100%, 300px);
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.empty-state strong {
+  display: block;
+  font: 700 17px var(--sans);
+}
+.empty-state p {
+  margin-top: 2px;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+.empty-state.all-clear {
+  border-style: solid;
+  border-color: #bfe0cb;
+  background: var(--green-wash);
+}
+.empty-state.all-clear strong {
+  color: var(--green);
+}
+.empty-state.compact {
+  grid-template-columns: 120px minmax(0, 1fr);
+  justify-items: start;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.empty-state.compact img {
+  width: 120px;
+}
+.empty-state.compact strong {
+  font-size: 15px;
+}
+.empty-state.compact p {
+  font-size: 14px;
 }
