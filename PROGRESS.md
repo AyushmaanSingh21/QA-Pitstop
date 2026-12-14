@@ -68,7 +68,7 @@ Verification on this machine:
 
 ## Workshop UI redesign · 11 December 2026
 
-The interface now follows the Munder Difflin reference in finish, using the supplied asset pack and a warm cream and amber palette chosen by the owner. See [DESIGN.md](DESIGN.md) and [the review renders](docs/verification/ui-redesign/).
+The interface now follows the Munder Difflin reference in finish, using the supplied asset pack and a warm cream and amber palette chosen by the owner. See [DESIGN.md](DESIGN.md) and the review renders.
 
 - **Art pipeline.** `scripts/cut-art.py` thresholds the pack's soft alpha and writes nine crew portraits, an eight-frame strip for each helmeted mechanic, the coupe and single-seater variants, and both painted rooms as WebP (500 KB each, down from 2.9 MB PNG). `scripts/draw-rooms.py` writes 30 × 18 Tiled walk grids and anchors over each painting.
 - **Floor.** PixiJS draws the painted room at 3×. Mechanics walk with directional frames and carry Munder-style name tags with live status. Speech bubbles are drawn from recorded events. The bonnet opens while specialists work.
@@ -82,7 +82,7 @@ A real `pitstop serve` run against the broken storefront confirmed all three see
 
 ## Desktop garage launch and evidence dock · 11 December 2026
 
-Version 0.2.3 opens directly on the labeled sample garage. The crew sidebar and evidence dock keep the floor interactive while a mechanic or checkout finding is selected. Service intake opens the local runner setup. The [desktop screenshot](docs/verification/light-shell-evidence.png) shows the sample at 1280 × 720. In that window the page measured 773 CSS pixels tall, so reaching the footer requires a short vertical scroll.
+Version 0.2.3 opens directly on the labeled sample garage. The crew sidebar and evidence dock keep the floor interactive while a mechanic or checkout finding is selected. Service intake opens the local runner setup. The desktop screenshot shows the sample at 1280 × 720. In that window the page measured 773 CSS pixels tall, so reaching the footer requires a short vertical scroll.
 
 The local single-worker Chromium suite passed seven tests in 23.5 seconds, including dock selection with Escape, a 390px reduced-motion viewport, and a failed floor-map request followed by retry with the same evidence still open. An earlier two-worker run timed out on this machine. The release commit passed lint, build, six model tests, six browser tests in 22.3 seconds and 44 Python tests in 77.84 seconds on [GitHub Actions](https://github.com/AyushmaanSingh21/QA-Pitstop/actions/runs/48745255230). The seventh browser case was added after that build.
 
@@ -90,7 +90,7 @@ The [Windows candidate workflow](https://github.com/AyushmaanSingh21/QA-Pitstop/
 
 ## Master specification audit and two-bay proof ? 11 December 2026
 
-Validated both proposed production configurations against the workshop schema and cross-checked their artwork references against 131 planned manifest entries. The existing prototype remains the visual baseline until the artist delivers the production batch. A [browser recording](docs/verification/two-bay-demo.webm) shows the same recorded sample ticket and its checkout evidence in both current rooms. It covers the browser demo; live desktop qualification with the new renderer is outstanding.
+Validated both proposed production configurations against the workshop schema and cross-checked their artwork references against 131 planned manifest entries. The existing prototype remains the visual baseline until the artist delivers the production batch. A browser recording shows the same recorded sample ticket and its checkout evidence in both current rooms. It covers the browser demo; live desktop qualification with the new renderer is outstanding.
 
 Walkability tests exercise every specialist's home-to-work path and distinct service cells in both shipped maps. They also cover an invalid x coordinate that previously aliased a valid linear tile index. The updated build and lint passed, six TypeScript tests passed and five Chromium interaction tests passed in 20.9 seconds. The backend baseline passed 44 tests in 164.30 seconds.
 

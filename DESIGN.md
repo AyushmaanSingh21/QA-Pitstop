@@ -1,6 +1,6 @@
 # PitStop QA design system · Racing white
 
-The shell is a calm white workshop with one racing-red accent. All the colour and motion lives in the framed pixel room. Reference renders are in [docs/verification/ui-redesign](docs/verification/ui-redesign/).
+The shell is a calm white workshop with one racing-red accent. All the colour and motion lives in the framed pixel room.
 
 ## Tokens (`src/style.css :root`)
 

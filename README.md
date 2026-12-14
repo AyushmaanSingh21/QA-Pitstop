@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/readme/banner.png" alt="PitStop QA: everybody is building, nobody is testing" width="100%">
+  <img src=".github/readme/banner.webp" alt="PitStop QA: everybody is building, nobody is testing" width="100%">
 </p>
 
 <p align="center">
@@ -27,24 +27,24 @@
 ## ▶ Watch the launch video
 
 <p align="center">
-  <a href=".github/readme/launch.mp4"><img src=".github/readme/launch-preview.gif" alt="PitStop QA launch video" width="760"></a>
-  <br/><sub><b><a href=".github/readme/launch.mp4">Full video with sound (24 s)</a></b></sub>
+  <a href="site/assets/launch.mp4"><img src=".github/readme/launch-preview.gif" alt="PitStop QA launch video" width="760"></a>
+  <br/><sub><b><a href="site/assets/launch.mp4">Full video with sound (24 s)</a></b></sub>
 </p>
 
 ## What you get
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/readme/classic-floor.jpg" alt="Crew testing in the Classic Garage"></td>
-    <td width="50%"><img src=".github/readme/report-not-yet.png" alt="Damaged car report"></td>
+    <td width="50%"><img src="site/assets/classic.webp" alt="Crew testing in the Classic Garage"></td>
+    <td width="50%"><img src="site/assets/report-not-yet.webp" alt="Damaged car report"></td>
   </tr>
   <tr>
     <td align="center"><b>🔧 Watch the crew test it</b></td>
     <td align="center"><b>🚗 See what's broken</b></td>
   </tr>
   <tr>
-    <td><img src=".github/readme/report-ready.png" alt="Ready to ship after retest"></td>
-    <td><img src=".github/readme/grand-prix.png" alt="Grand Prix Pit Lane"></td>
+    <td><img src="site/assets/report-ready.webp" alt="Ready to ship after retest"></td>
+    <td><img src="site/assets/grand-prix.webp" alt="Grand Prix Pit Lane"></td>
   </tr>
   <tr>
     <td align="center"><b>🏁 Fix, retest, ship</b></td>
@@ -55,6 +55,8 @@
 - **Real browser, real evidence.** Failures are confirmed twice before they count.
 - **Catches what vibe coders miss.** Leaked keys, open pages, CORS, headers, mobile layout, accessibility.
 - **Local-first.** Runs on your machine. No API key needed; the AI crew is optional.
+
+**Website:** the source is in [`site/`](site/).
 
 ## Quick start
 

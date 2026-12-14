@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PitStop QA · A pit crew for your vibe-coded app</title>
+<meta name="description" content="Everybody is building, nobody is testing. PitStop QA rolls your app into a pixel-art garage where a crew of mechanics tests it in a real browser.">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/icon.webp" alt="" width="34" height="34">PitStop<span>QA</span></a>
+  <nav><a href="#how">How it works</a><a href="#car">The car</a><a href="#crew">Crew</a><a href="#playgrounds">Playgrounds</a></nav>
+  <a class="btn small" href="#download">Download</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <h1>Everybody is building.<br><em>Nobody is testing.</em></h1>
+  <p>PitStop QA is a pit crew for your vibe-coded app. Roll it into the garage and watch mechanics test it in a real browser before hackers or shoppers do.</p>
+  <div class="actions">
+    <a class="btn" href="#download">Download for Windows</a>
+    <a class="btn ghost" href="#video">Watch the video</a>
+  </div>
+  <video id="video" class="frame" controls playsinline preload="none" poster="assets/poster.webp">
+    <source src="assets/launch.mp4" type="video/mp4">
+  </video>
+</section>
+
+<section id="how">
+  <h2>Your app is a car. This is the service.</h2>
+  <ol class="steps">
+    <li><b>1</b><h3>Roll it in</h3><p>Point PitStop at your site running on your own computer.</p></li>
+    <li><b>2</b><h3>Approve the ticket</h3><p>You see every planned check before anything runs.</p></li>
+    <li><b>3</b><h3>Watch the crew</h3><p>Mechanics test it in Chromium. Failures are replayed in a fresh browser.</p></li>
+    <li><b>4</b><h3>Fix and retest</h3><p>Copy the repair prompt into your coding tool, fix, and run it again.</p></li>
+  </ol>
+</section>
+
+<section id="car">
+  <h2>See what is broken, part by part</h2>
+  <p class="lead">Every check lands on a part of the car. Flip the switch to see a service before and after the fixes.</p>
+  <div class="toggle" role="group" aria-label="Service state">
+    <button type="button" data-state="broken" aria-pressed="true">Before the fixes</button>
+    <button type="button" data-state="ok" aria-pressed="false">After the fixes</button>
+  </div>
+  <div class="carbox" data-state="broken">
+    <div class="verdict" role="status"><small>Ready to deploy?</small><strong id="verdict">Not yet</strong></div>
+    <img id="carimg" src="assets/car-not-yet.webp" alt="Damaged classic car" width="900" height="585">
+    <ul class="systems">
+      <li><img data-part="locks" src="assets/locks-broken.webp" alt=""><div><b>Locks</b><span>Leaked keys, open pages, CORS</span></div></li>
+      <li><img data-part="engine" src="assets/engine-broken.webp" alt=""><div><b>Engine</b><span>Pages load, buttons work</span></div></li>
+      <li><img data-part="lights" src="assets/lights-broken.webp" alt=""><div><b>Lights and bodywork</b><span>Mobile layout, accessibility</span></div></li>
+      <li><img data-part="steering" src="assets/steering-broken.webp" alt=""><div><b>Steering</b><span>Links reach the right page</span></div></li>
+      <li><img data-part="tyres" src="assets/tyres-broken.webp" alt=""><div><b>Tyres</b><span>Load speed and page weight</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="crew">
+  <h2>Meet the crew</h2>
+  <ul class="crew">
+    <li><img src="assets/chief.webp" alt=""><b>Crew Chief</b><span>Plans the ticket and files the report</span></li>
+    <li><img src="assets/wrench.webp" alt=""><b>Wrench</b><span>Buttons, forms and business rules</span></li>
+    <li><img src="assets/polish.webp" alt=""><b>Polish</b><span>Layout and accessibility</span></li>
+    <li><img src="assets/scout.webp" alt=""><b>Scout</b><span>User journeys</span></li>
+    <li><img src="assets/locksmith.webp" alt=""><b>Locksmith</b><span>Security checks</span></li>
+  </ul>
+</section>
+
+<section id="playgrounds">
+  <h2>Pick your playground</h2>
+  <p class="lead">Same inspection, two garages.</p>
+  <div class="toggle" role="group" aria-label="Playground">
+    <button type="button" data-room="classic" aria-pressed="true">Classic Garage</button>
+    <button type="button" data-room="grand-prix" aria-pressed="false">Grand Prix Pit Lane</button>
+  </div>
+  <img id="room" class="frame" src="assets/classic.webp" alt="Classic Garage during a service" width="1200" height="750">
+  <div class="pair">
+    <figure><img class="frame" src="assets/report-not-yet.webp" alt="Report: not yet" loading="lazy"><figcaption>The report before the fixes</figcaption></figure>
+    <figure><img class="frame" src="assets/report-ready.webp" alt="Report: ready to ship" loading="lazy"><figcaption>After the retest</figcaption></figure>
+  </div>
+</section>
+
+<section id="download" class="download">
+  <h2>Bring your car in</h2>
+  <p>Runs on your machine. No account, and no API key needed. The AI crew is optional.</p>
+  <a class="btn" id="dl" href="https://github.com/AyushmaanSingh21/QA-Pitstop/releases/latest/download/PitStopQA-Setup.exe">Download for Windows (64-bit)</a>
+  <small>Version 0.3.0. The installer is not code-signed yet, so Windows SmartScreen may warn you.</small>
+</section>
+</main>
+
+<footer>Every great product deserves a pit stop. PitStop QA never certifies an app as bug-free.</footer>
+
+<script>
+const press = (button) => button.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === button))
+document.querySelectorAll('[data-state][type]').forEach(button => button.addEventListener('click', () => {
+  const state = button.dataset.state, ok = state === 'ok'
+  press(button)
+  document.querySelector('.carbox').dataset.state = state
+  document.getElementById('verdict').textContent = ok ? 'Ready to ship' : 'Not yet'
+  const car = document.getElementById('carimg')
+  car.src = 'assets/car-' + (ok ? 'ready' : 'not-yet') + '.webp'
+  car.alt = ok ? 'Freshly serviced classic car' : 'Damaged classic car'
+  document.querySelectorAll('[data-part]').forEach(img => { img.src = 'assets/' + img.dataset.part + '-' + state + '.webp' })
+}))
+document.querySelectorAll('[data-room]').forEach(button => button.addEventListener('click', () => {
+  press(button)
+  const room = document.getElementById('room')
+  room.src = 'assets/' + button.dataset.room + '.webp'
+  room.alt = button.textContent + ' during a service'
+}))
+</script>
+</body>
+</html>

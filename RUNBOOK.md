@@ -6,7 +6,7 @@ A website QA service station with an interactive pixel-art garage. The standalon
 
 The interface follows the workshop design system in [DESIGN.md](DESIGN.md): white surfaces, racing-red actions, and a framed pixel-art room. Product context for design work is in [PRODUCT.md](PRODUCT.md).
 
-Runtime art is generated from the supplied asset pack in `public/assets/assets`:
+Source artwork is kept outside the repository. Runtime art is generated from the supplied asset pack in `public/assets/assets`:
 
 ```sh
 # Crew portraits, mechanic frame strips, cars and painted rooms -> public/art/v2
@@ -104,8 +104,6 @@ uv run python -m pitstop serve --url http://localhost:5173/ --authorize-origin h
 What leaves your computer: page text and code excerpts with secrets redacted, screenshots (unless vision is off), and the check titles. The key goes only to the endpoint you configured. Everything else stays in `.pitstop/`.
 
 ## Run the standalone demo
-
-![PitStop QA desktop sample with the crew sidebar, Old Garage floor and checkout evidence open](docs/verification/light-shell-evidence.png)
 
 Use Node.js 22.12+ or Node.js 24 and npm.
 

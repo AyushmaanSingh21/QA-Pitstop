@@ -17,3 +17,7 @@ desktop/out/
 
 brag-output/
 brag-output-*/
+
+# Local-only source artwork and reference screenshots
+public/assets/
+public/munder difflin inspiration/
