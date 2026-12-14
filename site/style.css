@@ -73,3 +73,4 @@ footer { padding: 22px; text-align: center; font-size: 14px; color: #64646d }
   section { padding-block: 52px }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important } }
+.demo-note { padding: 7px 16px; text-align: center; font-size: 14px; font-weight: 700; color: #7d5205; background: #fdf0cf; border-bottom: 1px solid #ecc96f }
