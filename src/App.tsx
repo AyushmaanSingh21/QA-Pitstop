@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ClipboardList, Flag, FlaskConical, Menu, Plus, Timer, Wrench, X } from 'lucide-react'
 import { footPages, Nav, pages, StationPages, type Page } from './station/Pages'
 import { CrewRoster } from './ui/CrewRoster'
+import { EmptyState } from './ui/EmptyState'
 import { Setup } from './station/Setup'
 import {
   desktop,
@@ -358,10 +359,10 @@ export default function App() {
         >
           {modal.type === 'connect' && (
             <div className="details">
-              <p>
+              <EmptyState art="disconnected" title="No local runner in this browser">
                 Open PitStop QA on Windows and choose Service intake to pair a local website. The
                 standalone browser playground runs recorded samples.
-              </p>
+              </EmptyState>
             </div>
           )}
           {(modal.type === 'new' || modal.type === 'rerun') && (

@@ -16,6 +16,7 @@ import {
   type Suite,
 } from '../inspection/local'
 import { ReportPage } from './Report'
+import { EmptyState } from './EmptyState'
 import { Workspace } from './Workspace'
 import { Evidence, WorkerDetails } from './Details'
 import { Dialog } from './Dialog'
@@ -397,6 +398,9 @@ export default function LocalGarage() {
           )}
           {!config ? (
             <form className="panel job-form" onSubmit={pair}>
+              <EmptyState art="disconnected" title="Runner not connected" compact>
+                Paste the pairing token the runner printed on this device.
+              </EmptyState>
               <label>
                 Runner token
                 <input type="password" name="token" required autoComplete="off" />
@@ -470,9 +474,9 @@ export default function LocalGarage() {
                     </div>
                   ))}
                 {!rows.length && (
-                  <p className="record-line">
+                  <EmptyState art="no-runs" title="No tickets yet">
                     Start an authorized inspection to create the first local ticket.
-                  </p>
+                  </EmptyState>
                 )}
               </div>
             </section>
@@ -872,9 +876,9 @@ export default function LocalGarage() {
                     </button>
                   ))}
                   {!rows.length && (
-                    <p className="empty-runs">
-                      No runs yet. Your first inspection lands here with its verdict and report.
-                    </p>
+                    <EmptyState art="no-runs" title="No runs yet" compact>
+                      Your first inspection lands here with its verdict and report.
+                    </EmptyState>
                   )}
                 </section>
               </aside>
