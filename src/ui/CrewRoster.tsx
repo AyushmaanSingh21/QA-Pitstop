@@ -3,7 +3,7 @@ import type { RecordEntry } from '../inspection/store'
 import { portrait } from './art'
 import { crewLoad, presence, workerTask, type View } from './context'
 
-const order: Role[] = ['foreman', 'wrench', 'polish', 'scout']
+const order: Role[] = ['foreman', 'wrench', 'polish', 'scout', 'locksmith']
 
 /** Sidebar crew list: who is on the floor, what they are doing, how far along. */
 export function CrewRoster({ record, view, chief, open }: { record: RecordEntry; view: View; chief: string; open: (role: Role) => void }) {
