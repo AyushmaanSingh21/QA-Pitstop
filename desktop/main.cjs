@@ -272,7 +272,7 @@ ipcMain.handle('start-local', async (event, raw, ai, options) => {
 })
 app.whenReady().then(async ()=>{
   previewFiles()
-  win = new BrowserWindow({show:!process.argv.includes('--hidden-smoke'),width:1280,height:850,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preload.cjs')}})
+  win = new BrowserWindow({show:!process.argv.includes('--hidden-smoke'),width:1280,height:850,icon:path.join(__dirname,'icons','icon.ico'),webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preload.cjs')}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
   session.defaultSession.setPermissionRequestHandler((_contents,_permission,reply)=>reply(false))
